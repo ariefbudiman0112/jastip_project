@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal - Anna Arief Japan Jastip</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #09090b; color: #f4f4f5; min-height: 100vh; }
+    .gold-gradient { background: linear-gradient(135deg, #d4af37, #f3e5ab, #aa8020); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+    .card { background: #121215; border: 1px solid #27272a; border-radius: 1rem; padding: 1.25rem; }
+    .input { width: 100%; padding: 0.55rem 0.75rem; border-radius: 0.65rem; background: #18181b; border: 1px solid #3f3f46; color: #fff; font-size: 0.85rem; }
+    .btn-gold { background: linear-gradient(135deg, #d4af37, #b59226); color: #09090b; font-weight: 700; padding: 0.65rem 1rem; border-radius: 0.65rem; border: none; cursor: pointer; width: 100%; font-size: 0.8rem; }
+    .btn-dark { background: #27272a; color: #e4e4e7; font-weight: 600; padding: 0.45rem 0.85rem; border-radius: 0.6rem; border: none; cursor: pointer; font-size: 0.75rem; }
+    .btn-active { background: #f59e0b; color: #000; font-weight: 700; }
+    .hidden { display: none !important; }
+    nav { background: #000; border-bottom: 1px solid #27272a; padding: 1rem; }
+    .container { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
+    .grid-orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    label { display: block; font-size: 0.7rem; color: #a1a1aa; margin-bottom: 0.25rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div style="max-width:64rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
+      <div class="gold-gradient" style="font-size:1.2rem;">ANNA ARIEF ADMIN PORTAL</div>
+      <div id="adminNavBtns" class="hidden" style="display:flex;gap:0.5rem;">
+        <button onclick="switchAdminView('orders')" class="btn-dark">Orders</button>
+        <button onclick="switchAdminView('vouchers')" class="btn-dark">Kelola Vouchers</button>
+        <button onclick="location.reload()" class="btn-dark" style="background:#450a0a;color:#fca5a5;">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Admin Login -->
+    <section id="adminLoginBox" class="card" style="max-width:24rem;margin:3rem auto;">
+      <h2 style="font-size:1.2rem;margin-bottom:1rem;">Login Admin</h2>
+      <form id="adminLoginForm" style="display:flex;flex-direction:column;gap:1rem;">
+        <div>
+          <label>Password Admin</label>
+          <input type="password" id="adminPass" required class="input">
+        </div>
+        <button type="submit" id="btnLogin" class="btn-gold">MASUK ADMIN</button>
+      </form>
+    </section>
+
+    <!-- Orders Section -->
+    <section id="ordersSection" class="hidden">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <button onclick="setFilter('ALL')" class="btn-dark filter-btn btn-active">Semua</button>
+          <button onclick="setFilter('Requesting')" class="btn-dark filter-btn">Requesting</button>
+          <button onclick="setFilter('Approved')" class="btn-dark filter-btn">Approved</button>
+          <button onclick="setFilter('Finished')" class="btn-dark filter-btn">Finished</button>
+        </div>
+        <button onclick="loadOrders()" class="btn-dark">↻ Refresh Orders</button>
+      </div>
+      <div id="adminOrdersGrid" class="grid-orders"></div>
+    </section>
+
+    <!-- Vouchers Control Section -->
+    <section id="vouchersSection" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3 style="font-size:1.1rem;color:#fbbf24;">Daftar Voucher Customer (Activate / Deactivate)</h3>
+        <button onclick="loadVouchers()" class="btn-dark">↻ Refresh Vouchers</button>
+      </div>
+      <div id="adminVouchersGrid" class="grid-orders"></div>
+    </section>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
+    let adminPass = "";
+    let allOrders = [];
+    let currentFilter = "ALL";
+    const formatRp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminPass = document.getElementById("adminPass").value;
+      await loadOrders();
+    });
+
+    async function loadOrders() {
+      const btn = document.getElementById("btnLogin");
+      if (btn) btn.innerText = "MEMUAT...";
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "adminGetOrders", adminPassword: adminPass })
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        allOrders = data.orders.reverse();
+        document.getElementById("adminLoginBox").classList.add("hidden");
+        document.getElementById("adminNavBtns").classList.remove("hidden");
+        document.getElementById("ordersSection").classList.remove("hidden");
+        renderOrders();
+      } else {
+        alert(data.message);
+      }
+      if (btn) btn.innerText = "MASUK ADMIN";
+    }
+
+    function switchAdminView(view) {
+      document.getElementById("ordersSection").classList.toggle("hidden", view !== "orders");
+      document.getElementById("vouchersSection").classList.toggle("hidden", view !== "vouchers");
+      if (view === "vouchers") loadVouchers();
+    }
+
+    function setFilter(status) {
+      currentFilter = status;
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.classList.toggle("btn-active", b.innerText === status || (status === "ALL" && b.innerText === "Semua"));
+      });
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const list = currentFilter === "ALL" ? allOrders : allOrders.filter(o => o.status === currentFilter);
+      const grid = document.getElementById("adminOrdersGrid");
+      if (!list.length) {
+        grid.innerHTML = `<p style="color:#71717a;">Tidak ada order pada kategori ini.</p>`;
+        return;
+      }
+      grid.innerHTML = list.map(o => `
+        <div class="card" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <div>
+              <span style="font-family:monospace;font-size:0.75rem;color:#fbbf24;">${o.orderId} • Voucher: ${o.voucherCode}</span>
+              <h4 style="font-size:1rem;margin-top:0.2rem;">${o.itemName} (x${o.qty})</h4>
+              <p style="font-size:0.75rem;color:#a1a1aa;">${o.customerName} (${o.phoneExt} ${o.whatsapp})</p>
+            </div>
+            <span style="background:#27272a;color:#fbbf24;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.7rem;font-weight:700;">${o.status}</span>
+          </div>
+          <p style="font-size:0.75rem;background:#18181b;padding:0.5rem;border-radius:0.5rem;color:#d4d4d8;">Catatan: ${o.notes}</p>
+          <div style="display:flex;gap:0.75rem;font-size:0.75rem;">
+            ${o.productLink !== "-" ? `<a href="${o.productLink}" target="_blank" style="color:#fbbf24;">Link Produk</a>` : ""}
+            ${o.photoUrl.startsWith("http") ? `<a href="${o.photoUrl}" target="_blank" style="color:#60a5fa;">Foto Google Drive</a>` : ""}
+          </div>
+          <div class="grid-2" style="border-top:1px solid #27272a;padding-top:0.75rem;">
+            <div>
+              <label>Harga Barang/pcs (Rp)</label>
+              <input type="number" id="p-${o.rowIndex}" value="${o.itemPrice}" class="input">
+            </div>
+            <div>
+              <label>Biaya Flat/pcs (Rp)</label>
+              <input type="number" id="f-${o.rowIndex}" value="${o.flatFee}" class="input">
+            </div>
+            <div>
+              <label>Status Order</label>
+              <select id="s-${o.rowIndex}" class="input">
+                <option value="Requesting" ${o.status === "Requesting" ? "selected" : ""}>Requesting</option>
+                <option value="Approved" ${o.status === "Approved" ? "selected" : ""}>Approved</option>
+                <option value="Finished" ${o.status === "Finished" ? "selected" : ""}>Finished</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:end;">
+              <button onclick="updateOrder(${o.rowIndex})" class="btn-gold">SIMPAN & HITUNG</button>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:0.8rem;color:#a1a1aa;">Total Tagihan: <strong style="color:#fbbf24;">${formatRp(o.totalPrice)}</strong></div>
+        </div>
+      `).join("");
+    }
+
+    async function updateOrder(rowIndex) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminUpdateOrder",
+          adminPassword: adminPass,
+          rowIndex,
+          itemPrice: document.getElementById(`p-${rowIndex}`).value,
+          flatFee: document.getElementById(`f-${rowIndex}`).value,
+          status: document.getElementById(`s-${rowIndex}`).value
+        })
+      });
+      const data = await res.json();
+      if (data.status === "success") await loadOrders();
+    }
+
+    async function loadVouchers() {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getVouchers", adminPassword: adminPass })
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+                document.getElementById("adminVouchersGrid").innerHTML = data.vouchers.slice().reverse().map(v => {
+          const isActive = v.status === "Active";
+          return `
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+              <div>
+                <div style="font-family:monospace;font-size:1.1rem;font-weight:800;color:#fbbf24;">${v.voucherCode}</div>
+                <div style="font-size:0.8rem;color:#fff;">${v.customerName} (${v.phone})</div>
+                <div style="font-size:0.75rem;color:#a1a1aa;">Biaya Flat: ${formatRp(v.flatFee)} • Status: <strong style="color:${isActive ? '#34d399' : '#fca5a5'}">${v.status}</strong></div>
+              </div>
+              <button onclick="toggleVoucher(${v.rowIndex}, '${isActive ? "Inactive" : "Active"}')" class="btn-dark" style="background:${isActive ? '#450a0a' : '#064e3b'};color:${isActive ? '#fca5a5' : '#6ee7b7'};">
+                ${isActive ? "Deactivate" : "Activate"}
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function toggleVoucher(rowIndex, newStatus) {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "toggleVoucherStatus", adminPassword: adminPass, rowIndex, newStatus })
+      });
+      await loadVouchers();
+    }
+  </script>
+</body>
+</html>
