@@ -19,13 +19,16 @@
     nav { background: #000; border-bottom: 1px solid #27272a; padding: 1rem; position: sticky; top: 0; z-index: 50; }
     .container { max-width: 56rem; margin: 0 auto; width: 100%; padding: 1.5rem 1rem; flex-grow: 1; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
     .phone-row { display: grid; grid-template-columns: 115px 1fr; gap: 0.5rem; }
     label { display: block; font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: #a1a1aa; margin-bottom: 0.3rem; }
     .badge { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
     .badge-req { background: #27272a; color: #d4d4d8; }
     .badge-app { background: #78350f; color: #fcd34d; }
     .badge-fin { background: #064e3b; color: #6ee7b7; }
+    .badge-comp { background: #1e3a8a; color: #93c5fd; }
     .space-y > * + * { margin-top: 1rem; }
+    .item-thumb { width: 84px; height: 84px; object-fit: cover; border-radius: 0.6rem; border: 1px solid #3f3f46; background: #18181b; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -56,13 +59,23 @@
     <!-- 2. CUSTOMER WORKSPACE -->
     <section id="customerWorkspace" class="hidden space-y">
       
+      <!-- Completed Voucher Lock Banner -->
+      <div id="voucherCompletedBanner" class="hidden" style="background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;padding:0.9rem 1rem;border-radius:0.75rem;font-size:0.82rem;">
+        <strong>🔒 Voucher Completed:</strong> Sesi voucher ini telah selesai. Anda tidak dapat lagi mengubah User Detail atau menambah/mengedit request barang.
+      </div>
+
       <!-- Voucher & User Detail Summary Card -->
       <div class="card space-y">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:1rem;">
           <div>
-            <span style="font-size:0.75rem;color:#a1a1aa;">Voucher Aktif:</span>
-            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;" id="activeVoucherDisplay"></h3>
-            <p style="font-size:0.8rem;color:#34d399;margin-top:0.2rem;">Biaya Jastip Flat: <strong id="activeFeeDisplay"></strong> / pcs</p>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span style="font-size:0.75rem;color:#a1a1aa;">Voucher Aktif:</span>
+              <span id="voucherStatusBadge" class="badge badge-req">Active</span>
+            </div>
+            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;margin-top:0.2rem;" id="activeVoucherDisplay"></h3>
+            <p style="font-size:0.8rem;color:#34d399;margin-top:0.2rem;">
+              Skema Jastip: <strong id="activeJastipSchemeDisplay"></strong>
+            </p>
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <button onclick="toggleUserDetailForm()" class="btn-dark" id="btnToggleProfile">✎ Edit User Detail</button>
@@ -111,7 +124,7 @@
         </form>
       </div>
 
-      <!-- New / Edit Product Request Form (No Customer Name Input) -->
+      <!-- New / Edit Product Request Form -->
       <div id="orderFormCard" class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid #27272a;padding-bottom:0.75rem;">
           <h3 id="formTitle" style="font-size:1rem;">Input Request Barang Jepang</h3>
@@ -137,14 +150,22 @@
               <input type="number" id="qty" value="1" min="1" required class="input">
             </div>
             <div>
-              <label>Estimasi Biaya Jastip Flat</label>
+              <label id="estFeeLabel">Estimasi Biaya Jastip</label>
               <input type="text" id="estFlatFee" readonly class="input" style="color:#fbbf24;font-weight:700;">
             </div>
           </div>
 
+          <!-- Optional Estimated Item Price input (shown if Jastip Type is Percentage) -->
+          <div id="estPriceWrapper" class="hidden">
+            <label id="estPriceLabel">Estimasi Harga Satuan Barang (Opsional untuk hitung fee %)</label>
+            <input type="number" id="estItemPrice" min="0" step="any" placeholder="0" class="input">
+          </div>
+
           <div>
-            <label>Upload Foto Produk (Otomatis ke Google Drive, Maks 3MB)</label>
+                      <div>
+            <label>Upload Foto Produk (Otomatis dikompres & masuk folder Drive)</label>
             <input type="file" id="itemPhoto" accept="image/*" class="input" style="padding:0.45rem;">
+            <p style="font-size:0.7rem;color:#71717a;margin-top:0.25rem;">Gambar akan otomatis dikecilkan ukurannya sebelum diupload ke Google Drive.</p>
           </div>
 
           <div>
@@ -154,6 +175,15 @@
 
           <button type="submit" id="btnSubmitRequest" class="btn-gold">TAMBAH REQUEST BARANG</button>
         </form>
+      </div>
+
+      <!-- Total Payable Summary Banner -->
+      <div class="card" style="background:linear-gradient(135deg,#18181b,#121215);border-color:#d4af37;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+        <div>
+          <div style="font-size:0.75rem;text-transform:uppercase;color:#a1a1aa;font-weight:700;">Total Yang Harus Dibayar</div>
+          <div style="font-size:0.75rem;color:#71717a;">Akumulasi seluruh request aktif & disetujui</div>
+        </div>
+        <div id="grandTotalDisplay" style="font-size:1.4rem;font-weight:800;color:#fbbf24;">Rp 0</div>
       </div>
 
       <!-- List of Customer Requests -->
@@ -167,17 +197,89 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
     let sessionVoucher = null;
+    let currentOrders = [];
 
-    const formatRp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+    // Dynamic currency formatter based on voucher currency (IDR, JPY, SGD, USD, etc.)
+    function formatMoney(amount, currencyOverride) {
+      const curr = (currencyOverride || (sessionVoucher && sessionVoucher.currency) || "IDR").toUpperCase();
+      const num = Number(amount || 0);
+      if (curr === "IDR" || curr === "RP") {
+        return "Rp " + num.toLocaleString("id-ID");
+      }
+      if (curr === "JPY" || curr === "YEN" || curr === "¥") {
+        return "¥" + num.toLocaleString("ja-JP");
+      }
+      return `${curr} ${num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    }
 
-    document.getElementById("qty").addEventListener("input", () => {
+    function isVoucherCompleted() {
+      return sessionVoucher && String(sessionVoucher.status || "").toLowerCase() === "completed";
+    }
+
+    function isPercentJastip() {
+      const t = String((sessionVoucher && sessionVoucher.jastipType) || "Flat").toLowerCase();
+      return t.includes("persen") || t.includes("percent") || t === "%";
+    }
+
+    function updateFeeEstimate() {
       if (!sessionVoucher) return;
       const q = Math.max(1, Number(document.getElementById("qty").value || 1));
-      document.getElementById("estFlatFee").value = formatRp(sessionVoucher.flatFee * q);
-    });
+      const curr = sessionVoucher.currency || "IDR";
+
+      if (isPercentJastip()) {
+        const pct = Number(sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0);
+        const estUnit = Number(document.getElementById("estItemPrice").value || 0);
+        if (estUnit > 0) {
+          const feeTotal = (estUnit * q) * (pct / 100);
+          document.getElementById("estFlatFee").value = `${pct}% (${formatMoney(feeTotal, curr)})`;
+        } else {
+          document.getElementById("estFlatFee").value = `${pct}% dari harga barang`;
+        }
+      } else {
+        const flat = Number(sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0);
+        document.getElementById("estFlatFee").value = formatMoney(flat * q, curr);
+      }
+    }
+
+    document.getElementById("qty").addEventListener("input", updateFeeEstimate);
+    document.getElementById("estItemPrice").addEventListener("input", updateFeeEstimate);
+
+    function applyVoucherStateUI() {
+      const completed = isVoucherCompleted();
+      const curr = sessionVoucher.currency || "IDR";
+      const jType = sessionVoucher.jastipType || "Flat";
+      const feeVal = sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0;
+
+      // Status badge
+      const statusBadge = document.getElementById("voucherStatusBadge");
+      statusBadge.innerText = sessionVoucher.status || "Active";
+      statusBadge.className = `badge ${completed ? "badge-comp" : "badge-fin"}`;
+
+      // Jastip scheme & currency display
+      if (isPercentJastip()) {
+        document.getElementById("activeJastipSchemeDisplay").innerText = `${jType} (${feeVal}%) • Mata Uang: ${curr}`;
+        document.getElementById("estFeeLabel").innerText = `Biaya Jastip (${feeVal}%)`;
+        document.getElementById("estPriceWrapper").classList.remove("hidden");
+        document.getElementById("estPriceLabel").innerText = `Estimasi Harga Satuan (${curr}) - Opsional`;
+      } else {
+        document.getElementById("activeJastipSchemeDisplay").innerText = `${jType} (${formatMoney(feeVal, curr)} / pcs) • Mata Uang: ${curr}`;
+        document.getElementById("estFeeLabel").innerText = `Estimasi Biaya Jastip Flat (${curr})`;
+        document.getElementById("estPriceWrapper").classList.add("hidden");
+      }
+
+      // Lock user details & order form if voucher status is Completed
+      document.getElementById("voucherCompletedBanner").classList.toggle("hidden", !completed);
+      document.getElementById("btnToggleProfile").classList.toggle("hidden", completed);
+      document.getElementById("orderFormCard").classList.toggle("hidden", completed);
+      if (completed) {
+        toggleUserDetailForm(false);
+      }
+
+      updateFeeEstimate();
+    }
 
     function syncUserDetailUI() {
-              document.getElementById("sumName").innerText = sessionVoucher.customerName || "Belum diisi";
+      document.getElementById("sumName").innerText = sessionVoucher.customerName || "Belum diisi";
       document.getElementById("sumPhone").innerText = `${sessionVoucher.phoneExt || "+62"} ${sessionVoucher.phone || "-"}`;
       document.getElementById("sumAddress").innerText = sessionVoucher.address || "Belum diisi (Klik Edit User Detail)";
 
@@ -186,13 +288,14 @@
       document.getElementById("profPhone").value = sessionVoucher.phone || "";
       document.getElementById("profAddress").value = sessionVoucher.address || "";
 
-      // Auto-open User Detail form if address or phone is still empty
-      if (!sessionVoucher.address || !sessionVoucher.phone) {
+      // Auto-open User Detail form only if voucher is NOT completed and profile is incomplete
+      if (!isVoucherCompleted() && (!sessionVoucher.address || !sessionVoucher.phone)) {
         toggleUserDetailForm(true);
       }
     }
 
     function toggleUserDetailForm(forceState) {
+      if (isVoucherCompleted() && forceState !== false) return;
       const form = document.getElementById("userDetailForm");
       const show = typeof forceState === "boolean" ? forceState : form.classList.contains("hidden");
       form.classList.toggle("hidden", !show);
@@ -219,9 +322,8 @@
           document.getElementById("btnLogout").classList.remove("hidden");
 
           document.getElementById("activeVoucherDisplay").innerText = sessionVoucher.voucherCode;
-          document.getElementById("activeFeeDisplay").innerText = formatRp(sessionVoucher.flatFee);
-          document.getElementById("estFlatFee").value = formatRp(sessionVoucher.flatFee);
 
+          applyVoucherStateUI();
           syncUserDetailUI();
           renderCustomerOrders(data.orders);
         } else {
@@ -236,6 +338,11 @@
     // 2. Save / Edit User Details
     document.getElementById("userDetailForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isVoucherCompleted()) {
+        alert("Voucher sudah Completed. User detail tidak dapat diubah.");
+        return;
+      }
+
       const btn = document.getElementById("btnSaveProfile");
       btn.disabled = true; btn.innerText = "MENYIMPAN PROFIL...";
 
@@ -271,64 +378,133 @@
     async function loadCustomerOrders() {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "voucherLogin", voucherCode: sessionVoucher.voucherCode })
+                body: JSON.stringify({ action: "voucherLogin", voucherCode: sessionVoucher.voucherCode })
       });
       const data = await res.json();
       if (data.status === "success") {
         sessionVoucher = data.voucher;
+        applyVoucherStateUI();
         syncUserDetailUI();
         renderCustomerOrders(data.orders);
       }
     }
 
+    // Convert Google Drive link to direct thumbnail image URL
+    function getDrivePreviewUrl(url) {
+      if (!url || !url.startsWith("http")) return "";
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://google.com{match[1]}&sz=w400`;
+      }
+      return url;
+    }
+
     function renderCustomerOrders(orders) {
-      document.getElementById("orderCount").innerText = orders.length;
+      currentOrders = orders || [];
+      document.getElementById("orderCount").innerText = currentOrders.length;
       const container = document.getElementById("customerOrdersList");
-      if (orders.length === 0) {
+      const curr = sessionVoucher.currency || "IDR";
+      const voucherLocked = isVoucherCompleted();
+
+      // Calculate total that user has to pay across orders (excluding Cancelled/Rejected if any)
+      const grandTotal = currentOrders.reduce((sum, o) => {
+        const st = String(o.status || "").toLowerCase();
+        if (st === "cancelled" || st === "rejected") return sum;
+        return sum + Number(o.totalPrice || 0);
+      }, 0);
+      document.getElementById("grandTotalDisplay").innerText = formatMoney(grandTotal, curr);
+
+      if (currentOrders.length === 0) {
         container.innerHTML = `<div class="card" style="text-align:center;color:#71717a;font-size:0.85rem;">Belum ada request barang. Silakan isi form di atas.</div>`;
         return;
       }
 
-            container.innerHTML = orders.slice().reverse().map(o => {
-        const badgeCls = o.status === "Finished" ? "badge-fin" : o.status === "Approved" ? "badge-app" : "badge-req";
-        const canModify = o.status === "Requesting";
+      container.innerHTML = currentOrders.slice().reverse().map(o => {
+        const stLower = String(o.status || "").toLowerCase();
+        const badgeCls = stLower === "finished" ? "badge-fin" : (stLower.includes("approved") ? "badge-app" : "badge-req");
+        
+        // User can ONLY edit/delete if status is strictly "Requesting" AND voucher is NOT "Completed"
+        const canModify = (stLower === "requesting") && !voucherLocked;
+        const previewImg = getDrivePreviewUrl(o.photoUrl);
+        const orderCurr = o.currency || curr;
+
         return `
           <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;">
-            <div style="flex:1;min-width:220px;">
-              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
-                <span style="font-family:monospace;font-size:0.75rem;color:#a1a1aa;">${o.orderId}</span>
-                <span class="badge ${badgeCls}">${o.status}</span>
-              </div>
-              <h4 style="font-size:1rem;margin-bottom:0.25rem;">${o.itemName} (x${o.qty})</h4>
-              <p style="font-size:0.75rem;color:#a1a1aa;">Catatan: ${o.notes}</p>
-              <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-size:0.75rem;">
-                ${o.productLink !== "-" ? `<a href="${o.productLink}" target="_blank" style="color:#fbbf24;">Link Produk</a>` : ""}
-                ${o.photoUrl.startsWith("http") ? `<a href="${o.photoUrl}" target="_blank" style="color:#60a5fa;">Foto Google Drive</a>` : ""}
-                ${canModify ? `
-                  <button onclick='startEditOrder(${JSON.stringify(o)})' class="btn-dark" style="padding:0.25rem 0.6rem;">✎ Edit</button>
-                  <button onclick="deleteCustomerOrder(${o.rowIndex}, '${o.orderId}', '${o.itemName.replace(/'/g, "\\'")}')" class="btn-red" style="padding:0.25rem 0.6rem;">🗑 Hapus</button>
-                ` : `<span style="color:#71717a;">(Terkunci - Sudah ${o.status})</span>`}
+            <div style="display:flex;gap:0.85rem;flex:1;min-width:240px;">
+              ${previewImg ? `
+                <a href="${o.photoUrl}" target="_blank" title="Klik untuk lihat foto penuh">
+                  <img src="${previewImg}" alt="${o.itemName}" class="item-thumb" onerror="this.style.display='none'">
+                </a>
+              ` : ""}
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem;flex-wrap:wrap;">
+                  <span style="font-family:monospace;font-size:0.75rem;color:#a1a1aa;">${o.orderId}</span>
+                  <span class="badge ${badgeCls}">${o.status}</span>
+                </div>
+                <h4 style="font-size:1rem;margin-bottom:0.25rem;">${o.itemName} (x${o.qty})</h4>
+                <p style="font-size:0.75rem;color:#a1a1aa;">Catatan: ${o.notes || "-"}</p>
+                <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-size:0.75rem;">
+                  ${o.productLink && o.productLink !== "-" ? `<a href="${o.productLink}" target="_blank" style="color:#fbbf24;">Link Produk</a>` : ""}
+                  ${o.photoUrl && o.photoUrl.startsWith("http") ? `<a href="${o.photoUrl}" target="_blank" style="color:#60a5fa;">Foto Drive</a>` : ""}
+                  ${canModify ? `
+                    <button onclick="startEditOrder(${o.rowIndex})" class="btn-dark" style="padding:0.25rem 0.6rem;">✎ Edit</button>
+                    <button onclick="deleteCustomerOrder(${o.rowIndex})" class="btn-red" style="padding:0.25rem 0.6rem;">🗑 Hapus</button>
+                  ` : `<span style="color:#71717a;">🔒 Terkunci (${voucherLocked ? "Voucher Completed" : o.status})</span>`}
+                </div>
               </div>
             </div>
-            <div style="background:#18181b;padding:0.85rem;border-radius:0.75rem;border:1px solid #27272a;text-align:right;min-width:190px;">
-              <div style="font-size:0.75rem;color:#a1a1aa;">Harga Barang: <strong style="color:#fff;">${o.itemPrice > 0 ? formatRp(o.itemPrice) : "Menunggu Admin"}</strong></div>
-              <div style="font-size:0.75rem;color:#a1a1aa;">Biaya Flat: <strong style="color:#fff;">${formatRp(o.flatFee)}</strong></div>
-              <div style="font-size:0.75rem;color:#a1a1aa;margin-top:0.35rem;">Total Tagihan:</div>
-              <div style="font-size:1.1rem;font-weight:800;color:#fbbf24;">${formatRp(o.totalPrice)}</div>
+            <div style="background:#18181b;padding:0.85rem;border-radius:0.75rem;border:1px solid #27272a;text-align:right;min-width:200px;">
+              <div style="font-size:0.75rem;color:#a1a1aa;">Harga Barang: <strong style="color:#fff;">${Number(o.itemPrice) > 0 ? formatMoney(o.itemPrice, orderCurr) : "Menunggu Admin"}</strong></div>
+              <div style="font-size:0.75rem;color:#a1a1aa;">Biaya Jastip (${o.jastipType || sessionVoucher.jastipType || "Flat"}): <strong style="color:#fff;">${formatMoney(o.flatFee, orderCurr)}</strong></div>
+              <div style="font-size:0.75rem;color:#a1a1aa;margin-top:0.35rem;">Subtotal Tagihan:</div>
+              <div style="font-size:1.1rem;font-weight:800;color:#fbbf24;">${formatMoney(o.totalPrice, orderCurr)}</div>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    const toBase64 = file => new Promise((resolve, reject) => {
-      const r = new FileReader(); r.readAsDataURL(file);
-      r.onload = () => resolve(r.result); r.onerror = e => reject(e);
-    });
+    // Compress & resize image client-side to reduce upload size (max 1200px, JPEG 0.75 quality)
+    function compressImage(file, maxDim = 1200, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(compressedDataUrl);
+          };
+          img.onerror = (err) => reject(err);
+        };
+        reader.onerror = (err) => reject(err);
+      });
+    }
 
     // 3. Create or Edit Product Request
     document.getElementById("requestForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isVoucherCompleted()) {
+        alert("Voucher sudah Completed. Tidak dapat menambah atau mengedit request.");
+        return;
+      }
       if (!sessionVoucher.customerName || !sessionVoucher.phone || !sessionVoucher.address) {
         alert("Harap lengkapi User Detail (Nama, No. WA, dan Alamat) terlebih dahulu!");
         toggleUserDetailForm(true);
@@ -336,26 +512,35 @@
       }
 
       const btn = document.getElementById("btnSubmitRequest");
-      btn.disabled = true; btn.innerText = "MENYIMPAN REQUEST & UPLOAD FOTO...";
-
       const editRow = document.getElementById("editRowIndex").value;
+      btn.disabled = true;
+      btn.innerText = "MENGOMPRES & MENYIMPAN REQUEST...";
+
       const fileInput = document.getElementById("itemPhoto");
       let imageBase64 = null, imageName = null;
 
       if (fileInput.files.length > 0) {
-        if (fileInput.files[0].size > 3 * 1024 * 1024) {
-          alert("Maksimal ukuran foto 3MB!");
-          btn.disabled = false; btn.innerText = "TAMBAH REQUEST BARANG";
+        try {
+          imageBase64 = await compressImage(fileInput.files[0], 1200, 0.75);
+          const baseName = fileInput.files[0].name.replace(/\.[^/.]+$/, "");
+          imageName = `${baseName}.jpg`;
+        } catch (imgErr) {
+          alert("Gagal memproses gambar: " + imgErr.message);
+          btn.disabled = false;
+          btn.innerText = editRow ? "SIMPAN PERUBAHAN REQUEST" : "TAMBAH REQUEST BARANG";
           return;
         }
-        imageBase64 = await toBase64(fileInput.files[0]);
-        imageName = fileInput.files[0].name;
       }
+
+      // Folder name format: user name_voucher
+      const safeUserName = sessionVoucher.customerName.trim().replace(/[\\/:*?"<>|]/g, "");
+      const driveFolderName = `${safeUserName}_${sessionVoucher.voucherCode}`;
 
       const payload = {
         action: editRow ? "editOrder" : "createOrder",
         rowIndex: editRow,
         voucherCode: sessionVoucher.voucherCode,
+        driveFolderName: driveFolderName,
         customerName: sessionVoucher.customerName,
         phoneExt: sessionVoucher.phoneExt,
         whatsapp: sessionVoucher.phone,
@@ -363,8 +548,11 @@
         itemName: document.getElementById("itemName").value,
         productLink: document.getElementById("productLink").value,
         qty: document.getElementById("qty").value,
+        estItemPrice: isPercentJastip() ? Number(document.getElementById("estItemPrice").value || 0) : 0,
         notes: document.getElementById("notes").value,
-        flatFee: sessionVoucher.flatFee,
+        jastipType: sessionVoucher.jastipType || "Flat",
+        currency: sessionVoucher.currency || "IDR",
+        flatFee: sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0,
         imageBase64,
         imageName
       };
@@ -383,19 +571,26 @@
         alert("Error: " + err.message);
       }
 
-      btn.disabled = false; btn.innerText = "TAMBAH REQUEST BARANG";
+      btn.disabled = false;
+      btn.innerText = document.getElementById("editRowIndex").value ? "SIMPAN PERUBAHAN REQUEST" : "TAMBAH REQUEST BARANG";
     });
 
-    function startEditOrder(o) {
-      document.getElementById("editRowIndex").value = o.rowIndex;
+    function startEditOrder(rowIndex) {
+      if (isVoucherCompleted()) return;
+      const o = currentOrders.find(item => Number(item.rowIndex) === Number(rowIndex));
+      if (!o || String(o.status).toLowerCase() !== "requesting") {
+        alert("Request ini sudah terkunci dan tidak dapat diedit.");
+        return;
+      }
+            document.getElementById("editRowIndex").value = o.rowIndex;
       document.getElementById("formTitle").innerText = `Edit Request (${o.orderId})`;
       document.getElementById("btnCancelEdit").classList.remove("hidden");
       document.getElementById("btnSubmitRequest").innerText = "SIMPAN PERUBAHAN REQUEST";
-            document.getElementById("itemName").value = o.itemName;
+      document.getElementById("itemName").value = o.itemName;
       document.getElementById("productLink").value = o.productLink === "-" ? "" : o.productLink;
       document.getElementById("qty").value = o.qty;
       document.getElementById("notes").value = o.notes === "-" ? "" : o.notes;
-      document.getElementById("estFlatFee").value = formatRp(o.flatFee * o.qty);
+      updateFeeEstimate();
       document.getElementById("orderFormCard").scrollIntoView({ behavior: "smooth" });
     }
 
@@ -405,11 +600,18 @@
       document.getElementById("btnCancelEdit").classList.add("hidden");
       document.getElementById("btnSubmitRequest").innerText = "TAMBAH REQUEST BARANG";
       document.getElementById("requestForm").reset();
-      document.getElementById("estFlatFee").value = formatRp(sessionVoucher.flatFee);
+      updateFeeEstimate();
     }
 
-    async function deleteCustomerOrder(rowIndex, orderId, itemName) {
-      const confirmed = confirm(`Yakin ingin menghapus request "${itemName}" (${orderId})?`);
+    async function deleteCustomerOrder(rowIndex) {
+      if (isVoucherCompleted()) return;
+      const o = currentOrders.find(item => Number(item.rowIndex) === Number(rowIndex));
+      if (!o || String(o.status).toLowerCase() !== "requesting") {
+        alert("Request ini sudah terkunci dan tidak dapat dihapus.");
+        return;
+      }
+
+      const confirmed = confirm(`Yakin ingin menghapus request "${o.itemName}" (${o.orderId})?`);
       if (!confirmed) return;
 
       try {
@@ -437,9 +639,9 @@
       }
     }
 
-
     function logoutVoucher() {
       sessionVoucher = null;
+      currentOrders = [];
       document.getElementById("customerWorkspace").classList.add("hidden");
       document.getElementById("btnLogout").classList.add("hidden");
       document.getElementById("voucherGate").classList.remove("hidden");
@@ -448,4 +650,5 @@
   </script>
 </body>
 </html>
+
 

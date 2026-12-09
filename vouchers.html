@@ -8,21 +8,25 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #09090b; color: #f4f4f5; min-height: 100vh; }
     .gold-gradient { background: linear-gradient(135deg, #d4af37, #f3e5ab, #aa8020); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
-    .card { background: #121215; border: 1px solid #27272a; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
-    .input { width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; background: #18181b; border: 1px solid #3f3f46; color: #fff; font-size: 0.875rem; }
+    .card { background: #121215; border: 1px solid #27272a; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .input { width: 100%; padding: 0.65rem 0.85rem; border-radius: 0.75rem; background: #18181b; border: 1px solid #3f3f46; color: #fff; font-size: 0.875rem; font-family: inherit; }
+    .input:focus { outline: none; border-color: #d4af37; }
     .btn-gold { background: linear-gradient(135deg, #d4af37, #b59226); color: #09090b; font-weight: 700; padding: 0.75rem 1rem; border-radius: 0.75rem; border: none; cursor: pointer; width: 100%; font-size: 0.875rem; }
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-dark { background: #27272a; color: #fbbf24; font-weight: 600; padding: 0.45rem 0.8rem; border-radius: 0.6rem; border: none; cursor: pointer; font-size: 0.75rem; }
     .hidden { display: none !important; }
-    nav { background: #000; border-bottom: 1px solid #27272a; padding: 1rem; }
-    .container { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem; }
+    nav { background: #000; border-bottom: 1px solid #27272a; padding: 1rem; position: sticky; top: 0; z-index: 50; }
+    .container { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem; }
     .phone-row { display: grid; grid-template-columns: 115px 1fr; gap: 0.5rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     label { display: block; font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: #a1a1aa; margin-bottom: 0.3rem; }
     .space-y > * + * { margin-top: 1rem; }
+    .badge { padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: #27272a; color: #fbbf24; }
   </style>
 </head>
 <body>
   <nav>
-    <div style="max-width:44rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
+    <div style="max-width:46rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
       <div class="gold-gradient" style="font-size:1.2rem;">ANNA ARIEF VOUCHER GENERATOR</div>
       <span style="font-size:0.75rem;color:#a1a1aa;">Unique Customer Access</span>
     </div>
@@ -45,7 +49,7 @@
     <section id="vGeneratorBox" class="hidden">
       <div class="card">
         <h2 style="font-size:1.15rem;margin-bottom:0.3rem;">Buat Voucher Unik Customer</h2>
-        <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.25rem;">Setiap voucher otomatis tersimpan di sheet <strong>Vouchers</strong> dan dapat digunakan customer berkali-kali hingga dinonaktifkan admin.</p>
+        <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.25rem;">Atur mata uang, tipe perhitungan jastip (Per Piece / Per Kg), dan tarif flat khusus untuk customer.</p>
 
         <form id="genVoucherForm" class="space-y">
           <div>
@@ -58,6 +62,7 @@
             <div class="phone-row">
               <select id="vPhoneExt" class="input">
                 <option value="+62">🇮🇩 +62</option>
+                <option value="+49">🇩🇪 +49</option>
                 <option value="+81">🇯🇵 +81</option>
                 <option value="+65">🇸🇬 +65</option>
                 <option value="+60">🇲🇾 +60</option>
@@ -68,9 +73,32 @@
             </div>
           </div>
 
+          <div class="grid-2">
+            <div>
+              <label>Mata Uang (Currency) *</label>
+              <select id="vCurrency" class="input" required>
+                <option value="IDR">IDR (Rp - Rupiah)</option>
+                <option value="EUR">EUR (€ - Euro)</option>
+                <option value="JPY">JPY (¥ - Japanese Yen)</option>
+                <option value="USD">USD ($ - US Dollar)</option>
+                <option value="SGD">SGD (S$ - Singapore Dollar)</option>
+                <option value="MYR">MYR (RM - Malaysian Ringgit)</option>
+                <option value="AUD">AUD (A$ - Australian Dollar)</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Tipe Jastip *</label>
+              <select id="vJastipType" class="input" required>
+                <option value="Per Piece">Per Piece (/ pcs)</option>
+                <option value="Per Kg">Per Kg (/ kg)</option>
+              </select>
+            </div>
+          </div>
+
           <div>
-            <label>Biaya Jastip Flat untuk Customer Ini (Rp) *</label>
-            <input type="number" id="vFlatFee" value="50000" min="0" required class="input">
+            <label id="lblFlatFee">Biaya Jastip Flat (IDR / Per Piece) *</label>
+            <input type="number" id="vFlatFee" value="50000" min="0" step="any" required class="input">
           </div>
 
           <button type="submit" id="btnGen" class="btn-gold">GENERATE VOUCHER UNIK</button>
@@ -79,24 +107,57 @@
         <div id="generatedResult" class="hidden" style="margin-top:1.25rem;padding:1rem;background:#022c22;border:1px solid #047857;border-radius:0.75rem;text-align:center;">
           <p style="font-size:0.75rem;color:#6ee7b7;">Voucher Unik Berhasil Dibuat!</p>
           <div id="newVoucherText" style="font-family:monospace;font-size:1.5rem;font-weight:800;color:#fbbf24;margin:0.4rem 0;letter-spacing:2px;"></div>
+          <p id="newVoucherSummary" style="font-size:0.75rem;color:#d4d4d8;margin-bottom:0.6rem;"></p>
           <button onclick="copyVoucher()" class="btn-dark">Salin Kode Voucher</button>
         </div>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-          <h3 style="font-size:1rem;color:#fbbf24;">Riwayat Voucher Tersimpan</h3>
+          <h3 style="font-size:1rem;color:#fbbf24;">Riwayat Voucher Tersimpan (<span id="totalVoucherCount">0</span>)</h3>
           <button onclick="fetchVoucherHistory()" class="btn-dark">↻ Refresh</button>
         </div>
         <div id="voucherHistoryList" class="space-y"></div>
+        <div id="loadMoreVouchersBox" class="hidden" style="margin-top:1rem;text-align:center;">
+          <button onclick="loadMoreVouchers()" id="btnLoadMoreVouchers" class="btn-dark" style="width:100%;padding:0.65rem;">
+            Muat Lebih Banyak (10 lagi)
+          </button>
+        </div>
       </div>
+
     </section>
   </main>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
     let adminPass = "";
-    const formatRp = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+
+    const currencySymbols = {
+      IDR: "Rp",
+      EUR: "€",
+      JPY: "¥",
+      USD: "$",
+      SGD: "S$",
+      MYR: "RM",
+      AUD: "A$"
+    };
+
+    function formatMoney(amount, currency = "IDR") {
+      const sym = currencySymbols[currency] || currency;
+      const num = Number(amount) || 0;
+      return currency === "IDR" || currency === "JPY"
+        ? `${sym} ${num.toLocaleString("id-ID")}`
+        : `${sym} ${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function updateFeeLabel() {
+      const curr = document.getElementById("vCurrency").value;
+      const type = document.getElementById("vJastipType").value;
+      document.getElementById("lblFlatFee").innerText = `Biaya Jastip Flat (${curr} / ${type}) *`;
+    }
+
+    document.getElementById("vCurrency").addEventListener("change", updateFeeLabel);
+    document.getElementById("vJastipType").addEventListener("change", updateFeeLabel);
 
     document.getElementById("vAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -107,17 +168,21 @@
     async function fetchVoucherHistory() {
       const btn = document.getElementById("btnVAuth");
       if (btn) btn.innerText = "MEMERIKSA...";
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "getVouchers", adminPassword: adminPass })
-      });
-      const data = await res.json();
-      if (data.status === "success") {
-        document.getElementById("vAuthBox").classList.add("hidden");
-        document.getElementById("vGeneratorBox").classList.remove("hidden");
-        renderHistory(data.vouchers);
-      } else {
-        alert(data.message);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "getVouchers", adminPassword: adminPass })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          document.getElementById("vAuthBox").classList.add("hidden");
+          document.getElementById("vGeneratorBox").classList.remove("hidden");
+          renderHistory(data.vouchers);
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
       }
       if (btn) btn.innerText = "BUKA GENERATOR";
     }
@@ -127,26 +192,39 @@
       const btn = document.getElementById("btnGen");
       btn.disabled = true; btn.innerText = "MEMBUAT VOUCHER...";
 
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "generateVoucher",
-          adminPassword: adminPass,
-          customerName: document.getElementById("vCustName").value,
-          phoneExt: document.getElementById("vPhoneExt").value,
-          whatsapp: document.getElementById("vWhatsapp").value,
-          flatFee: document.getElementById("vFlatFee").value
-        })
-      });
-      const data = await res.json();
-      if (data.status === "success") {
-        document.getElementById("newVoucherText").innerText = data.voucherCode;
-        document.getElementById("generatedResult").classList.remove("hidden");
-        document.getElementById("genVoucherForm").reset();
-        document.getElementById("vFlatFee").value = 50000;
-        await fetchVoucherHistory();
-      } else {
-        alert(data.message);
+      const currency = document.getElementById("vCurrency").value;
+      const jastipType = document.getElementById("vJastipType").value;
+      const flatFee = document.getElementById("vFlatFee").value;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "generateVoucher",
+            adminPassword: adminPass,
+            customerName: document.getElementById("vCustName").value.trim(),
+            phoneExt: document.getElementById("vPhoneExt").value,
+            whatsapp: document.getElementById("vWhatsapp").value.trim(),
+            currency: currency,
+            jastipType: jastipType,
+            flatFee: flatFee
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          document.getElementById("newVoucherText").innerText = data.voucherCode;
+          document.getElementById("newVoucherSummary").innerText =
+            `Tarif: ${formatMoney(data.flatFee, data.currency)} (${data.jastipType})`;
+          document.getElementById("generatedResult").classList.remove("hidden");
+                    document.getElementById("genVoucherForm").reset();
+          document.getElementById("vFlatFee").value = 50000;
+          updateFeeLabel();
+          await fetchVoucherHistory();
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
       }
       btn.disabled = false; btn.innerText = "GENERATE VOUCHER UNIK";
     });
@@ -157,16 +235,24 @@
         el.innerHTML = `<p style="font-size:0.8rem;color:#71717a;">Belum ada voucher dibuat.</p>`;
         return;
       }
-      el.innerHTML = vouchers.slice().reverse().map(v => `
-        <div style="padding:0.75rem;background:#18181b;border:1px solid #27272a;border-radius:0.75rem;display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <strong style="font-family:monospace;color:#fbbf24;font-size:0.95rem;">${v.voucherCode}</strong>
-            <div style="font-size:0.8rem;">${v.customerName} (${v.phone})</div>
-            <div style="font-size:0.7rem;color:#a1a1aa;">Flat: ${formatRp(v.flatFee)} • Dibuat: ${v.createdAt}</div>
+      el.innerHTML = vouchers.slice().reverse().map(v => {
+        const curr = v.currency || "IDR";
+        const type = v.jastipType || "Per Piece";
+        return `
+          <div style="padding:0.85rem;background:#18181b;border:1px solid #27272a;border-radius:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <strong style="font-family:monospace;color:#fbbf24;font-size:1rem;">${v.voucherCode}</strong>
+                <span class="badge">${curr}</span>
+                <span class="badge" style="color:#34d399;">${type}</span>
+              </div>
+              <div style="font-size:0.8rem;margin-top:0.25rem;">${v.customerName} (${v.phone})</div>
+              <div style="font-size:0.7rem;color:#a1a1aa;">Tarif Flat: <strong style="color:#fff;">${formatMoney(v.flatFee, curr)}</strong> (${type}) • Dibuat: ${v.createdAt}</div>
+            </div>
+            <span style="font-size:0.75rem;font-weight:700;color:${v.status === 'Active' ? '#34d399' : '#fca5a5'};">${v.status}</span>
           </div>
-          <span style="font-size:0.75rem;font-weight:700;color:${v.status === 'Active' ? '#34d399' : '#fca5a5'};">${v.status}</span>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function copyVoucher() {
@@ -174,6 +260,83 @@
       navigator.clipboard.writeText(code);
       alert("Kode voucher " + code + " berhasil disalin!");
     }
+
+    let allVouchers = [];
+    let visibleVoucherCount = 10;
+    const VOUCHERS_PER_PAGE = 10;
+
+    async function fetchVoucherHistory() {
+      const btn = document.getElementById("btnVAuth");
+      if (btn) btn.innerText = "MEMERIKSA...";
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "getVouchers", adminPassword: adminPass })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          document.getElementById("vAuthBox").classList.add("hidden");
+          document.getElementById("vGeneratorBox").classList.remove("hidden");
+          allVouchers = data.vouchers.slice().reverse();
+          visibleVoucherCount = VOUCHERS_PER_PAGE;
+          renderHistory();
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+      if (btn) btn.innerText = "BUKA GENERATOR";
+    }
+
+    function loadMoreVouchers() {
+      visibleVoucherCount += VOUCHERS_PER_PAGE;
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("voucherHistoryList");
+      const loadMoreBox = document.getElementById("loadMoreVouchersBox");
+      const loadMoreBtn = document.getElementById("btnLoadMoreVouchers");
+      document.getElementById("totalVoucherCount").innerText = allVouchers.length;
+
+      if (!allVouchers.length) {
+        el.innerHTML = `<p style="font-size:0.8rem;color:#71717a;">Belum ada voucher dibuat.</p>`;
+        loadMoreBox.classList.add("hidden");
+        return;
+      }
+
+      const visibleSlice = allVouchers.slice(0, visibleVoucherCount);
+
+      el.innerHTML = visibleSlice.map(v => {
+        const curr = v.currency || "IDR";
+        const type = v.jastipType || "Per Piece";
+        return `
+          <div style="padding:0.85rem;background:#18181b;border:1px solid #27272a;border-radius:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <strong style="font-family:monospace;color:#fbbf24;font-size:1rem;">${v.voucherCode}</strong>
+                <span class="badge">${curr}</span>
+                <span class="badge" style="color:#34d399;">${type}</span>
+              </div>
+              <div style="font-size:0.8rem;margin-top:0.25rem;">${v.customerName} (${v.phone})</div>
+              <div style="font-size:0.7rem;color:#a1a1aa;">Tarif Flat: <strong style="color:#fff;">${formatMoney(v.flatFee, curr)}</strong> (${type}) • Dibuat: ${v.createdAt}</div>
+            </div>
+            <span style="font-size:0.75rem;font-weight:700;color:${v.status === 'Active' ? '#34d399' : '#fca5a5'};">${v.status}</span>
+          </div>
+        `;
+      }).join("");
+
+      if (visibleVoucherCount < allVouchers.length) {
+        const remaining = allVouchers.length - visibleVoucherCount;
+        const nextBatch = Math.min(VOUCHERS_PER_PAGE, remaining);
+        loadMoreBtn.innerText = `Muat Lebih Banyak (${nextBatch} dari ${remaining} tersisa)`;
+        loadMoreBox.classList.remove("hidden");
+      } else {
+        loadMoreBox.classList.add("hidden");
+      }
+    }
+
   </script>
 </body>
 </html>
