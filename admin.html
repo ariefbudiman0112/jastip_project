@@ -27,7 +27,7 @@
       <div class="gold-gradient" style="font-size:1.2rem;">ANNA ARIEF ADMIN PORTAL</div>
       <div id="adminNavBtns" class="hidden" style="display:flex;gap:0.5rem;">
         <button onclick="switchAdminView('orders')" class="btn-dark">Orders</button>
-        <button onclick="switchAdminView('vouchers')" class="btn-dark">Kelola Vouchers</button>
+        <button onclick="switchAdminView('Tokens')" class="btn-dark">Kelola Tokens</button>
         <button onclick="location.reload()" class="btn-dark" style="background:#450a0a;color:#fca5a5;">Logout</button>
       </div>
     </div>
@@ -60,13 +60,13 @@
       <div id="adminOrdersGrid" class="grid-orders"></div>
     </section>
 
-    <!-- Vouchers Control Section -->
-    <section id="vouchersSection" class="hidden">
+    <!-- Tokens Control Section -->
+    <section id="TokensSection" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-        <h3 style="font-size:1.1rem;color:#fbbf24;">Daftar Voucher Customer (Activate / Deactivate)</h3>
-        <button onclick="loadVouchers()" class="btn-dark">↻ Refresh Vouchers</button>
+        <h3 style="font-size:1.1rem;color:#fbbf24;">Daftar Token Customer (Activate / Deactivate)</h3>
+        <button onclick="loadTokens()" class="btn-dark">↻ Refresh Tokens</button>
       </div>
-      <div id="adminVouchersGrid" class="grid-orders"></div>
+      <div id="adminTokensGrid" class="grid-orders"></div>
     </section>
   </main>
 
@@ -105,8 +105,8 @@
 
     function switchAdminView(view) {
       document.getElementById("ordersSection").classList.toggle("hidden", view !== "orders");
-      document.getElementById("vouchersSection").classList.toggle("hidden", view !== "vouchers");
-      if (view === "vouchers") loadVouchers();
+      document.getElementById("TokensSection").classList.toggle("hidden", view !== "Tokens");
+      if (view === "Tokens") loadTokens();
     }
 
     function setFilter(status) {
@@ -128,7 +128,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:0.75rem;">
           <div style="display:flex;justify-content:space-between;align-items:start;">
             <div>
-              <span style="font-family:monospace;font-size:0.75rem;color:#fbbf24;">${o.orderId} • Voucher: ${o.voucherCode}</span>
+              <span style="font-family:monospace;font-size:0.75rem;color:#fbbf24;">${o.orderId} • Token: ${o.TokenCode}</span>
               <h4 style="font-size:1rem;margin-top:0.2rem;">${o.itemName} (x${o.qty})</h4>
               <p style="font-size:0.75rem;color:#a1a1aa;">${o.customerName} (${o.phoneExt} ${o.whatsapp})</p>
             </div>
@@ -181,23 +181,23 @@
       if (data.status === "success") await loadOrders();
     }
 
-    async function loadVouchers() {
+    async function loadTokens() {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "getVouchers", adminPassword: adminPass })
+        body: JSON.stringify({ action: "getTokens", adminPassword: adminPass })
       });
       const data = await res.json();
       if (data.status === "success") {
-                document.getElementById("adminVouchersGrid").innerHTML = data.vouchers.slice().reverse().map(v => {
+                document.getElementById("adminTokensGrid").innerHTML = data.Tokens.slice().reverse().map(v => {
           const isActive = v.status === "Active";
           return `
             <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
               <div>
-                <div style="font-family:monospace;font-size:1.1rem;font-weight:800;color:#fbbf24;">${v.voucherCode}</div>
+                <div style="font-family:monospace;font-size:1.1rem;font-weight:800;color:#fbbf24;">${v.TokenCode}</div>
                 <div style="font-size:0.8rem;color:#fff;">${v.customerName} (${v.phone})</div>
                 <div style="font-size:0.75rem;color:#a1a1aa;">Biaya Flat: ${formatRp(v.flatFee)} • Status: <strong style="color:${isActive ? '#34d399' : '#fca5a5'}">${v.status}</strong></div>
               </div>
-              <button onclick="toggleVoucher(${v.rowIndex}, '${isActive ? "Inactive" : "Active"}')" class="btn-dark" style="background:${isActive ? '#450a0a' : '#064e3b'};color:${isActive ? '#fca5a5' : '#6ee7b7'};">
+              <button onclick="toggleToken(${v.rowIndex}, '${isActive ? "Inactive" : "Active"}')" class="btn-dark" style="background:${isActive ? '#450a0a' : '#064e3b'};color:${isActive ? '#fca5a5' : '#6ee7b7'};">
                 ${isActive ? "Deactivate" : "Activate"}
               </button>
             </div>
@@ -206,12 +206,12 @@
       }
     }
 
-    async function toggleVoucher(rowIndex, newStatus) {
+    async function toggleToken(rowIndex, newStatus) {
       await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "toggleVoucherStatus", adminPassword: adminPass, rowIndex, newStatus })
+        body: JSON.stringify({ action: "toggleTokenStatus", adminPassword: adminPass, rowIndex, newStatus })
       });
-      await loadVouchers();
+      await loadTokens();
     }
   </script>
 </body>

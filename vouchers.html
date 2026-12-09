@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Voucher Generator - Anna Arief Japan Jastip</title>
+  <title>Token Generator - Anna Arief Japan Jastip</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #09090b; color: #f4f4f5; min-height: 100vh; }
@@ -27,7 +27,7 @@
 <body>
   <nav>
     <div style="max-width:46rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
-      <div class="gold-gradient" style="font-size:1.2rem;">ANNA ARIEF VOUCHER GENERATOR</div>
+      <div class="gold-gradient" style="font-size:1.2rem;">ANNA ARIEF Token GENERATOR</div>
       <span style="font-size:0.75rem;color:#a1a1aa;">Unique Customer Access</span>
     </div>
   </nav>
@@ -35,7 +35,7 @@
   <main class="container">
     <!-- Auth Box -->
     <section id="vAuthBox" class="card" style="max-width:24rem;margin:3rem auto;">
-      <h2 style="font-size:1.15rem;margin-bottom:1rem;">Akses Voucher Generator</h2>
+      <h2 style="font-size:1.15rem;margin-bottom:1rem;">Akses Token Generator</h2>
       <form id="vAuthForm" class="space-y">
         <div>
           <label>Password Admin</label>
@@ -48,10 +48,10 @@
     <!-- Generator Workspace -->
     <section id="vGeneratorBox" class="hidden">
       <div class="card">
-        <h2 style="font-size:1.15rem;margin-bottom:0.3rem;">Buat Voucher Unik Customer</h2>
+        <h2 style="font-size:1.15rem;margin-bottom:0.3rem;">Buat Token Unik Customer</h2>
         <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.25rem;">Atur mata uang, tipe perhitungan jastip (Per Piece / Per Kg), dan tarif flat khusus untuk customer.</p>
 
-        <form id="genVoucherForm" class="space-y">
+        <form id="genTokenForm" class="space-y">
           <div>
             <label>Nama Customer *</label>
             <input type="text" id="vCustName" required placeholder="Contoh: Rina Wijaya" class="input">
@@ -101,25 +101,25 @@
             <input type="number" id="vFlatFee" value="50000" min="0" step="any" required class="input">
           </div>
 
-          <button type="submit" id="btnGen" class="btn-gold">GENERATE VOUCHER UNIK</button>
+          <button type="submit" id="btnGen" class="btn-gold">GENERATE Token UNIK</button>
         </form>
 
         <div id="generatedResult" class="hidden" style="margin-top:1.25rem;padding:1rem;background:#022c22;border:1px solid #047857;border-radius:0.75rem;text-align:center;">
-          <p style="font-size:0.75rem;color:#6ee7b7;">Voucher Unik Berhasil Dibuat!</p>
-          <div id="newVoucherText" style="font-family:monospace;font-size:1.5rem;font-weight:800;color:#fbbf24;margin:0.4rem 0;letter-spacing:2px;"></div>
-          <p id="newVoucherSummary" style="font-size:0.75rem;color:#d4d4d8;margin-bottom:0.6rem;"></p>
-          <button onclick="copyVoucher()" class="btn-dark">Salin Kode Voucher</button>
+          <p style="font-size:0.75rem;color:#6ee7b7;">Token Unik Berhasil Dibuat!</p>
+          <div id="newTokenText" style="font-family:monospace;font-size:1.5rem;font-weight:800;color:#fbbf24;margin:0.4rem 0;letter-spacing:2px;"></div>
+          <p id="newTokenSummary" style="font-size:0.75rem;color:#d4d4d8;margin-bottom:0.6rem;"></p>
+          <button onclick="copyToken()" class="btn-dark">Salin Kode Token</button>
         </div>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-          <h3 style="font-size:1rem;color:#fbbf24;">Riwayat Voucher Tersimpan (<span id="totalVoucherCount">0</span>)</h3>
-          <button onclick="fetchVoucherHistory()" class="btn-dark">↻ Refresh</button>
+          <h3 style="font-size:1rem;color:#fbbf24;">Riwayat Token Tersimpan (<span id="totalTokenCount">0</span>)</h3>
+          <button onclick="fetchTokenHistory()" class="btn-dark">↻ Refresh</button>
         </div>
-        <div id="voucherHistoryList" class="space-y"></div>
-        <div id="loadMoreVouchersBox" class="hidden" style="margin-top:1rem;text-align:center;">
-          <button onclick="loadMoreVouchers()" id="btnLoadMoreVouchers" class="btn-dark" style="width:100%;padding:0.65rem;">
+        <div id="TokenHistoryList" class="space-y"></div>
+        <div id="loadMoreTokensBox" class="hidden" style="margin-top:1rem;text-align:center;">
+          <button onclick="loadMoreTokens()" id="btnLoadMoreTokens" class="btn-dark" style="width:100%;padding:0.65rem;">
             Muat Lebih Banyak (10 lagi)
           </button>
         </div>
@@ -162,22 +162,22 @@
     document.getElementById("vAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       adminPass = document.getElementById("vAdminPass").value;
-      await fetchVoucherHistory();
+      await fetchTokenHistory();
     });
 
-    async function fetchVoucherHistory() {
+    async function fetchTokenHistory() {
       const btn = document.getElementById("btnVAuth");
       if (btn) btn.innerText = "MEMERIKSA...";
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "getVouchers", adminPassword: adminPass })
+          body: JSON.stringify({ action: "getTokens", adminPassword: adminPass })
         });
         const data = await res.json();
         if (data.status === "success") {
           document.getElementById("vAuthBox").classList.add("hidden");
           document.getElementById("vGeneratorBox").classList.remove("hidden");
-          renderHistory(data.vouchers);
+          renderHistory(data.Tokens);
         } else {
           alert(data.message);
         }
@@ -187,10 +187,10 @@
       if (btn) btn.innerText = "BUKA GENERATOR";
     }
 
-    document.getElementById("genVoucherForm").addEventListener("submit", async (e) => {
+    document.getElementById("genTokenForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnGen");
-      btn.disabled = true; btn.innerText = "MEMBUAT VOUCHER...";
+      btn.disabled = true; btn.innerText = "MEMBUAT Token...";
 
       const currency = document.getElementById("vCurrency").value;
       const jastipType = document.getElementById("vJastipType").value;
@@ -200,7 +200,7 @@
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           body: JSON.stringify({
-            action: "generateVoucher",
+            action: "generateToken",
             adminPassword: adminPass,
             customerName: document.getElementById("vCustName").value.trim(),
             phoneExt: document.getElementById("vPhoneExt").value,
@@ -212,37 +212,37 @@
         });
         const data = await res.json();
         if (data.status === "success") {
-          document.getElementById("newVoucherText").innerText = data.voucherCode;
-          document.getElementById("newVoucherSummary").innerText =
+          document.getElementById("newTokenText").innerText = data.TokenCode;
+          document.getElementById("newTokenSummary").innerText =
             `Tarif: ${formatMoney(data.flatFee, data.currency)} (${data.jastipType})`;
           document.getElementById("generatedResult").classList.remove("hidden");
-                    document.getElementById("genVoucherForm").reset();
+                    document.getElementById("genTokenForm").reset();
           document.getElementById("vFlatFee").value = 50000;
           updateFeeLabel();
-          await fetchVoucherHistory();
+          await fetchTokenHistory();
         } else {
           alert(data.message);
         }
       } catch (err) {
         alert("Error: " + err.message);
       }
-      btn.disabled = false; btn.innerText = "GENERATE VOUCHER UNIK";
+      btn.disabled = false; btn.innerText = "GENERATE Token UNIK";
     });
 
-    function renderHistory(vouchers) {
-      const el = document.getElementById("voucherHistoryList");
-      if (!vouchers.length) {
-        el.innerHTML = `<p style="font-size:0.8rem;color:#71717a;">Belum ada voucher dibuat.</p>`;
+    function renderHistory(Tokens) {
+      const el = document.getElementById("TokenHistoryList");
+      if (!Tokens.length) {
+        el.innerHTML = `<p style="font-size:0.8rem;color:#71717a;">Belum ada Token dibuat.</p>`;
         return;
       }
-      el.innerHTML = vouchers.slice().reverse().map(v => {
+      el.innerHTML = Tokens.slice().reverse().map(v => {
         const curr = v.currency || "IDR";
         const type = v.jastipType || "Per Piece";
         return `
           <div style="padding:0.85rem;background:#18181b;border:1px solid #27272a;border-radius:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
             <div>
               <div style="display:flex;align-items:center;gap:0.5rem;">
-                <strong style="font-family:monospace;color:#fbbf24;font-size:1rem;">${v.voucherCode}</strong>
+                <strong style="font-family:monospace;color:#fbbf24;font-size:1rem;">${v.TokenCode}</strong>
                 <span class="badge">${curr}</span>
                 <span class="badge" style="color:#34d399;">${type}</span>
               </div>
@@ -255,30 +255,30 @@
       }).join("");
     }
 
-    function copyVoucher() {
-      const code = document.getElementById("newVoucherText").innerText;
+    function copyToken() {
+      const code = document.getElementById("newTokenText").innerText;
       navigator.clipboard.writeText(code);
-      alert("Kode voucher " + code + " berhasil disalin!");
+      alert("Kode Token " + code + " berhasil disalin!");
     }
 
-    let allVouchers = [];
-    let visibleVoucherCount = 10;
-    const VOUCHERS_PER_PAGE = 10;
+    let allTokens = [];
+    let visibleTokenCount = 10;
+    const TokenS_PER_PAGE = 10;
 
-    async function fetchVoucherHistory() {
+    async function fetchTokenHistory() {
       const btn = document.getElementById("btnVAuth");
       if (btn) btn.innerText = "MEMERIKSA...";
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "getVouchers", adminPassword: adminPass })
+          body: JSON.stringify({ action: "getTokens", adminPassword: adminPass })
         });
         const data = await res.json();
         if (data.status === "success") {
           document.getElementById("vAuthBox").classList.add("hidden");
           document.getElementById("vGeneratorBox").classList.remove("hidden");
-          allVouchers = data.vouchers.slice().reverse();
-          visibleVoucherCount = VOUCHERS_PER_PAGE;
+          allTokens = data.Tokens.slice().reverse();
+          visibleTokenCount = TokenS_PER_PAGE;
           renderHistory();
         } else {
           alert(data.message);
@@ -289,24 +289,24 @@
       if (btn) btn.innerText = "BUKA GENERATOR";
     }
 
-    function loadMoreVouchers() {
-      visibleVoucherCount += VOUCHERS_PER_PAGE;
+    function loadMoreTokens() {
+      visibleTokenCount += TokenS_PER_PAGE;
       renderHistory();
     }
 
     function renderHistory() {
-      const el = document.getElementById("voucherHistoryList");
-      const loadMoreBox = document.getElementById("loadMoreVouchersBox");
-      const loadMoreBtn = document.getElementById("btnLoadMoreVouchers");
-      document.getElementById("totalVoucherCount").innerText = allVouchers.length;
+      const el = document.getElementById("TokenHistoryList");
+      const loadMoreBox = document.getElementById("loadMoreTokensBox");
+      const loadMoreBtn = document.getElementById("btnLoadMoreTokens");
+      document.getElementById("totalTokenCount").innerText = allTokens.length;
 
-      if (!allVouchers.length) {
-        el.innerHTML = `<p style="font-size:0.8rem;color:#71717a;">Belum ada voucher dibuat.</p>`;
+      if (!allTokens.length) {
+        el.innerHTML = `<p style="font-size:0.8rem;color:#71717a;">Belum ada Token dibuat.</p>`;
         loadMoreBox.classList.add("hidden");
         return;
       }
 
-      const visibleSlice = allVouchers.slice(0, visibleVoucherCount);
+      const visibleSlice = allTokens.slice(0, visibleTokenCount);
 
       el.innerHTML = visibleSlice.map(v => {
         const curr = v.currency || "IDR";
@@ -315,7 +315,7 @@
           <div style="padding:0.85rem;background:#18181b;border:1px solid #27272a;border-radius:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
             <div>
               <div style="display:flex;align-items:center;gap:0.5rem;">
-                <strong style="font-family:monospace;color:#fbbf24;font-size:1rem;">${v.voucherCode}</strong>
+                <strong style="font-family:monospace;color:#fbbf24;font-size:1rem;">${v.TokenCode}</strong>
                 <span class="badge">${curr}</span>
                 <span class="badge" style="color:#34d399;">${type}</span>
               </div>
@@ -327,9 +327,9 @@
         `;
       }).join("");
 
-      if (visibleVoucherCount < allVouchers.length) {
-        const remaining = allVouchers.length - visibleVoucherCount;
-        const nextBatch = Math.min(VOUCHERS_PER_PAGE, remaining);
+      if (visibleTokenCount < allTokens.length) {
+        const remaining = allTokens.length - visibleTokenCount;
+        const nextBatch = Math.min(TokenS_PER_PAGE, remaining);
         loadMoreBtn.innerText = `Muat Lebih Banyak (${nextBatch} dari ${remaining} tersisa)`;
         loadMoreBox.classList.remove("hidden");
       } else {

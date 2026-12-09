@@ -38,41 +38,41 @@
         <div class="gold-gradient" style="font-size:1.25rem;">ANNA ARIEF JAPAN JASTIP</div>
         <div style="font-size:0.75rem;color:#a1a1aa;">Customer Request & Tracking Portal</div>
       </div>
-      <button id="btnLogout" onclick="logoutVoucher()" class="btn-red hidden">Keluar Voucher</button>
+      <button id="btnLogout" onclick="logoutToken()" class="btn-red hidden">Keluar Token</button>
     </div>
   </nav>
 
   <main class="container">
-    <!-- 1. VOUCHER LOGIN GATE -->
-    <section id="voucherGate" class="card" style="max-width:26rem;margin:2rem auto;text-align:center;">
-      <h2 style="font-size:1.25rem;margin-bottom:0.4rem;">Masukkan Kode Voucher</h2>
-      <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.5rem;">Gunakan kode voucher unik Anda untuk mengatur profil pengiriman, membuat pesanan baru, dan mengedit request.</p>
-      <form id="voucherLoginForm" class="space-y" style="text-align:left;">
+    <!-- 1. Token LOGIN GATE -->
+    <section id="TokenGate" class="card" style="max-width:26rem;margin:2rem auto;text-align:center;">
+      <h2 style="font-size:1.25rem;margin-bottom:0.4rem;">Masukkan Kode Token</h2>
+      <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.5rem;">Gunakan kode Token unik Anda untuk mengatur profil pengiriman, membuat pesanan baru, dan mengedit request.</p>
+      <form id="TokenLoginForm" class="space-y" style="text-align:left;">
         <div>
-          <label>Kode Voucher Anda *</label>
-          <input type="text" id="inputVoucherCode" required placeholder="AAJ-XXXXX" class="input" style="text-align:center;font-family:monospace;font-size:1.1rem;text-transform:uppercase;letter-spacing:2px;">
+          <label>Kode Token Anda *</label>
+          <input type="text" id="inputTokenCode" required placeholder="AAJ-XXXXX" class="input" style="text-align:center;font-family:monospace;font-size:1.1rem;text-transform:uppercase;letter-spacing:2px;">
         </div>
-        <button type="submit" id="btnVerifyVoucher" class="btn-gold">MASUK DENGAN VOUCHER</button>
+        <button type="submit" id="btnVerifyToken" class="btn-gold">MASUK DENGAN Token</button>
       </form>
     </section>
 
     <!-- 2. CUSTOMER WORKSPACE -->
     <section id="customerWorkspace" class="hidden space-y">
       
-      <!-- Completed Voucher Lock Banner -->
-      <div id="voucherCompletedBanner" class="hidden" style="background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;padding:0.9rem 1rem;border-radius:0.75rem;font-size:0.82rem;">
-        <strong>🔒 Voucher Completed:</strong> Sesi voucher ini telah selesai. Anda tidak dapat lagi mengubah User Detail atau menambah/mengedit request barang.
+      <!-- Completed Token Lock Banner -->
+      <div id="TokenCompletedBanner" class="hidden" style="background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;padding:0.9rem 1rem;border-radius:0.75rem;font-size:0.82rem;">
+        <strong>🔒 Token Completed:</strong> Sesi Token ini telah selesai. Anda tidak dapat lagi mengubah User Detail atau menambah/mengedit request barang.
       </div>
 
-      <!-- Voucher & User Detail Summary Card -->
+      <!-- Token & User Detail Summary Card -->
       <div class="card space-y">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:1rem;">
           <div>
             <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span style="font-size:0.75rem;color:#a1a1aa;">Voucher Aktif:</span>
-              <span id="voucherStatusBadge" class="badge badge-req">Active</span>
+              <span style="font-size:0.75rem;color:#a1a1aa;">Token Aktif:</span>
+              <span id="TokenStatusBadge" class="badge badge-req">Active</span>
             </div>
-            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;margin-top:0.2rem;" id="activeVoucherDisplay"></h3>
+            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;margin-top:0.2rem;" id="activeTokenDisplay"></h3>
             <p style="font-size:0.8rem;color:#34d399;margin-top:0.2rem;">
               Skema Jastip: <strong id="activeJastipSchemeDisplay"></strong>
             </p>
@@ -196,12 +196,12 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
-    let sessionVoucher = null;
+    let sessionToken = null;
     let currentOrders = [];
 
-    // Dynamic currency formatter based on voucher currency (IDR, JPY, SGD, USD, etc.)
+    // Dynamic currency formatter based on Token currency (IDR, JPY, SGD, USD, etc.)
     function formatMoney(amount, currencyOverride) {
-      const curr = (currencyOverride || (sessionVoucher && sessionVoucher.currency) || "IDR").toUpperCase();
+      const curr = (currencyOverride || (sessionToken && sessionToken.currency) || "IDR").toUpperCase();
       const num = Number(amount || 0);
       if (curr === "IDR" || curr === "RP") {
         return "Rp " + num.toLocaleString("id-ID");
@@ -212,22 +212,22 @@
       return `${curr} ${num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
     }
 
-    function isVoucherCompleted() {
-      return sessionVoucher && String(sessionVoucher.status || "").toLowerCase() === "completed";
+    function isTokenCompleted() {
+      return sessionToken && String(sessionToken.status || "").toLowerCase() === "completed";
     }
 
     function isPercentJastip() {
-      const t = String((sessionVoucher && sessionVoucher.jastipType) || "Flat").toLowerCase();
+      const t = String((sessionToken && sessionToken.jastipType) || "Flat").toLowerCase();
       return t.includes("persen") || t.includes("percent") || t === "%";
     }
 
     function updateFeeEstimate() {
-      if (!sessionVoucher) return;
+      if (!sessionToken) return;
       const q = Math.max(1, Number(document.getElementById("qty").value || 1));
-      const curr = sessionVoucher.currency || "IDR";
+      const curr = sessionToken.currency || "IDR";
 
       if (isPercentJastip()) {
-        const pct = Number(sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0);
+        const pct = Number(sessionToken.feeValue ?? sessionToken.flatFee ?? 0);
         const estUnit = Number(document.getElementById("estItemPrice").value || 0);
         if (estUnit > 0) {
           const feeTotal = (estUnit * q) * (pct / 100);
@@ -236,7 +236,7 @@
           document.getElementById("estFlatFee").value = `${pct}% dari harga barang`;
         }
       } else {
-        const flat = Number(sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0);
+        const flat = Number(sessionToken.feeValue ?? sessionToken.flatFee ?? 0);
         document.getElementById("estFlatFee").value = formatMoney(flat * q, curr);
       }
     }
@@ -244,15 +244,15 @@
     document.getElementById("qty").addEventListener("input", updateFeeEstimate);
     document.getElementById("estItemPrice").addEventListener("input", updateFeeEstimate);
 
-    function applyVoucherStateUI() {
-      const completed = isVoucherCompleted();
-      const curr = sessionVoucher.currency || "IDR";
-      const jType = sessionVoucher.jastipType || "Flat";
-      const feeVal = sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0;
+    function applyTokenStateUI() {
+      const completed = isTokenCompleted();
+      const curr = sessionToken.currency || "IDR";
+      const jType = sessionToken.jastipType || "Flat";
+      const feeVal = sessionToken.feeValue ?? sessionToken.flatFee ?? 0;
 
       // Status badge
-      const statusBadge = document.getElementById("voucherStatusBadge");
-      statusBadge.innerText = sessionVoucher.status || "Active";
+      const statusBadge = document.getElementById("TokenStatusBadge");
+      statusBadge.innerText = sessionToken.status || "Active";
       statusBadge.className = `badge ${completed ? "badge-comp" : "badge-fin"}`;
 
       // Jastip scheme & currency display
@@ -267,8 +267,8 @@
         document.getElementById("estPriceWrapper").classList.add("hidden");
       }
 
-      // Lock user details & order form if voucher status is Completed
-      document.getElementById("voucherCompletedBanner").classList.toggle("hidden", !completed);
+      // Lock user details & order form if Token status is Completed
+      document.getElementById("TokenCompletedBanner").classList.toggle("hidden", !completed);
       document.getElementById("btnToggleProfile").classList.toggle("hidden", completed);
       document.getElementById("orderFormCard").classList.toggle("hidden", completed);
       if (completed) {
@@ -279,51 +279,51 @@
     }
 
     function syncUserDetailUI() {
-      document.getElementById("sumName").innerText = sessionVoucher.customerName || "Belum diisi";
-      document.getElementById("sumPhone").innerText = `${sessionVoucher.phoneExt || "+62"} ${sessionVoucher.phone || "-"}`;
-      document.getElementById("sumAddress").innerText = sessionVoucher.address || "Belum diisi (Klik Edit User Detail)";
+      document.getElementById("sumName").innerText = sessionToken.customerName || "Belum diisi";
+      document.getElementById("sumPhone").innerText = `${sessionToken.phoneExt || "+62"} ${sessionToken.phone || "-"}`;
+      document.getElementById("sumAddress").innerText = sessionToken.address || "Belum diisi (Klik Edit User Detail)";
 
-      document.getElementById("profName").value = sessionVoucher.customerName || "";
-      document.getElementById("profPhoneExt").value = sessionVoucher.phoneExt || "+62";
-      document.getElementById("profPhone").value = sessionVoucher.phone || "";
-      document.getElementById("profAddress").value = sessionVoucher.address || "";
+      document.getElementById("profName").value = sessionToken.customerName || "";
+      document.getElementById("profPhoneExt").value = sessionToken.phoneExt || "+62";
+      document.getElementById("profPhone").value = sessionToken.phone || "";
+      document.getElementById("profAddress").value = sessionToken.address || "";
 
-      // Auto-open User Detail form only if voucher is NOT completed and profile is incomplete
-      if (!isVoucherCompleted() && (!sessionVoucher.address || !sessionVoucher.phone)) {
+      // Auto-open User Detail form only if Token is NOT completed and profile is incomplete
+      if (!isTokenCompleted() && (!sessionToken.address || !sessionToken.phone)) {
         toggleUserDetailForm(true);
       }
     }
 
     function toggleUserDetailForm(forceState) {
-      if (isVoucherCompleted() && forceState !== false) return;
+      if (isTokenCompleted() && forceState !== false) return;
       const form = document.getElementById("userDetailForm");
       const show = typeof forceState === "boolean" ? forceState : form.classList.contains("hidden");
       form.classList.toggle("hidden", !show);
     }
 
-    // 1. Voucher Login
-    document.getElementById("voucherLoginForm").addEventListener("submit", async (e) => {
+    // 1. Token Login
+    document.getElementById("TokenLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const btn = document.getElementById("btnVerifyVoucher");
-      btn.disabled = true; btn.innerText = "MEMERIKSA VOUCHER...";
+      const btn = document.getElementById("btnVerifyToken");
+      btn.disabled = true; btn.innerText = "MEMERIKSA Token...";
 
-      const code = document.getElementById("inputVoucherCode").value.trim().toUpperCase();
+      const code = document.getElementById("inputTokenCode").value.trim().toUpperCase();
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "voucherLogin", voucherCode: code })
+          body: JSON.stringify({ action: "TokenLogin", TokenCode: code })
         });
         const data = await res.json();
 
         if (data.status === "success") {
-          sessionVoucher = data.voucher;
-          document.getElementById("voucherGate").classList.add("hidden");
+          sessionToken = data.Token;
+          document.getElementById("TokenGate").classList.add("hidden");
           document.getElementById("customerWorkspace").classList.remove("hidden");
           document.getElementById("btnLogout").classList.remove("hidden");
 
-          document.getElementById("activeVoucherDisplay").innerText = sessionVoucher.voucherCode;
+          document.getElementById("activeTokenDisplay").innerText = sessionToken.TokenCode;
 
-          applyVoucherStateUI();
+          applyTokenStateUI();
           syncUserDetailUI();
           renderCustomerOrders(data.orders);
         } else {
@@ -332,14 +332,14 @@
       } catch (err) {
         alert("Error: " + err.message);
       }
-      btn.disabled = false; btn.innerText = "MASUK DENGAN VOUCHER";
+      btn.disabled = false; btn.innerText = "MASUK DENGAN Token";
     });
 
     // 2. Save / Edit User Details
     document.getElementById("userDetailForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isVoucherCompleted()) {
-        alert("Voucher sudah Completed. User detail tidak dapat diubah.");
+      if (isTokenCompleted()) {
+        alert("Token sudah Completed. User detail tidak dapat diubah.");
         return;
       }
 
@@ -348,7 +348,7 @@
 
       const payload = {
         action: "updateUserDetail",
-        voucherCode: sessionVoucher.voucherCode,
+        TokenCode: sessionToken.TokenCode,
         customerName: document.getElementById("profName").value.trim(),
         phoneExt: document.getElementById("profPhoneExt").value,
         phone: document.getElementById("profPhone").value.trim(),
@@ -359,10 +359,10 @@
         const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         const data = await res.json();
         if (data.status === "success") {
-          sessionVoucher.customerName = payload.customerName;
-          sessionVoucher.phoneExt = payload.phoneExt;
-          sessionVoucher.phone = payload.phone;
-          sessionVoucher.address = payload.address;
+          sessionToken.customerName = payload.customerName;
+          sessionToken.phoneExt = payload.phoneExt;
+          sessionToken.phone = payload.phone;
+          sessionToken.address = payload.address;
           syncUserDetailUI();
           toggleUserDetailForm(false);
           alert("User detail berhasil disimpan!");
@@ -378,12 +378,12 @@
     async function loadCustomerOrders() {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
-                body: JSON.stringify({ action: "voucherLogin", voucherCode: sessionVoucher.voucherCode })
+                body: JSON.stringify({ action: "TokenLogin", TokenCode: sessionToken.TokenCode })
       });
       const data = await res.json();
       if (data.status === "success") {
-        sessionVoucher = data.voucher;
-        applyVoucherStateUI();
+        sessionToken = data.Token;
+        applyTokenStateUI();
         syncUserDetailUI();
         renderCustomerOrders(data.orders);
       }
@@ -403,8 +403,8 @@
       currentOrders = orders || [];
       document.getElementById("orderCount").innerText = currentOrders.length;
       const container = document.getElementById("customerOrdersList");
-      const curr = sessionVoucher.currency || "IDR";
-      const voucherLocked = isVoucherCompleted();
+      const curr = sessionToken.currency || "IDR";
+      const TokenLocked = isTokenCompleted();
 
       // Calculate total that user has to pay across orders (excluding Cancelled/Rejected if any)
       const grandTotal = currentOrders.reduce((sum, o) => {
@@ -423,8 +423,8 @@
         const stLower = String(o.status || "").toLowerCase();
         const badgeCls = stLower === "finished" ? "badge-fin" : (stLower.includes("approved") ? "badge-app" : "badge-req");
         
-        // User can ONLY edit/delete if status is strictly "Requesting" AND voucher is NOT "Completed"
-        const canModify = (stLower === "requesting") && !voucherLocked;
+        // User can ONLY edit/delete if status is strictly "Requesting" AND Token is NOT "Completed"
+        const canModify = (stLower === "requesting") && !TokenLocked;
         const previewImg = getDrivePreviewUrl(o.photoUrl);
         const orderCurr = o.currency || curr;
 
@@ -449,13 +449,13 @@
                   ${canModify ? `
                     <button onclick="startEditOrder(${o.rowIndex})" class="btn-dark" style="padding:0.25rem 0.6rem;">✎ Edit</button>
                     <button onclick="deleteCustomerOrder(${o.rowIndex})" class="btn-red" style="padding:0.25rem 0.6rem;">🗑 Hapus</button>
-                  ` : `<span style="color:#71717a;">🔒 Terkunci (${voucherLocked ? "Voucher Completed" : o.status})</span>`}
+                  ` : `<span style="color:#71717a;">🔒 Terkunci (${TokenLocked ? "Token Completed" : o.status})</span>`}
                 </div>
               </div>
             </div>
             <div style="background:#18181b;padding:0.85rem;border-radius:0.75rem;border:1px solid #27272a;text-align:right;min-width:200px;">
               <div style="font-size:0.75rem;color:#a1a1aa;">Harga Barang: <strong style="color:#fff;">${Number(o.itemPrice) > 0 ? formatMoney(o.itemPrice, orderCurr) : "Menunggu Admin"}</strong></div>
-              <div style="font-size:0.75rem;color:#a1a1aa;">Biaya Jastip (${o.jastipType || sessionVoucher.jastipType || "Flat"}): <strong style="color:#fff;">${formatMoney(o.flatFee, orderCurr)}</strong></div>
+              <div style="font-size:0.75rem;color:#a1a1aa;">Biaya Jastip (${o.jastipType || sessionToken.jastipType || "Flat"}): <strong style="color:#fff;">${formatMoney(o.flatFee, orderCurr)}</strong></div>
               <div style="font-size:0.75rem;color:#a1a1aa;margin-top:0.35rem;">Subtotal Tagihan:</div>
               <div style="font-size:1.1rem;font-weight:800;color:#fbbf24;">${formatMoney(o.totalPrice, orderCurr)}</div>
             </div>
@@ -501,11 +501,11 @@
     // 3. Create or Edit Product Request
     document.getElementById("requestForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isVoucherCompleted()) {
-        alert("Voucher sudah Completed. Tidak dapat menambah atau mengedit request.");
+      if (isTokenCompleted()) {
+        alert("Token sudah Completed. Tidak dapat menambah atau mengedit request.");
         return;
       }
-      if (!sessionVoucher.customerName || !sessionVoucher.phone || !sessionVoucher.address) {
+      if (!sessionToken.customerName || !sessionToken.phone || !sessionToken.address) {
         alert("Harap lengkapi User Detail (Nama, No. WA, dan Alamat) terlebih dahulu!");
         toggleUserDetailForm(true);
         return;
@@ -532,27 +532,27 @@
         }
       }
 
-      // Folder name format: user name_voucher
-      const safeUserName = sessionVoucher.customerName.trim().replace(/[\\/:*?"<>|]/g, "");
-      const driveFolderName = `${safeUserName}_${sessionVoucher.voucherCode}`;
+      // Folder name format: user name_Token
+      const safeUserName = sessionToken.customerName.trim().replace(/[\\/:*?"<>|]/g, "");
+      const driveFolderName = `${safeUserName}_${sessionToken.TokenCode}`;
 
       const payload = {
         action: editRow ? "editOrder" : "createOrder",
         rowIndex: editRow,
-        voucherCode: sessionVoucher.voucherCode,
+        TokenCode: sessionToken.TokenCode,
         driveFolderName: driveFolderName,
-        customerName: sessionVoucher.customerName,
-        phoneExt: sessionVoucher.phoneExt,
-        whatsapp: sessionVoucher.phone,
-        address: sessionVoucher.address,
+        customerName: sessionToken.customerName,
+        phoneExt: sessionToken.phoneExt,
+        whatsapp: sessionToken.phone,
+        address: sessionToken.address,
         itemName: document.getElementById("itemName").value,
         productLink: document.getElementById("productLink").value,
         qty: document.getElementById("qty").value,
         estItemPrice: isPercentJastip() ? Number(document.getElementById("estItemPrice").value || 0) : 0,
         notes: document.getElementById("notes").value,
-        jastipType: sessionVoucher.jastipType || "Flat",
-        currency: sessionVoucher.currency || "IDR",
-        flatFee: sessionVoucher.feeValue ?? sessionVoucher.flatFee ?? 0,
+        jastipType: sessionToken.jastipType || "Flat",
+        currency: sessionToken.currency || "IDR",
+        flatFee: sessionToken.feeValue ?? sessionToken.flatFee ?? 0,
         imageBase64,
         imageName
       };
@@ -576,7 +576,7 @@
     });
 
     function startEditOrder(rowIndex) {
-      if (isVoucherCompleted()) return;
+      if (isTokenCompleted()) return;
       const o = currentOrders.find(item => Number(item.rowIndex) === Number(rowIndex));
       if (!o || String(o.status).toLowerCase() !== "requesting") {
         alert("Request ini sudah terkunci dan tidak dapat diedit.");
@@ -604,7 +604,7 @@
     }
 
     async function deleteCustomerOrder(rowIndex) {
-      if (isVoucherCompleted()) return;
+      if (isTokenCompleted()) return;
       const o = currentOrders.find(item => Number(item.rowIndex) === Number(rowIndex));
       if (!o || String(o.status).toLowerCase() !== "requesting") {
         alert("Request ini sudah terkunci dan tidak dapat dihapus.");
@@ -619,7 +619,7 @@
           method: "POST",
           body: JSON.stringify({
             action: "deleteOrder",
-            voucherCode: sessionVoucher.voucherCode,
+            TokenCode: sessionToken.TokenCode,
             rowIndex: rowIndex
           })
         });
@@ -639,13 +639,13 @@
       }
     }
 
-    function logoutVoucher() {
-      sessionVoucher = null;
+    function logoutToken() {
+      sessionToken = null;
       currentOrders = [];
       document.getElementById("customerWorkspace").classList.add("hidden");
       document.getElementById("btnLogout").classList.add("hidden");
-      document.getElementById("voucherGate").classList.remove("hidden");
-      document.getElementById("voucherLoginForm").reset();
+      document.getElementById("TokenGate").classList.remove("hidden");
+      document.getElementById("TokenLoginForm").reset();
     }
   </script>
 </body>
