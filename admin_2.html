@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise Admin Portal - Anna Arief Global Jastip</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  
+  <!-- PDF.js untuk Ekstraksi & Render Halaman PDF Katalog -->
+  <script src="https://cloudflare.com" defer></script>
+
+  <style>
+    :root {
+      --bg-base: #070709;
+      --bg-surface: rgba(20, 20, 25, 0.72);
+      --bg-elevated: rgba(30, 30, 38, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --gold-primary: #d4af37;
+      --gold-light: #f6e29f;
+      --gold-dark: #9e7b1c;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --shadow-gold: 0 8px 30px rgba(212, 175, 55, 0.14);
+      --shadow-card: 0 10px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Custom Scrollbar Mewah */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-primary); }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 100%, rgba(212, 175, 55, 0.05) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #f6e29f 0%, #d4af37 45%, #aa8020 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    /* Glassmorphism Card */
+    .card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.15rem;
+      padding: 1.35rem;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .card:hover {
+      border-color: rgba(212, 175, 55, 0.22);
+    }
+
+    /* Form & Inputs */
+    label {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+    .input {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border-radius: 0.65rem;
+      background: rgba(12, 12, 16, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 0.82rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .input::placeholder { color: #52525b; }
+    .input:focus {
+      outline: none;
+      border-color: var(--gold-primary);
+      background: #121217;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+
+    /* Modern Buttons */
+    button { font-family: inherit; }
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c158 0%, #c59b27 100%);
+      color: #09090b;
+      font-weight: 700;
+      padding: 0.6rem 1.05rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.38);
+      filter: brightness(1.05);
+    }
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-dark {
+      background: rgba(39, 39, 46, 0.75);
+      color: #e4e4e7;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .btn-dark:hover {
+      background: rgba(63, 63, 73, 0.9);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: rgba(127, 29, 29, 0.35);
+      color: #fca5a5;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      cursor: pointer;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .btn-red:hover { background: rgba(153, 27, 27, 0.55); border-color: rgba(248, 113, 113, 0.45); }
+
+    .btn-green {
+      background: rgba(6, 78, 59, 0.4);
+      color: #6ee7b7;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      cursor: pointer;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .btn-green:hover { background: rgba(6, 95, 70, 0.6); border-color: rgba(52, 211, 153, 0.45); }
+
+    .btn-blue {
+      background: rgba(30, 58, 138, 0.4);
+      color: #93c5fd;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      cursor: pointer;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .btn-blue:hover { background: rgba(30, 64, 175, 0.6); border-color: rgba(96, 165, 250, 0.45); }
+
+    .btn-active {
+      background: linear-gradient(135deg, #f6e29f, #d4af37) !important;
+      color: #09090b !important;
+      font-weight: 700 !important;
+      border-color: transparent !important;
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.3);
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       SPLASH SCREEN LOADING (SESSION CHECK)
+       ===================================================================== */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #16161c 0%, #070709 80%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 1.5rem;
+      text-align: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splashScreen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 1.35rem;
+      background: linear-gradient(145deg, #222229, #101014);
+      border: 1.5px solid var(--gold-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 0 35px rgba(212, 175, 55, 0.25);
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+    .splash-spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.08);
+      border-top-color: var(--gold-primary);
+      border-radius: 50%;
+      animation: spin 0.8s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+      margin: 1.15rem auto 0.85rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(212, 175, 55, 0.2); }
+      50% { transform: scale(1.04); box-shadow: 0 0 42px rgba(212, 175, 55, 0.45); }
+    }
+
+    /* =====================================================================
+       RESPONSIVE NAVIGATION BAR
+       ===================================================================== */
+    nav {
+      background: rgba(9, 9, 12, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-inner {
+      max-width: 88rem;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .nav-brand-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .nav-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.18rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-menu-desktop {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem;
+      background: rgba(24, 24, 30, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.8rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-menu-desktop::-webkit-scrollbar { display: none; }
+    .nav-toggle-btn {
+      display: none;
+      background: rgba(24, 24, 30, 0.9);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.9rem 1.25rem 1.15rem;
+            border-top: 1px solid var(--border-subtle);
+      background: rgba(14, 14, 18, 0.96);
+      backdrop-filter: blur(16px);
+    }
+    .nav-mobile-drawer.open { display: flex; }
+    .nav-mobile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+    .nav-mobile-grid button {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-menu-desktop { display: none !important; }
+      .nav-toggle-btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+      .nav-title { font-size: 1.05rem; }
+    }
+    @media (max-width: 480px) {
+      .nav-mobile-grid { grid-template-columns: 1fr; }
+      .nav-title { font-size: 0.95rem; }
+    }
+
+    /* LAYOUT & TABLES */
+    .container { max-width: 88rem; margin: 0 auto; padding: 1.5rem 1.25rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }
+    @media (max-width: 900px) { .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; } }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+    th {
+      background: rgba(24, 24, 30, 0.9);
+      color: var(--gold-light);
+      padding: 0.85rem 0.9rem;
+      font-size: 0.71rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+    }
+    tbody tr { transition: background 0.15s ease; }
+    tbody tr:hover { background: rgba(212, 175, 55, 0.05); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Refined Badges */
+    .badge {
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border: 1px solid transparent;
+    }
+    .badge-active { background: rgba(6, 78, 59, 0.45); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.3); }
+    .badge-warn { background: rgba(120, 53, 15, 0.45); color: #fcd34d; border-color: rgba(251, 191, 36, 0.3); }
+    .badge-danger { background: rgba(127, 29, 29, 0.45); color: #fca5a5; border-color: rgba(248, 113, 113, 0.3); }
+    .badge-info { background: rgba(30, 58, 138, 0.45); color: #93c5fd; border-color: rgba(96, 165, 250, 0.3); }
+
+    .thumb-xs {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: #141418;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 62rem;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #121216;
+      border: 1px solid var(--border-gold);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), var(--shadow-gold);
+    }
+    .timeline-list {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+      border-left: 2px solid rgba(212, 175, 55, 0.4);
+      padding-left: 0.65rem;
+    }
+    .timeline-item b { color: #f8fafc; font-weight: 600; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 25.5rem;
+      margin: 4.5rem auto;
+      padding: 2rem 1.75rem;
+      border-color: var(--border-gold);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), var(--shadow-gold);
+    }
+    .login-emblem {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 1rem;
+      border-radius: 1rem;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.18), rgba(20, 20, 25, 0.9));
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 20px rgba(212, 175, 55, 0.18);
+    }
+  </style>
+  <!-- Chart.js & PDF.js untuk Grafik dan Ekstraksi PDF -->
+  <script>
+  (function() {
+    var cdnHost = "https://cloudflare.com";
+    var basePath = "/ajax/libs/pdf.js/3.11.174/";
+    var s = document.createElement("script");
+    s.src = "https://" + cdnHost + basePath + "pdf.min.js";
+    s.onload = function() {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://" + cdnHost + basePath + "pdf.worker.min.js";
+        window["pdfjs-dist/build/pdf"] = window.pdfjsLib;
+      }
+    };
+    document.head.appendChild(s);
+  })();
+</script>
+
+</head>
+<body>
+
+  <!-- SPLASH SCREEN LOADING -->
+  <div id="splashScreen">
+    <div class="splash-logo">🌍</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;font-size:1.35rem;font-family:'Playfair Display',Georgia,serif;">
+      <span class="gold-gradient" style="letter-spacing:0.04em;">ANNA ARIEF GLOBAL JASTIP</span>
+    </div>
+    <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.35rem;letter-spacing:0.03em;">Enterprise Management &amp; Tracking Portal</div>
+    <div class="splash-spinner"></div>
+    <div id="splashStatusText" style="font-size:0.76rem;color:#f6e29f;font-weight:600;letter-spacing:0.02em;">Memeriksa sesi login Anda...</div>
+  </div>
+
+  <!-- NAVIGATION BAR -->
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-brand-wrap">
+        <div class="nav-title" style="display:flex;align-items:center;gap:0.55rem;">
+          <span style="font-size:1.25rem;line-height:1;filter:drop-shadow(0 0 8px rgba(212,175,55,0.4));">🌍</span>
+          <span class="gold-gradient">ANNA ARIEF GLOBAL JASTIP</span>
+        </div>
+        <div id="loggedUserLabel" class="nav-subtitle" style="padding-left:1.85rem;">Silakan Login Terlebih Dahulu</div>
+      </div>
+
+      <div id="adminNavBtns" class="nav-menu-desktop hidden">
+        <button id="tab-dashboard" onclick="switchView('dashboard')" class="btn-dark">📊 Dashboard</button>
+        <button id="tab-orders" onclick="switchView('orders')" class="btn-dark">📦 Orders</button>
+        <button id="tab-catalog" onclick="switchView('catalog')" class="btn-dark">🛍️ Katalog</button>
+        <button id="tab-events" onclick="switchView('events')" class="btn-dark">🗓️ Event Jastip</button>
+        <button id="tab-tokens" onclick="switchView('tokens')" class="btn-dark">🔑 List Token</button>
+        <button id="tab-staff" onclick="switchView('staff')" class="btn-dark">👥 Karyawan</button>
+        <button id="tab-roles" onclick="switchView('roles')" class="btn-dark">🛡️ Role &amp; Akses</button>
+        <div style="width:1px;height:18px;background:rgba(255,255,255,0.1);margin:0 0.15rem;"></div>
+        <button onclick="adminLogout()" class="btn-red">Logout</button>
+      </div>
+
+      <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="nav-toggle-btn hidden" aria-label="Menu">
+        ☰ Menu
+      </button>
+    </div>
+
+    <div id="mobileNavDrawer" class="nav-mobile-drawer">
+      <div class="nav-mobile-grid">
+        <button id="m-tab-dashboard" onclick="switchView('dashboard'); toggleMobileMenu(false)" class="btn-dark">📊 Dashboard</button>
+        <button id="m-tab-orders" onclick="switchView('orders'); toggleMobileMenu(false)" class="btn-dark">📦 Orders</button>
+        <button id="m-tab-catalog" onclick="switchView('catalog'); toggleMobileMenu(false)" class="btn-dark">🛍️ Katalog</button>
+        <button id="m-tab-events" onclick="switchView('events'); toggleMobileMenu(false)" class="btn-dark">🗓️ Event Jastip</button>
+        <button id="m-tab-tokens" onclick="switchView('tokens'); toggleMobileMenu(false)" class="btn-dark">🔑 List Token</button>
+        <button id="m-tab-staff" onclick="switchView('staff'); toggleMobileMenu(false)" class="btn-dark">👥 Karyawan</button>
+        <button id="m-tab-roles" onclick="switchView('roles'); toggleMobileMenu(false)" class="btn-dark">🛡️ Role &amp; Akses</button>
+        <button onclick="adminLogout(); toggleMobileMenu(false)" class="btn-red">🚪 Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Datalist Negara Global -->
+  <datalist id="countryOptions">
+    <option value="Indonesia">
+    <option value="Jepang">
+    <option value="Korea Selatan">
+    <option value="Singapura">
+    <option value="Thailand">
+    <option value="Malaysia">
+    <option value="China">
+    <option value="Taiwan">
+    <option value="Hong Kong">
+    <option value="Australia">
+    <option value="Amerika Serikat">
+    <option value="Inggris">
+    <option value="Prancis">
+    <option value="Belanda">
+  </datalist>
+
+  <main class="container">
+    <!-- 1. LOGIN GATE -->
+    <section id="loginGate" class="card login-card hidden">
+      <div class="login-emblem">🔐</div>
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <h2 class="gold-gradient" style="font-size:1.3rem;font-family:'Playfair Display',Georgia,serif;margin-bottom:0.35rem;">Login Admin &amp; Karyawan</h2>
+                <p style="font-size:0.78rem;color:#94a3b8;">Portal Manajemen Jastip Internasional &amp; Domestik</p>
+      </div>
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:1rem;">
+        <div>
+          <label>Username</label>
+          <input type="text" id="loginUser" required placeholder="Masukkan username Anda" class="input">
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="loginPass" required placeholder="••••••••" class="input">
+        </div>
+        <button type="submit" id="btnLogin" class="btn-gold" style="margin-top:0.35rem;padding:0.75rem;font-size:0.84rem;letter-spacing:0.04em;">MASUK PORTAL</button>
+      </form>
+    </section>
+
+    <!-- 2. DASHBOARD ANALITIK -->
+    <section id="view-dashboard" class="hidden" style="display:flex;flex-direction:column;gap:1.25rem;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" style="color:#f6e29f;">📈 Jumlah Orderan Global</h3>
+              <p class="section-sub">Statistik volume transaksi jastip masuk</p>
+            </div>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <select id="periodOrders" onchange="renderDashboardCharts()" class="input" style="padding:0.35rem 0.65rem;font-size:0.74rem;width:auto;">
+                <option value="day">Per Hari</option>
+                <option value="week">Per Minggu</option>
+                <option value="month" selected>Per Bulan</option>
+              </select>
+              <button onclick="downloadSectionCSV('orders_summary')" class="btn-dark" style="padding:0.38rem 0.65rem;">⬇ CSV</button>
+            </div>
+          </div>
+          <div style="background:rgba(10,10,14,0.5);border-radius:0.75rem;padding:0.75rem;border:1px solid rgba(255,255,255,0.04);">
+            <canvas id="chartOrders" height="160"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" style="color:#6ee7b7;">💰 Total Profit (Fee Jastip)</h3>
+              <p class="section-sub">Akumulasi margin keuntungan bersih</p>
+            </div>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <select id="periodProfit" onchange="renderDashboardCharts()" class="input" style="padding:0.35rem 0.65rem;font-size:0.74rem;width:auto;">
+                <option value="day">Per Hari</option>
+                <option value="week">Per Minggu</option>
+                <option value="month" selected>Per Bulan</option>
+              </select>
+              <button onclick="downloadSectionCSV('profit_summary')" class="btn-dark" style="padding:0.38rem 0.65rem;">⬇ CSV</button>
+            </div>
+          </div>
+          <div style="background:rgba(10,10,14,0.5);border-radius:0.75rem;padding:0.75rem;border:1px solid rgba(255,255,255,0.04);">
+            <canvas id="chartProfit" height="160"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" style="color:#f6e29f;">🕒 Absensi Karyawan</h3>
+              <p class="section-sub">Log kehadiran &amp; aktivitas tim operasional</p>
+            </div>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <select id="periodAtt" onchange="renderDashboardTables()" class="input" style="padding:0.35rem 0.65rem;font-size:0.74rem;width:auto;">
+                <option value="day">Hari Ini</option>
+                <option value="week">Minggu Ini</option>
+                <option value="month" selected>Bulan Ini</option>
+              </select>
+              <button onclick="downloadSectionCSV('attendance')" class="btn-dark" style="padding:0.38rem 0.65rem;">⬇ CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:260px;">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Nama</th><th>Role</th><th>Jam Masuk</th><th>Status</th></tr></thead>
+              <tbody id="dashAttBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" style="color:#7dd3fc;">🗓️ Schedule Event Jastip</h3>
+              <p class="section-sub">Jadwal keberangkatan &amp; periode Open PO aktif</p>
+            </div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+              <button onclick="switchView('events')" class="btn-gold" style="padding:0.38rem 0.7rem;font-size:0.74rem;">+ Tambah Event</button>
+              <select id="periodEvents" onchange="renderDashboardTables()" class="input" style="padding:0.35rem 0.6rem;font-size:0.74rem;width:auto;">
+                <option value="ALL">Semua Jadwal</option>
+                <option value="day">Hari Ini</option>
+                <option value="week">Minggu Ini</option>
+                <option value="month">Bulan Ini</option>
+              </select>
+              <button onclick="downloadSectionCSV('events')" class="btn-dark" style="padding:0.38rem 0.65rem;">⬇ CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:260px;">
+            <table>
+              <thead><tr><th>Event</th><th>Negara</th><th>Mulai</th><th>Berakhir</th><th>Status</th></tr></thead>
+              <tbody id="dashEventBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ORDERS SECTION -->
+    <section id="view-orders" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div class="card">
+        <div class="section-header" style="margin-bottom:0.85rem;">
+          <div>
+            <h3 class="section-title" style="color:#f6e29f;">📦 Manajemen Orders &amp; Tracking</h3>
+            <p class="section-sub">Pantau status pesanan pelanggan, rincian biaya, hingga timeline pengiriman</p>
+          </div>
+          <button onclick="loadOrders()" class="btn-dark">↻ Refresh Orders</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;">
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;flex:1;">
+            <select id="orderStatusFilter" onchange="renderOrdersTable()" class="input" style="width:auto;min-width:175px;">
+              <option value="ALL">Semua Status Orders</option>
+              <option value="Requesting">Requesting</option>
+              <option value="Approved">Approved</option>
+              <option value="Purchased">Purchased</option>
+              <option value="Finished">Finished / Completed</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <select id="orderCountryFilter" onchange="renderOrdersTable()" class="input" style="width:auto;min-width:155px;">
+              <option value="ALL">Semua Negara</option>
+            </select>
+            <div style="display:flex;gap:0.4rem;flex:1;min-width:240px;max-width:360px;">
+              <input type="text" id="orderSearchInput" onkeyup="if(event.key==='Enter') renderOrdersTable()" placeholder="Cari nama customer, Token, atau No. HP..." class="input">
+              <button onclick="renderOrdersTable()" class="btn-gold" style="width:auto;">🔍 Cari</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order / Token</th>
+              <th>Customer &amp; HP</th>
+              <th>Barang &amp; Negara</th>
+              <th>Tipe Jastip</th>
+              <th>Qty / Berat</th>
+              <th>Harga Barang</th>
+              <th>Tarif / %</th>
+              <th>Total Tagihan</th>
+              <th>Status &amp; History Timeline</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. KATALOG SECTION (EXTRACT FOTO + EXTRACT PDF + AUTO CROP KE GOOGLE DRIVE) -->
+    <section id="view-catalog" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div class="card">
+        <div class="section-header" style="margin-bottom:0.85rem;">
+          <div>
+            <h3 class="section-title" style="color:#f6e29f;">🛍️ Katalog Produk Jastip</h3>
+            <p class="section-sub">Kelola etalase manual, atau ekstrak &amp; crop otomatis dari Foto Katalog / File PDF ke Google Drive</p>
+          </div>
+          <button onclick="loadCatalog()" class="btn-dark">↻ Refresh Katalog</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
+            <button onclick="openCatalogModal()" class="btn-gold" style="width:auto;">+ Tambah Manual</button>
+
+            <label class="btn-dark" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;border-color:var(--border-gold);color:var(--gold-light);background:rgba(212,175,55,0.08);">
+              🖼️ Extract Foto + Crop Produk (AI)
+              <input type="file" id="geminiCatalogInput" accept="image/*" onchange="handleGeminiCatalogUpload(event)" class="hidden">
+            </label>
+
+            <label class="btn-dark" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;border-color:rgba(96,165,250,0.4);color:#93c5fd;background:rgba(30,58,138,0.25);">
+              📄 Extract PDF + Crop Produk (AI)
+              <input type="file" id="geminiPdfInput" accept="application/pdf" onchange="handlePdfCatalogUpload(event)" class="hidden">
+                          </label>
+            <span id="geminiScanStatus" style="font-size:0.76rem;color:#f6e29f;font-weight:600;"></span>
+          </div>
+
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <select id="catCountryFilter" onchange="renderCatalogTable()" class="input" style="width:auto;">
+              <option value="ALL">Semua Negara</option>
+            </select>
+            <select id="catSortFilter" onchange="renderCatalogTable()" class="input" style="width:auto;">
+              <option value="sold_desc">Terjual: Terbanyak → Tersedikit</option>
+              <option value="sold_asc">Terjual: Tersedikit → Terbanyak</option>
+              <option value="alpha_asc">Alphabet: A → Z</option>
+              <option value="alpha_desc">Alphabet: Z → A</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto Produk</th>
+              <th>Nama Barang</th>
+              <th>Negara &amp; Event</th>
+              <th>Tipe Jastip</th>
+              <th>Harga</th>
+              <th>Jumlah Terjual</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. EVENT JASTIP SECTION -->
+    <section id="view-events" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title" style="color:#7dd3fc;">🗓️ Tambah / Edit Schedule Event Jastip</h3>
+            <p class="section-sub">Atur jadwal perjalanan trip jastip beserta periode buka tutup pemesanan</p>
+          </div>
+        </div>
+        <form id="eventForm" class="grid-5" style="align-items:end;">
+          <input type="hidden" id="evId">
+          <div>
+            <label>Nama Event / Trip *</label>
+            <input type="text" id="evName" required placeholder="Contoh: Open PO Jakarta / Trip Seoul" class="input">
+          </div>
+          <div>
+            <label>Negara Jastip *</label>
+            <input type="text" id="evCountry" list="countryOptions" required value="Indonesia" class="input">
+          </div>
+          <div>
+            <label>Tanggal Mulai *</label>
+            <input type="date" id="evStart" required class="input">
+          </div>
+          <div>
+            <label>Tanggal Berakhir *</label>
+            <input type="date" id="evEnd" required class="input">
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <select id="evStatus" class="input" style="min-width:110px;">
+              <option value="Open PO">Open PO</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Closed">Closed</option>
+            </select>
+            <button type="submit" class="btn-gold">Simpan</button>
+            <button type="button" onclick="resetEventForm()" class="btn-dark">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Event</th>
+              <th>Nama Event</th>
+              <th>Negara</th>
+              <th>Tanggal Mulai</th>
+              <th>Tanggal Berakhir</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="eventsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. LIST TOKEN SECTION -->
+    <section id="view-tokens" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title" style="color:#f6e29f;">🔑 Generate Token Pelanggan Baru</h3>
+            <p class="section-sub">Buat kode akses unik beserta skema tarif jastip untuk pelanggan</p>
+          </div>
+        </div>
+        <form id="genTokenForm" class="grid-5" style="align-items:end;">
+          <div>
+            <label>Nama Customer *</label>
+            <input type="text" id="tName" required placeholder="Nama Customer" class="input">
+          </div>
+          <div>
+            <label>No. WhatsApp *</label>
+            <div style="display:grid;grid-template-columns:72px 1fr;gap:0.35rem;">
+              <input type="text" id="tExt" value="+62" class="input" style="text-align:center;">
+              <input type="tel" id="tWa" required placeholder="812345678" class="input">
+            </div>
+          </div>
+          <div>
+            <label>Negara Jastip</label>
+            <input type="text" id="tCountry" list="countryOptions" value="Indonesia" class="input">
+          </div>
+          <div>
+            <label>Tipe Jastip &amp; Tarif</label>
+            <div style="display:grid;grid-template-columns:1fr 95px;gap:0.35rem;">
+              <select id="tType" class="input">
+                <option value="Per Piece">Per Piece</option>
+                <option value="Per Kg">Per Kg</option>
+                <option value="Per Percentage">Per %</option>
+              </select>
+              <input type="number" id="tFee" required value="50000" step="any" class="input">
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn-gold" style="width:100%;">+ Buat Token</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
+        <select id="tokenStatusFilter" onchange="renderTokensTable()" class="input" style="width:auto;min-width:170px;">
+          <option value="ALL">Semua Status Token</option>
+          <option value="Active">Active</option>
+          <option value="Completed">Completed</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+        <input type="text" id="tokenSearchText" placeholder="Nama customer atau kode Token..." class="input" style="width:225px;">
+        <input type="date" id="tokenSearchDate" class="input" style="width:auto;">
+        <select id="tokenSearchMonth" class="input" style="width:auto;">
+          <option value="">Semua Bulan</option>
+          <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+          <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+          <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+          <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+        </select>
+        <button onclick="renderTokensTable()" class="btn-gold">🔍 Cari Token</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Token &amp; Tanggal</th>
+              <th>Detail Customer</th>
+              <th>Negara &amp; Skema Jastip</th>
+              <th>Jml Request</th>
+              <th>Sudah Dibayar</th>
+              <th>Status Token</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tokensTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. KARYAWAN SECTION -->
+    <section id="view-staff" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title" style="color:#f6e29f;">👥 Tambah / Edit Karyawan</h3>
+            <p class="section-sub">Kelola akun tim operasional, buyer, dan admin portal</p>
+          </div>
+        </div>
+        <form id="staffForm" class="grid-3" style="align-items:end;">
+          <input type="hidden" id="sId">
+          <div><label>Nama Lengkap *</label><input type="text" id="sName" required placeholder="Nama lengkap karyawan" class="input"></div>
+          <div><label>Username Login *</label><input type="text" id="sUser" required placeholder="Username login" class="input"></div>
+          <div><label>Password (Kosongkan jika tetap)</label><input type="password" id="sPass" placeholder="••••••••" class="input"></div>
+          <div><label>Role Karyawan *</label><select id="sRole" class="input"></select></div>
+          <div><label>No. WhatsApp</label><input type="text" id="sPhone" placeholder="+628..." class="input"></div>
+          <div style="display:flex;gap:0.45rem;">
+            <div style="flex:1;">
+              <label>Status Akun</label>
+              <select id="sStatus" class="input"><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+            </div>
+            <button type="submit" class="btn-gold" style="align-self:flex-end;">Simpan</button>
+            <button type="button" onclick="document.getElementById('staffForm').reset()" class="btn-dark" style="align-self:flex-end;">Reset</button>
+          </div>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nama Karyawan</th><th>Username</th><th>Role</th><th>No. Telepon</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="staffTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. ROLE & AKSES SECTION -->
+    <section id="view-roles" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title" style="color:#f6e29f;">🛡️ Input / Edit Role &amp; Batasan Akses</h3>
+            <p class="section-sub">Atur hak akses setiap divisi untuk menjaga keamanan data operasional</p>
+          </div>
+        </div>
+        <form id="roleForm" style="display:flex;flex-direction:column;gap:0.9rem;">
+          <input type="hidden" id="rId">
+                    <div style="display:flex;gap:0.55rem;align-items:end;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;">
+              <label>Nama Role *</label>
+              <input type="text" id="rName" required placeholder="Contoh: Admin Global / Buyer" class="input">
+            </div>
+            <button type="submit" class="btn-gold" style="width:auto;">Simpan Role</button>
+            <button type="button" onclick="resetRoleForm()" class="btn-dark" style="width:auto;">Reset</button>
+          </div>
+          <div class="grid-4" id="permCheckboxes">
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="dashboard" style="accent-color:#d4af37;width:15px;height:15px;"> Lihat Dashboard &amp; Profit
+            </label>
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="orders_view" style="accent-color:#d4af37;width:15px;height:15px;"> Lihat Orders
+            </label>
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="orders_edit" style="accent-color:#d4af37;width:15px;height:15px;"> Edit Orders
+            </label>
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="orders_delete" style="accent-color:#d4af37;width:15px;height:15px;"> Hapus Orders
+            </label>
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="catalog_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Katalog &amp; Event
+            </label>
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="tokens_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Token
+            </label>
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="staff_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Karyawan
+            </label>
+            <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
+              <input type="checkbox" value="roles_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Role
+            </label>
+          </div>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Role ID</th><th>Nama Role</th><th>Batasan Akses (Permissions)</th><th>Aksi</th></tr></thead>
+          <tbody id="rolesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL TAMBAH / EDIT KATALOG MANUAL -->
+  <div id="catalogModal" class="modal-backdrop hidden">
+    <div class="card modal-box" style="max-width:36rem;">
+      <div class="section-header" style="margin-bottom:1rem;">
+        <div>
+          <h3 id="catModalTitle" class="section-title" style="color:#f6e29f;">🛍️ Tambah Item Katalog</h3>
+          <p class="section-sub">Lengkapi rincian produk, asal negara, dan harga jastip</p>
+        </div>
+        <button onclick="closeCatalogModal()" class="btn-dark">✕ Tutup</button>
+      </div>
+      <form id="catalogForm" style="display:flex;flex-direction:column;gap:0.9rem;">
+        <input type="hidden" id="catId">
+        <div>
+          <label>Nama Produk *</label>
+          <input type="text" id="catName" required placeholder="Nama barang &amp; varian" class="input">
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Negara Jastip *</label>
+            <input type="text" id="catCountry" list="countryOptions" value="Indonesia" required class="input">
+          </div>
+          <div>
+            <label>Event Jastip</label>
+            <select id="catEvent" class="input">
+              <option value="">-- Pilih Event (Opsional) --</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Tipe Jastip</label>
+            <select id="catType" class="input">
+              <option value="Per Piece">Per Piece</option>
+              <option value="Per Kg">Per Kg</option>
+              <option value="Per Percentage">Per Percentage (%)</option>
+            </select>
+          </div>
+          <div>
+            <label>Mata Uang</label>
+            <select id="catCurrency" class="input">
+              <option value="IDR" selected>IDR (Rp)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="KRW">KRW (₩)</option>
+              <option value="SGD">SGD ($)</option>
+              <option value="THB">THB (฿)</option>
+              <option value="MYR">MYR (RM)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+          </div>
+          <div>
+            <label>Harga Barang *</label>
+            <input type="number" id="catPrice" required step="any" placeholder="150000" class="input">
+          </div>
+        </div>
+        <div>
+          <label>Foto Produk (Upload ke Google Drive)</label>
+          <div style="display:flex;gap:0.65rem;align-items:center;background:rgba(255,255,255,0.02);padding:0.5rem;border-radius:0.7rem;border:1px dashed rgba(255,255,255,0.12);">
+            <img id="catImgPreview" src="" class="thumb-xs hidden" alt="Preview">
+            <input type="file" id="catFileInput" accept="image/*" onchange="handleSingleCatImage(event)" class="input" style="border:none;background:transparent;padding:0.25rem;">
+          </div>
+          <input type="hidden" id="catImageBase64">
+        </div>
+        <div style="display:flex;justify-content:end;gap:0.55rem;margin-top:0.5rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.06);">
+          <button type="button" onclick="closeCatalogModal()" class="btn-dark">Batal</button>
+          <button type="submit" id="btnSaveCat" class="btn-gold">Simpan ke Katalog &amp; Drive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW & KONFIRMASI AI EXTRACT + CROP GAMBAR PRODUK -->
+  <div id="geminiPreviewModal" class="modal-backdrop hidden">
+    <div class="card modal-box" style="max-width:66rem;">
+      <div class="section-header" style="margin-bottom:0.9rem;">
+        <div>
+          <h3 class="section-title" style="color:#f6e29f;">✨ Preview &amp; Konfirmasi Extract Katalog (Foto / PDF)</h3>
+          <p class="section-sub">Setiap gambar produk otomatis di-crop presisi. Klik Simpan untuk mengunggah setiap foto hasil crop ke Google Drive.</p>
+        </div>
+        <button onclick="closeGeminiPreviewModal()" class="btn-dark">✕ Tutup</button>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;margin-bottom:0.95rem;background:rgba(212,175,55,0.06);border:1px solid var(--border-gold);padding:0.75rem 0.9rem;border-radius:0.75rem;">
+        <label style="margin:0;color:var(--gold-light);">Terapkan Event:</label>
+        <select id="bulkGeminiEvent" onchange="applyBulkGeminiEvent()" class="input" style="width:auto;min-width:170px;">
+          <option value="">-- Tanpa Event --</option>
+        </select>
+        <label style="margin:0;color:var(--gold-light);">Default Negara:</label>
+        <input type="text" id="bulkGeminiCountry" list="countryOptions" value="Indonesia" onchange="applyBulkGeminiCountry()" class="input" style="width:145px;">
+        <label style="margin:0;color:var(--gold-light);">Tipe Jastip:</label>
+        <select id="bulkGeminiType" onchange="applyBulkGeminiType()" class="input" style="width:auto;">
+          <option value="Per Piece">Per Piece</option>
+          <option value="Per Kg">Per Kg</option>
+          <option value="Per Percentage">Per Percentage</option>
+        </select>
+      </div>
+
+      <div class="table-wrap" style="max-height:55vh;">
+        <table>
+          <thead>
+            <tr>
+              <th>Pilih</th>
+              <th>Hasil Crop Produk</th>
+              <th>Nama Barang</th>
+              <th>Negara</th>
+              <th>Event</th>
+              <th>Tipe Jastip</th>
+              <th>Mata Uang</th>
+              <th>Harga</th>
+              <th>Hapus</th>
+            </tr>
+          </thead>
+          <tbody id="geminiPreviewBody"></tbody>
+        </table>
+      </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;gap:0.65rem;">
+        <span id="geminiSaveProgress" style="font-size:0.78rem;color:#6ee7b7;font-weight:600;"></span>
+        <div style="display:flex;gap:0.55rem;">
+          <button onclick="closeGeminiPreviewModal()" class="btn-dark">Batal</button>
+          <button id="btnConfirmGeminiSave" onclick="saveScannedCatalogItems()" class="btn-gold">💾 Upload Gambar Crop ke Drive &amp; Simpan Katalog</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RE-CROP MANUAL (JIKA INGIN MENYESUAIKAN POTONGAN GAMBAR) -->
+  <div id="manualCropModal" class="modal-backdrop hidden" style="z-index:120;">
+    <div class="card modal-box" style="max-width:44rem;">
+      <div class="section-header" style="margin-bottom:0.85rem;">
+        <div>
+          <h3 class="section-title" style="color:#f6e29f;">✂️ Sesuaikan Area Crop Produk</h3>
+          <p class="section-sub">Geser persentase kotak potong jika hasil auto-crop AI perlu disesuaikan</p>
+        </div>
+        <button onclick="closeManualCropModal()" class="btn-dark">✕</button>
+      </div>
+      <div style="display:flex;justify-content:center;background:#09090b;border-radius:0.75rem;padding:0.75rem;border:1px solid rgba(255,255,255,0.08);margin-bottom:0.9rem;">
+        <canvas id="manualCropCanvas" style="max-width:100%;max-height:48vh;border-radius:0.5rem;"></canvas>
+      </div>
+      <div class="grid-4" style="margin-bottom:0.9rem;">
+        <div><label>Atas (Y1 %)</label><input type="number" id="cropY1" min="0" max="99" step="1" oninput="updateManualCropPreview()" class="input"></div>
+        <div><label>Kiri (X1 %)</label><input type="number" id="cropX1" min="0" max="99" step="1" oninput="updateManualCropPreview()" class="input"></div>
+        <div><label>Bawah (Y2 %)</label><input type="number" id="cropY2" min="1" max="100" step="1" oninput="updateManualCropPreview()" class="input"></div>
+        <div><label>Kanan (X2 %)</label><input type="number" id="cropX2" min="1" max="100" step="1" oninput="updateManualCropPreview()" class="input"></div>
+      </div>
+      <div style="display:flex;justify-content:end;gap:0.5rem;">
+        <button type="button" onclick="closeManualCropModal()" class="btn-dark">Batal</button>
+        <button type="button" onclick="applyManualCrop()" class="btn-gold">✓ Terapkan Hasil Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI ENDPOINT APPS SCRIPT & PDF.JS WORKER
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
+
+    if (typeof pdfjsLib !== "undefined") {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+    }
+
+    let sessionToken = localStorage.getItem("aaj_admin_token") || "";
+    let currentUser = null;
+    let allOrders = [];
+    let allCatalog = [];
+    let allEvents = [];
+    let allTokens = [];
+    let allStaff = [];
+    let allRoles = [];
+    let allAttendance = [];
+    let geminiDraftItems = [];
+    let editingCropIndex = -1;
+
+    let chartOrdersInst = null;
+    let chartProfitInst = null;
+
+    // =========================================================================
+    // HELPER API CALL DENGAN TIMEOUT
+    // =========================================================================
+    async function apiCall(action, payload = {}, timeoutMs = 25000) {
+      if (!API_URL || API_URL.includes("YOUR_DEPLOYED_WEB_APP_ID")) {
+        throw new Error("API_URL Web App Apps Script belum diisi.");
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, sessionToken, ...payload }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        const rawText = await res.text();
+        if (rawText.trim().startsWith("<")) {
+          throw new Error("Server mengembalikan HTML (periksa izin deployment 'Who has access: Anyone').");
+        }
+        return JSON.parse(rawText);
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function hideSplashScreen() {
+      const splash = document.getElementById("splashScreen");
+      if (splash) splash.classList.add("fade-out");
+    }
+
+    function showLoginGate() {
+      hideSplashScreen();
+      document.getElementById("loginGate").classList.remove("hidden");
+      document.getElementById("adminNavBtns").classList.add("hidden");
+      document.getElementById("mobileMenuBtn").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 1. SESSION CHECK & LOGIN
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      const failsafe = setTimeout(() => showLoginGate(), 7000);
+
+      if (!sessionToken) {
+        clearTimeout(failsafe);
+        showLoginGate();
+        return;
+      }
+
+      try {
+        const res = await apiCall("verifySession", {}, 12000);
+        clearTimeout(failsafe);
+
+        if (res && res.status === "success") {
+          currentUser = res.user;
+          hideSplashScreen();
+          bootPortal();
+        } else {
+          sessionToken = "";
+          localStorage.removeItem("aaj_admin_token");
+          showLoginGate();
+        }
+      } catch (err) {
+        clearTimeout(failsafe);
+        showLoginGate();
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnLogin");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ MEMERIKSA SESI...";
+      btn.style.opacity = "0.75";
+
+      try {
+        const username = document.getElementById("loginUser").value.trim();
+        const password = document.getElementById("loginPass").value;
+        const res = await apiCall("adminLogin", { username, password }, 15000);
+
+        if (res && res.status === "success") {
+          sessionToken = res.sessionToken;
+          currentUser = res.user;
+          localStorage.setItem("aaj_admin_token", sessionToken);
+          document.getElementById("loginGate").classList.add("hidden");
+          bootPortal();
+        } else {
+          alert((res && res.message) || "Username atau Password salah!");
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+        btn.style.opacity = "1";
+      }
+    });
+
+    function adminLogout() {
+      sessionToken = "";
+      localStorage.removeItem("aaj_admin_token");
+      location.reload();
+    }
+
+    function bootPortal() {
+      const perms = currentUser.permissions || [];
+      document.getElementById("loggedUserLabel").textContent = `👤 ${currentUser.fullName} • ${currentUser.roleName}`;
+      document.getElementById("adminNavBtns").classList.remove("hidden");
+      document.getElementById("mobileMenuBtn").classList.remove("hidden");
+
+      const tabPermMap = {
+        dashboard: "dashboard",
+        orders: "orders_view",
+        catalog: "catalog_manage",
+        events: "catalog_manage",
+        tokens: "tokens_manage",
+        staff: "staff_manage",
+        roles: "roles_manage"
+      };
+
+      let firstAllowed = null;
+      Object.keys(tabPermMap).forEach((key) => {
+        const allowed = perms.includes(tabPermMap[key]);
+        const btnDesktop = document.getElementById("tab-" + key);
+        const btnMobile = document.getElementById("m-tab-" + key);
+        if (btnDesktop) btnDesktop.classList.toggle("hidden", !allowed);
+        if (btnMobile) btnMobile.classList.toggle("hidden", !allowed);
+        if (allowed && !firstAllowed) firstAllowed = key;
+      });
+
+      const defaultView = perms.includes("dashboard") ? "dashboard" : (firstAllowed || "orders");
+      switchView(defaultView);
+
+      if (perms.includes("dashboard")) loadDashboardData();
+      if (perms.includes("orders_view")) loadOrders();
+      if (perms.includes("catalog_manage")) {
+        loadCatalog();
+        loadEvents();
+      }
+      if (perms.includes("tokens_manage")) loadTokens();
+      if (perms.includes("staff_manage") || perms.includes("roles_manage")) loadStaffAndRoles();
+    }
+
+    // =========================================================================
+    // 2. NAVIGATION & MOBILE DRAWER
+    // =========================================================================
+    function switchView(viewName) {
+      const views = ["dashboard", "orders", "catalog", "events", "tokens", "staff", "roles"];
+      views.forEach((v) => {
+        const sec = document.getElementById("view-" + v);
+        const tab = document.getElementById("tab-" + v);
+        const mTab = document.getElementById("m-tab-" + v);
+        if (sec) sec.classList.toggle("hidden", v !== viewName);
+        if (tab) tab.classList.toggle("btn-active", v === viewName);
+        if (mTab) mTab.classList.toggle("btn-active", v === viewName);
+      });
+    }
+
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById("mobileNavDrawer");
+      if (!drawer) return;
+      if (typeof forceState === "boolean") {
+        drawer.classList.toggle("open", forceState);
+      } else {
+        drawer.classList.toggle("open");
+      }
+    }
+
+        // =========================================================================
+    // 3. DASHBOARD CHARTS, ABSENSI & CSV EXPORTS
+    // =========================================================================
+    async function loadDashboardData() {
+      try {
+        const res = await apiCall("getDashboardData");
+        if (res.status !== "success") return;
+        allAttendance = Array.isArray(res.attendance) ? res.attendance : [];
+        allEvents = Array.isArray(res.events) ? res.events : [];
+        if (Array.isArray(res.orders)) allOrders = res.orders;
+        renderDashboardCharts();
+        renderDashboardTables();
+      } catch (err) {
+        console.error("Failed loading dashboard:", err);
+      }
+    }
+
+    function extractDateKey(orderObj, mode) {
+      const raw = String(orderObj.isoDate || orderObj.timestamp || "").trim();
+      let dateObj = null;
+
+      const isoMatch = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        dateObj = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+      } else {
+        const idMatch = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (idMatch) {
+          dateObj = new Date(Number(idMatch[3]), Number(idMatch[2]) - 1, Number(idMatch[1]));
+        }
+      }
+
+      if (!dateObj || isNaN(dateObj.getTime())) return "Hari Ini";
+
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+
+      if (mode === "month") return `${yyyy}-${mm}`;
+      if (mode === "week") {
+        const weekNum = Math.ceil(dateObj.getDate() / 7);
+        return `${yyyy}-${mm} (Mgg ${weekNum})`;
+      }
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function renderDashboardCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const modeOrders = document.getElementById("periodOrders")?.value || "month";
+      const modeProfit = document.getElementById("periodProfit")?.value || "month";
+
+      const ordersMap = {};
+      const profitMap = {};
+
+      allOrders.forEach((o) => {
+        if (String(o.status || "").toLowerCase() === "rejected") return;
+        const keyOrd = extractDateKey(o, modeOrders);
+        const keyProf = extractDateKey(o, modeProfit);
+        ordersMap[keyOrd] = (ordersMap[keyOrd] || 0) + 1;
+        profitMap[keyProf] = (profitMap[keyProf] || 0) + (Number(o.flatFee) || 0);
+      });
+
+      const orderLabels = Object.keys(ordersMap).sort();
+      const orderValues = orderLabels.map((k) => ordersMap[k]);
+      const profitLabels = Object.keys(profitMap).sort();
+      const profitValues = profitLabels.map((k) => profitMap[k]);
+
+      const commonOptions = {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#121216",
+            titleColor: "#f6e29f",
+            bodyColor: "#f8fafc",
+            borderColor: "rgba(212, 175, 55, 0.35)",
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 8
+          }
+        },
+        scales: {
+          x: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "rgba(255, 255, 255, 0.04)" } },
+          y: { beginAtZero: true, ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "rgba(255, 255, 255, 0.04)" } }
+        }
+      };
+
+      const ctxOrders = document.getElementById("chartOrders");
+      if (ctxOrders) {
+        if (chartOrdersInst) chartOrdersInst.destroy();
+        chartOrdersInst = new Chart(ctxOrders, {
+          type: "bar",
+          data: {
+            labels: orderLabels.length ? orderLabels : ["Belum Ada Data"],
+            datasets: [{
+              label: "Jumlah Order",
+              data: orderValues.length ? orderValues : [0],
+              backgroundColor: "rgba(212, 175, 55, 0.78)",
+              borderColor: "#f6e29f",
+              borderWidth: 1.5,
+              borderRadius: 6
+            }]
+          },
+          options: commonOptions
+        });
+      }
+
+      const ctxProfit = document.getElementById("chartProfit");
+      if (ctxProfit) {
+        if (chartProfitInst) chartProfitInst.destroy();
+        chartProfitInst = new Chart(ctxProfit, {
+          type: "line",
+          data: {
+            labels: profitLabels.length ? profitLabels : ["Belum Ada Data"],
+            datasets: [{
+              label: "Profit (IDR)",
+              data: profitValues.length ? profitValues :[0],
+              borderColor: "#34d399",
+              backgroundColor: "rgba(52, 211, 153, 0.14)",
+              pointBackgroundColor: "#6ee7b7",
+              pointRadius: 4,
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true
+            }]
+          },
+          options: commonOptions
+        });
+      }
+    }
+
+    function renderDashboardTables() {
+      const attBody = document.getElementById("dashAttBody");
+      if (attBody) {
+        const attFilter = document.getElementById("periodAtt")?.value || "month";
+        const now = new Date();
+        const todayStr = now.toISOString().slice(0, 10);
+        const monthStr = now.toISOString().slice(0, 7);
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
+
+        const filteredAtt = allAttendance.filter((a) => {
+          if (attFilter === "day") return a.date === todayStr;
+          if (attFilter === "week") return a.date >= sevenDaysAgo;
+          if (attFilter === "month") return a.date.startsWith(monthStr);
+          return true;
+        });
+
+        attBody.innerHTML = "";
+        if (!filteredAtt.length) {
+          attBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.25rem;">Belum ada data absensi untuk periode ini.</td></tr>`;
+        } else {
+          filteredAtt.forEach((a) => {
+            const tr = document.createElement("tr");
+            tr.appendChild(makeCell(a.date, false));
+            tr.appendChild(makeCell(a.fullName, true));
+            tr.appendChild(makeCell(a.roleName, false));
+            tr.appendChild(makeCell(a.clockIn + " WIB", false));
+            const tdS = document.createElement("td");
+            const sp = document.createElement("span");
+            sp.className = "badge badge-active";
+            sp.textContent = a.status;
+            tdS.appendChild(sp);
+            tr.appendChild(tdS);
+            attBody.appendChild(tr);
+          });
+        }
+      }
+
+      const evBody = document.getElementById("dashEventBody");
+      if (evBody) {
+        evBody.innerHTML = "";
+        if (!allEvents.length) {
+          evBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.25rem;">Belum ada schedule event.</td></tr>`;
+        } else {
+          allEvents.forEach((ev) => {
+            const tr = document.createElement("tr");
+            tr.appendChild(makeCell(ev.eventName, true));
+            tr.appendChild(makeCell(ev.country, false));
+            tr.appendChild(makeCell(ev.startDate, false));
+            tr.appendChild(makeCell(ev.endDate, false));
+            const tdS = document.createElement("td");
+            const sp = document.createElement("span");
+            const stLower = String(ev.status || "").toLowerCase();
+            sp.className = stLower.includes("closed") ? "badge badge-danger" : (stLower.includes("upcoming") ? "badge badge-info" : "badge badge-active");
+            sp.textContent = ev.status;
+            tdS.appendChild(sp);
+            tr.appendChild(tdS);
+            evBody.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    function downloadSectionCSV(type) {
+      let rows = [];
+      if (type === "attendance") {
+        rows.push(["Tanggal", "User ID", "Nama", "Role", "Jam Masuk", "Status"]);
+        allAttendance.forEach((a) => rows.push([a.date, a.userId, a.fullName, a.roleName, a.clockIn, a.status]));
+      } else if (type === "events") {
+        rows.push(["Event ID", "Nama Event", "Negara", "Mulai", "Berakhir", "Status"]);
+        allEvents.forEach((e) => rows.push([e.eventId, e.eventName, e.country, e.startDate, e.endDate, e.status]));
+      } else {
+        rows.push(["Order ID", "Token", "Customer", "Barang", "Total", "Fee Jastip", "Status", "Waktu"]);
+        allOrders.forEach((o) => rows.push([o.orderId, o.TokenCode, o.customerName, o.itemName, o.totalPrice, o.flatFee, o.status, o.timestamp]));
+      }
+
+      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `aaj_${type}_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 4. ORDERS MANAGEMENT
+    // =========================================================================
+    async function loadOrders() {
+      const res = await apiCall("adminGetOrders");
+      if (res.status === "success") {
+        allOrders = Array.isArray(res.orders) ? res.orders : [];
+        renderOrdersTable();
+        renderDashboardCharts();
+      }
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      if (!tbody) return;
+      const statusFilter = document.getElementById("orderStatusFilter")?.value || "ALL";
+      const countryFilter = document.getElementById("orderCountryFilter")?.value || "ALL";
+      const keyword = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
+
+      const filtered = allOrders.filter((o) => {
+        if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
+                if (countryFilter !== "ALL" && (o.country || "Indonesia") !== countryFilter) return false;
+        if (keyword && !`${o.orderId} ${o.TokenCode} ${o.customerName} ${o.whatsapp} ${o.itemName}`.toLowerCase().includes(keyword)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = "";
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:1.5rem;">Tidak ada data order yang cocok.</td></tr>`;
+        return;
+      }
+
+      const statusOpts = ["Requesting", "Approved", "Purchased", "Finished", "Rejected"];
+
+      filtered.forEach((o) => {
+        const tr = document.createElement("tr");
+
+        const tdId = document.createElement("td");
+        const bId = document.createElement("b");
+        bId.textContent = o.orderId;
+        const dTkn = document.createElement("div");
+        dTkn.style.fontSize = "0.72rem";
+        dTkn.style.fontWeight = "600";
+        dTkn.style.color = "#f6e29f";
+        dTkn.style.marginTop = "0.15rem";
+        dTkn.textContent = o.TokenCode;
+        tdId.appendChild(bId);
+        tdId.appendChild(dTkn);
+        tr.appendChild(tdId);
+
+        const tdCust = document.createElement("td");
+        const bCust = document.createElement("b");
+        bCust.textContent = o.customerName;
+        const dPh = document.createElement("div");
+        dPh.style.fontSize = "0.72rem";
+        dPh.style.color = "#94a3b8";
+        dPh.style.marginTop = "0.15rem";
+        dPh.textContent = `${o.phoneExt || ""} ${o.whatsapp || ""}`.trim();
+        tdCust.appendChild(bCust);
+        tdCust.appendChild(dPh);
+        tr.appendChild(tdCust);
+
+        const tdItem = document.createElement("td");
+        const bItem = document.createElement("b");
+        bItem.textContent = o.itemName;
+        const dNote = document.createElement("div");
+        dNote.style.fontSize = "0.72rem";
+        dNote.style.color = "#94a3b8";
+        dNote.style.marginTop = "0.15rem";
+        dNote.textContent = o.notes || "-";
+        tdItem.appendChild(bItem);
+        tdItem.appendChild(dNote);
+        tr.appendChild(tdItem);
+
+        tr.appendChild(makeCell(o.jastipType || "Per Piece", false));
+        tr.appendChild(makeCell(String(o.qty || 1), false));
+        tr.appendChild(makeCell(`${o.currency || "IDR"} ${Number(o.itemPrice || 0).toLocaleString("id-ID")}`, false));
+        tr.appendChild(makeCell(`${o.currency || "IDR"} ${Number(o.flatFee || 0).toLocaleString("id-ID")}`, false));
+
+        const tdTotal = makeCell(`${o.currency || "IDR"} ${Number(o.totalPrice || 0).toLocaleString("id-ID")}`, true);
+        tdTotal.style.color = "#f6e29f";
+        tr.appendChild(tdTotal);
+
+        const tdStat = document.createElement("td");
+        const sel = document.createElement("select");
+        sel.className = "input";
+        sel.style.padding = "0.35rem 0.55rem";
+        sel.style.fontSize = "0.75rem";
+        statusOpts.forEach((st) => {
+          const opt = document.createElement("option");
+          opt.value = st;
+          opt.textContent = st === "Finished" ? "Finished / Completed" : st;
+          if (o.status === st) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => changeOrderStatus(o.rowIndex, sel.value);
+        tdStat.appendChild(sel);
+
+        const trackBox = document.createElement("div");
+        trackBox.className = "timeline-list";
+        const trackItem = document.createElement("div");
+        trackItem.className = "timeline-item";
+        trackItem.textContent = `${o.trackingStatus || "Menunggu konfirmasi"} (${o.timestamp || "-"})`;
+        trackBox.appendChild(trackItem);
+        tdStat.appendChild(trackBox);
+        tr.appendChild(tdStat);
+
+        const tdAct = document.createElement("td");
+        tdAct.style.display = "flex";
+        tdAct.style.gap = "0.35rem";
+
+        const btnDone = document.createElement("button");
+        btnDone.className = "btn-green";
+        btnDone.title = "Tandai Selesai";
+        btnDone.textContent = "✓";
+        btnDone.onclick = () => changeOrderStatus(o.rowIndex, "Finished");
+
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-red";
+        btnDel.title = "Hapus Order";
+        btnDel.textContent = "✕";
+        btnDel.onclick = () => deleteOrder(o.rowIndex);
+
+        tdAct.appendChild(btnDone);
+        tdAct.appendChild(btnDel);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function changeOrderStatus(rowIndex, newStatus) {
+      const o = allOrders.find((item) => item.rowIndex === rowIndex);
+      if (!o) return;
+      const res = await apiCall("adminUpdateOrder", {
+        rowIndex: o.rowIndex,
+        itemName: o.itemName,
+        qty: o.qty,
+        itemPrice: o.itemPrice,
+        feeRate: o.flatFee,
+        jastipType: o.jastipType,
+        status: newStatus,
+        trackingStatus: `Status diubah ke ${newStatus}`
+      });
+      if (res.status === "success") loadOrders();
+    }
+
+    async function deleteOrder(rowIndex) {
+      if (!confirm("Hapus order ini permanen?")) return;
+      const res = await apiCall("adminDeleteOrder", { rowIndex });
+      if (res.status === "success") loadOrders();
+    }
+
+    // =========================================================================
+    // 5. CATALOG, IMAGE & PDF EXTRACT + CROP + GOOGLE DRIVE UPLOAD
+    // =========================================================================
+    async function loadCatalog() {
+      const res = await apiCall("adminGetCatalog");
+      if (res.status === "success") {
+        allCatalog = Array.isArray(res.catalog) ? res.catalog : [];
+        renderCatalogTable();
+      }
+    }
+
+    function renderCatalogTable() {
+      const tbody = document.getElementById("catalogTableBody");
+      if (!tbody) return;
+
+      const countryFilter = document.getElementById("catCountryFilter")?.value || "ALL";
+      const sortFilter = document.getElementById("catSortFilter")?.value || "sold_desc";
+
+      let items = allCatalog.filter((c) => {
+        if (countryFilter !== "ALL" && (c.country || "Indonesia") !== countryFilter) return false;
+        return true;
+      });
+
+      items.sort((a, b) => {
+        if (sortFilter === "sold_asc") return (Number(a.soldCount) || 0) - (Number(b.soldCount) || 0);
+        if (sortFilter === "alpha_asc") return String(a.itemName || "").localeCompare(String(b.itemName || ""));
+        if (sortFilter === "alpha_desc") return String(b.itemName || "").localeCompare(String(a.itemName || ""));
+        return (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
+      });
+
+      tbody.innerHTML = "";
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Belum ada item katalog yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      items.forEach((c) => {
+        const tr = document.createElement("tr");
+
+        const tdImg = document.createElement("td");
+        const img = document.createElement("img");
+        img.className = "thumb-xs";
+        img.src = c.photoUrl || "https://placehold.co";
+        img.alt = c.itemName || "Produk";
+        tdImg.appendChild(img);
+        tr.appendChild(tdImg);
+
+        tr.appendChild(makeCell(c.itemName, true));
+        tr.appendChild(makeCell(`${c.country} • ${c.eventName}`, false));
+        tr.appendChild(makeCell(c.jastipType, false));
+
+        const tdPrice = makeCell(`${c.currency} ${Number(c.price || 0).toLocaleString("id-ID")}`, true);
+        tdPrice.style.color = "#f6e29f";
+        tr.appendChild(tdPrice);
+
+        const tdSold = document.createElement("td");
+        const bSold = document.createElement("span");
+        bSold.className = "badge badge-active";
+        bSold.textContent = `${c.soldCount || 0} Terjual`;
+        tdSold.appendChild(bSold);
+        tr.appendChild(tdSold);
+
+        const tdAct = document.createElement("td");
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-red";
+        btnDel.textContent = "Hapus";
+        btnDel.onclick = () => deleteCatalog(c.rowIndex);
+        tdAct.appendChild(btnDel);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function deleteCatalog(rowIndex) {
+      if (!confirm("Hapus produk ini dari katalog?")) return;
+      const res = await apiCall("adminDeleteCatalog", { rowIndex });
+      if (res.status === "success") loadCatalog();
+    }
+
+    function openCatalogModal() {
+      document.getElementById("catalogForm").reset();
+      document.getElementById("catId").value = "";
+      document.getElementById("catImageBase64").value = "";
+      document.getElementById("catImgPreview").classList.add("hidden");
+      document.getElementById("catalogModal").classList.remove("hidden");
+    }
+
+    function closeCatalogModal() {
+      document.getElementById("catalogModal").classList.add("hidden");
+    }
+
+    function handleSingleCatImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("catImageBase64").value = ev.target.result;
+        const img = document.getElementById("catImgPreview");
+        img.src = ev.target.result;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("catalogForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSaveCat");
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "☁️ Mengunggah ke Drive...";
+
+      try {
+        const res = await apiCall("adminSaveCatalog", {
+          catalogId: document.getElementById("catId").value,
+          itemName: document.getElementById("catName").value.trim(),
+                    country: document.getElementById("catCountry").value.trim() || "Indonesia",
+          eventName: document.getElementById("catEvent").value || "-",
+          jastipType: document.getElementById("catType").value,
+          currency: document.getElementById("catCurrency").value,
+          price: Number(document.getElementById("catPrice").value) || 0,
+          startDate: new Date().toISOString().slice(0, 10),
+          imageBase64: document.getElementById("catImageBase64").value
+        }, 30000);
+
+        if (res.status === "success") {
+          closeCatalogModal();
+          loadCatalog();
+        } else {
+          alert(res.message || "Gagal menyimpan katalog.");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    // Helper: Kompresi gambar agar upload & AI scan cepat namun tetap tajam untuk di-crop
+    function compressImageDataUrl(dataUrl, maxDimension = 1800, quality = 0.88) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDimension || h > maxDimension) {
+            if (w > h) {
+              h = Math.round((h * maxDimension) / w);
+              w = maxDimension;
+            } else {
+              w = Math.round((w * maxDimension) / h);
+              h = maxDimension;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    // Helper: Crop gambar produk dari koordinat normalized [ymin, xmin, ymax, xmax] (0 - 1000)
+    function cropBoxToDataUrl(imageSrc, box2d) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const [rawYmin, rawXmin, rawYmax, rawXmax] = box2d.map(Number);
+          const pad = 12;
+          const ymin = Math.max(0, rawYmin - pad);
+          const xmin = Math.max(0, rawXmin - pad);
+          const ymax = Math.min(1000, rawYmax + pad);
+          const xmax = Math.min(1000, rawXmax + pad);
+
+          const sx = Math.round((xmin / 1000) * img.width);
+          const sy = Math.round((ymin / 1000) * img.height);
+          const sw = Math.max(20, Math.round(((xmax - xmin) / 1000) * img.width));
+          const sh = Math.max(20, Math.round(((ymax - ymin) / 1000) * img.height));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = sw;
+          canvas.height = sh;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+          resolve(canvas.toDataURL("image/jpeg", 0.9));
+        };
+        img.src = imageSrc;
+      });
+    }
+
+    // 1. EXTRACT FOTO KATALOG + AUTO-CROP PRODUK
+    async function handleGeminiCatalogUpload(e) {
+      const file = e.target.files.item(0);
+      if (!file) return;
+
+      const statusEl = document.getElementById("geminiScanStatus");
+      if (statusEl) statusEl.textContent = "⏳ Memindai foto & memotong gambar produk dengan AI...";
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const compressedBase64 = await compressImageDataUrl(ev.target.result, 1800, 0.88);
+          const res = await apiCall("scanCatalogAI", { imageBase64: compressedBase64 }, 45000);
+          if (res.status !== "success") {
+            alert(res.message || "Gagal memindai gambar dengan Gemini AI.");
+            return;
+          }
+
+          const rawItems = Array.isArray(res.extractedItems) ? res.extractedItems : new Array();
+          if (!rawItems.length) {
+            alert("AI tidak menemukan produk pada foto tersebut.");
+            return;
+          }
+
+          geminiDraftItems = await Promise.all(
+            rawItems.map(async (it) => {
+              const validBox = Array.isArray(it.box2d) && it.box2d.length === 4 ? it.box2d : new Array(50, 50, 950, 950);
+              return {
+                selected: true,
+                sourceImg: compressedBase64,
+                box2d: validBox,
+                croppedUrl: await cropBoxToDataUrl(compressedBase64, validBox),
+                itemName: it.itemName || "Produk Jastip",
+                country: it.country || "Indonesia",
+                eventName: "",
+                jastipType: "Per Piece",
+                currency: it.currency || "IDR",
+                price: Number(it.price) || 0
+              };
+            })
+          );
+
+          renderGeminiPreviewTable();
+          document.getElementById("geminiPreviewModal").classList.remove("hidden");
+        } catch (err) {
+          alert("Terjadi kesalahan saat memindai foto: " + err.message);
+        } finally {
+          if (statusEl) statusEl.textContent = "";
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    // 2. EXTRACT PDF + CROP GAMBAR PRODUK, HARGA, DAN NAMA PRODUK
+    async function handlePdfCatalogUpload(e) {
+      const file = e.target.files.item(0);
+      if (!file) return;
+
+      if (typeof pdfjsLib === "undefined") {
+        alert("Library PDF.js sedang dimuat. Silakan coba beberapa detik lagi.");
+        return;
+      }
+
+      const statusEl = document.getElementById("geminiScanStatus");
+      if (statusEl) statusEl.textContent = "⏳ Membaca dokumen PDF...";
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const maxPages = Math.min(pdfDoc.numPages, 6);
+        let extractedAllPages = new Array();
+
+        for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
+          if (statusEl) {
+            statusEl.textContent = `⏳ Mengekstrak PDF halaman ${pageNum} dari ${maxPages} (Foto, Nama & Harga)...`;
+          }
+
+          const page = await pdfDoc.getPage(pageNum);
+          const viewport = page.getViewport({ scale: 2.0 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext("2d");
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const pageDataUrl = await compressImageDataUrl(canvas.toDataURL("image/jpeg", 0.9), 1800, 0.88);
+
+          const res = await apiCall("scanCatalogAI", { imageBase64: pageDataUrl, isPdfPage: true, pageNum }, 45000);
+          if (res && res.status === "success" && Array.isArray(res.extractedItems)) {
+            const pageItems = await Promise.all(
+              res.extractedItems.map(async (it) => {
+                const validBox = Array.isArray(it.box2d) && it.box2d.length === 4 ? it.box2d : new Array(50, 50, 950, 950);
+                return {
+                  selected: true,
+                  sourceImg: pageDataUrl,
+                  box2d: validBox,
+                  croppedUrl: await cropBoxToDataUrl(pageDataUrl, validBox),
+                  itemName: it.itemName || `Produk PDF Hal ${pageNum}`,
+                  country: it.country || "Indonesia",
+                  eventName: "",
+                  jastipType: "Per Piece",
+                  currency: it.currency || "IDR",
+                  price: Number(it.price) || 0
+                };
+              })
+            );
+            extractedAllPages = extractedAllPages.concat(pageItems);
+          }
+        }
+
+        if (!extractedAllPages.length) {
+          alert("Tidak ada produk, harga, atau gambar yang terdeteksi dari file PDF tersebut.");
+          return;
+        }
+
+        geminiDraftItems = extractedAllPages;
+        renderGeminiPreviewTable();
+        document.getElementById("geminiPreviewModal").classList.remove("hidden");
+      } catch (err) {
+        alert("Gagal memproses file PDF: " + err.message);
+      } finally {
+        if (statusEl) statusEl.textContent = "";
+        e.target.value = "";
+      }
+    }
+
+    // FITUR RE-CROP MANUAL JIKA PERLU PENYESUAIAN
+    function openManualCropModal(idx) {
+      const item = geminiDraftItems.at(idx);
+      if (!item || !item.sourceImg) return;
+      editingCropIndex = idx;
+
+      const [ymin, xmin, ymax, xmax] = item.box2d;
+      document.getElementById("cropY1").value = Math.round(ymin / 10);
+      document.getElementById("cropX1").value = Math.round(xmin / 10);
+      document.getElementById("cropY2").value = Math.round(ymax / 10);
+      document.getElementById("cropX2").value = Math.round(xmax / 10);
+
+      document.getElementById("manualCropModal").classList.remove("hidden");
+      updateManualCropPreview();
+    }
+
+    function closeManualCropModal() {
+      document.getElementById("manualCropModal").classList.add("hidden");
+      editingCropIndex = -1;
+    }
+
+    function updateManualCropPreview() {
+      if (editingCropIndex < 0) return;
+      const item = geminiDraftItems.at(editingCropIndex);
+      const canvas = document.getElementById("manualCropCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const y1 = Math.max(0, Math.min(99, Number(document.getElementById("cropY1").value) || 0)) / 100;
+      const x1 = Math.max(0, Math.min(99, Number(document.getElementById("cropX1").value) || 0)) / 100;
+      const y2 = Math.max(1, Math.min(100, Number(document.getElementById("cropY2").value) || 100)) / 100;
+      const x2 = Math.max(1, Math.min(100, Number(document.getElementById("cropX2").value) || 100)) / 100;
+
+      const img = new Image();
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const sx = x1 * canvas.width;
+        const sy = y1 * canvas.height;
+        const sw = Math.max(10, (x2 - x1) * canvas.width);
+                const sh = Math.max(10, (y2 - y1) * canvas.height);
+
+        ctx.drawImage(img, sx, sy, sw, sh, sx, sy, sw, sh);
+        ctx.strokeStyle = "#f6e29f";
+        ctx.lineWidth = Math.max(3, canvas.width * 0.004);
+        ctx.strokeRect(sx, sy, sw, sh);
+      };
+      img.src = item.sourceImg;
+    }
+
+    async function applyManualCrop() {
+      if (editingCropIndex < 0) return;
+      const y1 = Math.max(0, Math.min(99, Number(document.getElementById("cropY1").value) || 0)) * 10;
+      const x1 = Math.max(0, Math.min(99, Number(document.getElementById("cropX1").value) || 0)) * 10;
+      const y2 = Math.max(1, Math.min(100, Number(document.getElementById("cropY2").value) || 100)) * 10;
+      const x2 = Math.max(1, Math.min(100, Number(document.getElementById("cropX2").value) || 100)) * 10;
+
+      const item = geminiDraftItems.at(editingCropIndex);
+      item.box2d = new Array(y1, x1, y2, x2);
+      item.croppedUrl = await cropBoxToDataUrl(item.sourceImg, item.box2d);
+
+      closeManualCropModal();
+      renderGeminiPreviewTable();
+    }
+
+    function closeGeminiPreviewModal() {
+      document.getElementById("geminiPreviewModal").classList.add("hidden");
+    }
+
+    function applyBulkGeminiEvent() {
+      const val = document.getElementById("bulkGeminiEvent").value;
+      geminiDraftItems.forEach((it) => { it.eventName = val; });
+      renderGeminiPreviewTable();
+    }
+
+    function applyBulkGeminiCountry() {
+      const val = document.getElementById("bulkGeminiCountry").value.trim();
+      geminiDraftItems.forEach((it) => { it.country = val; });
+      renderGeminiPreviewTable();
+    }
+
+    function applyBulkGeminiType() {
+      const val = document.getElementById("bulkGeminiType").value;
+      geminiDraftItems.forEach((it) => { it.jastipType = val; });
+      renderGeminiPreviewTable();
+    }
+
+    function renderGeminiPreviewTable() {
+      const tbody = document.getElementById("geminiPreviewBody");
+      tbody.innerHTML = "";
+      geminiDraftItems.forEach((it, idx) => {
+        const tr = document.createElement("tr");
+
+        const tdChk = document.createElement("td");
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = it.selected;
+        chk.style.accentColor = "#d4af37";
+        chk.style.width = "16px";
+        chk.style.height = "16px";
+        chk.style.cursor = "pointer";
+        chk.onchange = () => { geminiDraftItems.at(idx).selected = chk.checked; };
+        tdChk.appendChild(chk);
+        tr.appendChild(tdChk);
+
+        const tdImg = document.createElement("td");
+        const imgBox = document.createElement("div");
+        imgBox.style.display = "flex";
+        imgBox.style.flexDirection = "column";
+        imgBox.style.alignItems = "center";
+        imgBox.style.gap = "0.3rem";
+
+        const img = document.createElement("img");
+        img.className = "thumb-xs";
+        img.style.width = "64px";
+        img.style.height = "64px";
+        img.src = it.croppedUrl;
+
+        const btnReCrop = document.createElement("button");
+        btnReCrop.type = "button";
+        btnReCrop.className = "btn-dark";
+        btnReCrop.style.padding = "0.2rem 0.45rem";
+        btnReCrop.style.fontSize = "0.66rem";
+        btnReCrop.textContent = "✂️ Crop";
+        btnReCrop.onclick = () => openManualCropModal(idx);
+
+        imgBox.appendChild(img);
+        imgBox.appendChild(btnReCrop);
+        tdImg.appendChild(imgBox);
+        tr.appendChild(tdImg);
+
+        const tdName = document.createElement("td");
+        const inpName = document.createElement("input");
+        inpName.className = "input";
+        inpName.style.minWidth = "160px";
+        inpName.value = it.itemName;
+        inpName.onchange = () => { geminiDraftItems.at(idx).itemName = inpName.value; };
+        tdName.appendChild(inpName);
+        tr.appendChild(tdName);
+
+        const tdCountry = document.createElement("td");
+        const inpCountry = document.createElement("input");
+        inpCountry.className = "input";
+        inpCountry.style.minWidth = "115px";
+        inpCountry.setAttribute("list", "countryOptions");
+        inpCountry.value = it.country;
+        inpCountry.onchange = () => { geminiDraftItems.at(idx).country = inpCountry.value; };
+        tdCountry.appendChild(inpCountry);
+        tr.appendChild(tdCountry);
+
+        const tdEv = document.createElement("td");
+        const selEv = document.createElement("select");
+        selEv.className = "input";
+        selEv.style.minWidth = "135px";
+        const optNone = document.createElement("option");
+        optNone.value = "";
+        optNone.textContent = "-- Tanpa Event --";
+        selEv.appendChild(optNone);
+        allEvents.forEach((ev) => {
+          const opt = document.createElement("option");
+          opt.value = ev.eventName;
+          opt.textContent = ev.eventName;
+          if (it.eventName === ev.eventName) opt.selected = true;
+          selEv.appendChild(opt);
+        });
+        selEv.onchange = () => { geminiDraftItems.at(idx).eventName = selEv.value; };
+        tdEv.appendChild(selEv);
+        tr.appendChild(tdEv);
+
+        const tdType = document.createElement("td");
+        const selType = document.createElement("select");
+        selType.className = "input";
+        selType.style.minWidth = "110px";
+        Array.of("Per Piece", "Per Kg", "Per Percentage").forEach((t) => {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = t;
+          if (it.jastipType === t) opt.selected = true;
+          selType.appendChild(opt);
+        });
+        selType.onchange = () => { geminiDraftItems.at(idx).jastipType = selType.value; };
+        tdType.appendChild(selType);
+        tr.appendChild(tdType);
+
+        const tdCurr = document.createElement("td");
+        const inpCurr = document.createElement("input");
+        inpCurr.className = "input";
+        inpCurr.style.width = "68px";
+        inpCurr.value = it.currency;
+        inpCurr.onchange = () => { geminiDraftItems.at(idx).currency = inpCurr.value; };
+        tdCurr.appendChild(inpCurr);
+        tr.appendChild(tdCurr);
+
+        const tdPrice = document.createElement("td");
+        const inpPrice = document.createElement("input");
+        inpPrice.type = "number";
+        inpPrice.className = "input";
+        inpPrice.style.width = "105px";
+        inpPrice.value = it.price;
+        inpPrice.onchange = () => { geminiDraftItems.at(idx).price = Number(inpPrice.value); };
+        tdPrice.appendChild(inpPrice);
+        tr.appendChild(tdPrice);
+
+        const tdDel = document.createElement("td");
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-red";
+        btnDel.textContent = "✕";
+        btnDel.onclick = () => {
+          geminiDraftItems.splice(idx, 1);
+          renderGeminiPreviewTable();
+        };
+        tdDel.appendChild(btnDel);
+        tr.appendChild(tdDel);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // SIMPAN BATCH ITEM CROP KE GOOGLE DRIVE & KATALOG
+    async function saveScannedCatalogItems() {
+      const chosen = geminiDraftItems.filter((i) => i.selected).map((i) => ({
+        itemName: i.itemName,
+        country: i.country || "Indonesia",
+        eventName: i.eventName || "-",
+        jastipType: i.jastipType,
+        currency: i.currency,
+        price: Number(i.price) || 0,
+        imageBase64: i.croppedUrl
+      }));
+
+      if (!chosen.length) return alert("Pilih minimal 1 item.");
+
+      const btn = document.getElementById("btnConfirmGeminiSave");
+      const progress = document.getElementById("geminiSaveProgress");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "☁️ Mengunggah ke Google Drive...";
+
+      try {
+        const batchSize = 3;
+        let uploadedCount = 0;
+
+        for (let i = 0; i < chosen.length; i += batchSize) {
+          const batch = chosen.slice(i, i + batchSize);
+          if (progress) {
+            progress.textContent = `☁️ Mengunggah gambar crop ${i + 1}–${Math.min(i + batchSize, chosen.length)} dari ${chosen.length} ke Google Drive...`;
+          }
+          const res = await apiCall("adminSaveBulkCatalog", { items: batch, uploadToDrive: true }, 45000);
+          if (res.status !== "success") {
+            throw new Error(res.message || "Gagal menyimpan batch gambar ke Google Drive.");
+          }
+          uploadedCount += batch.length;
+        }
+
+        alert(`✅ Berhasil mengunggah ${uploadedCount} gambar produk hasil crop ke Google Drive & menyimpannya ke katalog!`);
+        closeGeminiPreviewModal();
+        loadCatalog();
+      } catch (err) {
+        alert("Gagal mengunggah ke Google Drive: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+        if (progress) progress.textContent = "";
+      }
+    }
+
+    // =========================================================================
+    // 6. EVENTS, TOKENS, STAFF & ROLES
+    // =========================================================================
+    async function loadEvents() {
+      const res = await apiCall("getEvents");
+      if (res.status === "success") {
+        allEvents = Array.isArray(res.events) ? res.events : new Array();
+        renderDashboardTables();
+        renderEventsTable();
+        const opts = allEvents.map((e) => `<option value="${e.eventName}">${e.eventName} (${e.country})</option>`).join("");
+        const catEv = document.getElementById("catEvent");
+        const bulkEv = document.getElementById("bulkGeminiEvent");
+        if (catEv) catEv.innerHTML = `<option value="">-- Pilih Event (Opsional) --</option>` + opts;
+        if (bulkEv) bulkEv.innerHTML = `<option value="">-- Tanpa Event --</option>` + opts;
+      }
+    }
+
+    function renderEventsTable() {
+      const tbody = document.getElementById("eventsTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+            if (!allEvents.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Belum ada schedule event jastip.</td></tr>`;
+        return;
+      }
+
+      allEvents.forEach((ev) => {
+        const tr = document.createElement("tr");
+        const tdId = makeCell(ev.eventId, false);
+        tdId.style.color = "#f6e29f";
+        tdId.style.fontWeight = "600";
+        tr.appendChild(tdId);
+        tr.appendChild(makeCell(ev.eventName, true));
+        tr.appendChild(makeCell(ev.country, false));
+        tr.appendChild(makeCell(ev.startDate, false));
+        tr.appendChild(makeCell(ev.endDate, false));
+
+        const tdStat = document.createElement("td");
+        const sp = document.createElement("span");
+        const stLower = String(ev.status || "").toLowerCase();
+        sp.className = stLower.includes("closed") ? "badge badge-danger" : (stLower.includes("upcoming") ? "badge badge-info" : "badge badge-active");
+        sp.textContent = ev.status;
+        tdStat.appendChild(sp);
+        tr.appendChild(tdStat);
+
+        const tdAct = document.createElement("td");
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-red";
+        btnDel.textContent = "Hapus";
+        btnDel.onclick = async () => {
+          if (!confirm("Hapus event ini?")) return;
+          const delRes = await apiCall("deleteEvent", { rowIndex: ev.rowIndex });
+          if (delRes.status === "success") loadEvents();
+        };
+        tdAct.appendChild(btnDel);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("eventForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const idEl = document.getElementById("evId");
+      const res = await apiCall("saveEvent", {
+        rowIndex: idEl?.dataset.rowIndex ? Number(idEl.dataset.rowIndex) : null,
+        eventId: idEl?.value || "",
+        eventName: document.getElementById("evName").value.trim(),
+        country: document.getElementById("evCountry").value.trim() || "Indonesia",
+        startDate: document.getElementById("evStart").value,
+        endDate: document.getElementById("evEnd").value,
+        status: document.getElementById("evStatus").value
+      });
+      if (res.status === "success") {
+        resetEventForm();
+        loadEvents();
+      }
+    });
+
+    function resetEventForm() {
+      const form = document.getElementById("eventForm");
+      if (form) form.reset();
+      const idEl = document.getElementById("evId");
+      if (idEl) {
+        idEl.value = "";
+        delete idEl.dataset.rowIndex;
+      }
+    }
+
+    async function loadTokens() {
+      const res = await apiCall("getTokens");
+      if (res.status === "success") {
+        allTokens = Array.isArray(res.tokens) ? res.tokens : new Array();
+        renderTokensTable();
+      }
+    }
+
+    function renderTokensTable() {
+      const tbody = document.getElementById("tokensTableBody");
+      if (!tbody) return;
+
+      const statusFilter = document.getElementById("tokenStatusFilter")?.value || "ALL";
+      const searchText = (document.getElementById("tokenSearchText")?.value || "").trim().toLowerCase();
+      const searchDate = document.getElementById("tokenSearchDate")?.value || "";
+      const searchMonth = document.getElementById("tokenSearchMonth")?.value || "";
+
+      const filtered = allTokens.filter((t) => {
+        if (statusFilter !== "ALL" && (t.status || "Active") !== statusFilter) return false;
+        if (searchText && !`${t.TokenCode} ${t.customerName} ${t.phone}`.toLowerCase().includes(searchText)) return false;
+        const createdStr = String(t.createdDate || t.timestamp || "");
+        if (searchDate && !createdStr.includes(searchDate)) return false;
+        if (searchMonth && !createdStr.includes(`-${searchMonth}-`)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = "";
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Tidak ada data token yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((t) => {
+        const tr = document.createElement("tr");
+
+        const tdCode = makeCell(t.TokenCode, true);
+        tdCode.style.color = "#f6e29f";
+        tr.appendChild(tdCode);
+
+        tr.appendChild(makeCell(`${t.customerName} (${t.phone})`, false));
+        tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType} (${t.currency} ${Number(t.flatFee || 0).toLocaleString("id-ID")})`, false));
+        tr.appendChild(makeCell(`${t.requestCount || 0} Item`, false));
+
+        const tdPaid = makeCell(`${t.currency} ${Number(t.totalPaid || 0).toLocaleString("id-ID")}`, true);
+        tdPaid.style.color = "#6ee7b7";
+        tr.appendChild(tdPaid);
+
+        const tdStat = document.createElement("td");
+        const sp = document.createElement("span");
+        const stLower = String(t.status || "Active").toLowerCase();
+        sp.className = stLower.includes("inactive") ? "badge badge-danger" : (stLower.includes("completed") ? "badge badge-info" : "badge badge-active");
+        sp.textContent = t.status || "Active";
+        tdStat.appendChild(sp);
+        tr.appendChild(tdStat);
+
+        const tdAct = document.createElement("td");
+        const btnCopy = document.createElement("button");
+        btnCopy.className = "btn-blue";
+        btnCopy.textContent = "📋 Copy Link";
+        btnCopy.onclick = () => {
+          navigator.clipboard.writeText(`${window.location.origin}/?token=${t.TokenCode}`);
+          alert(`Link token ${t.TokenCode} disalin!`);
+        };
+        tdAct.appendChild(btnCopy);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("genTokenForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await apiCall("generateToken", {
+        customerName: document.getElementById("tName").value.trim(),
+        phoneExt: document.getElementById("tExt").value.trim(),
+        whatsapp: document.getElementById("tWa").value.trim(),
+        country: document.getElementById("tCountry")?.value.trim() || "Indonesia",
+        jastipType: document.getElementById("tType").value,
+        flatFee: Number(document.getElementById("tFee").value) || 0,
+        currency: "IDR"
+      });
+      if (res.status === "success") {
+        alert(`Token baru dibuat: ${res.TokenCode}`);
+        document.getElementById("genTokenForm").reset();
+        loadTokens();
+      }
+    });
+
+    async function loadStaffAndRoles() {
+      const res = await apiCall("getStaffAndRoles");
+      if (res.status === "success") {
+        allStaff = Array.isArray(res.users) ? res.users : new Array();
+        allRoles = Array.isArray(res.roles) ? res.roles : new Array();
+        renderStaffTable();
+        renderRolesTable();
+      }
+    }
+
+    function renderStaffTable() {
+      const tbody = document.getElementById("staffTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!allStaff.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Belum ada data karyawan.</td></tr>`;
+        return;
+      }
+      allStaff.forEach((s) => {
+        const tr = document.createElement("tr");
+        const tdId = makeCell(s.userId, false);
+        tdId.style.color = "#f6e29f";
+        tr.appendChild(tdId);
+        tr.appendChild(makeCell(s.fullName, true));
+        tr.appendChild(makeCell(s.username, false));
+        tr.appendChild(makeCell(s.roleName, false));
+        tr.appendChild(makeCell(String(s.phone || "-").replace(/^'/, ""), false));
+
+        const tdStat = document.createElement("td");
+        const sp = document.createElement("span");
+        sp.className = String(s.status).toLowerCase() === "active" ? "badge badge-active" : "badge badge-danger";
+        sp.textContent = s.status;
+        tdStat.appendChild(sp);
+        tr.appendChild(tdStat);
+
+        const tdAct = document.createElement("td");
+        const btnEdit = document.createElement("button");
+        btnEdit.className = "btn-dark";
+        btnEdit.textContent = "✏️ Edit";
+        btnEdit.onclick = () => editStaff(s.rowIndex);
+        tdAct.appendChild(btnEdit);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editStaff(rowIndex) {
+      const s = allStaff.find((u) => u.rowIndex === rowIndex);
+      if (!s) return;
+      const idEl = document.getElementById("sId");
+      if (idEl) {
+        idEl.value = s.userId;
+        idEl.dataset.rowIndex = s.rowIndex;
+      }
+      document.getElementById("sName").value = s.fullName;
+      document.getElementById("sUser").value = s.username;
+      document.getElementById("sRole").value = s.roleName;
+      document.getElementById("sPhone").value = String(s.phone || "").replace(/^'/, "");
+      document.getElementById("sStatus").value = s.status;
+    }
+
+    document.getElementById("staffForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const idEl = document.getElementById("sId");
+      const res = await apiCall("saveStaff", {
+        rowIndex: idEl?.dataset.rowIndex ? Number(idEl.dataset.rowIndex) : null,
+        fullName: document.getElementById("sName").value.trim(),
+        username: document.getElementById("sUser").value.trim(),
+        password: document.getElementById("sPass").value,
+        roleName: document.getElementById("sRole").value,
+        phone: document.getElementById("sPhone").value.trim(),
+        status: document.getElementById("sStatus").value
+      });
+      if (res.status === "success") {
+        document.getElementById("staffForm").reset();
+        if (idEl) delete idEl.dataset.rowIndex;
+        loadStaffAndRoles();
+      }
+    });
+
+    function renderRolesTable() {
+      const sRole = document.getElementById("sRole");
+      if (sRole) {
+                sRole.innerHTML = allRoles.map((r) => `<option value="${r.roleName}">${r.roleName}</option>`).join("");
+      }
+      const tbody = document.getElementById("rolesTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      allRoles.forEach((r) => {
+        const tr = document.createElement("tr");
+        const tdId = makeCell(r.roleId, false);
+        tdId.style.color = "#f6e29f";
+        tr.appendChild(tdId);
+        tr.appendChild(makeCell(r.roleName, true));
+
+        const tdPerms = document.createElement("td");
+        const permList = r.permissions || new Array();
+        if (!permList.length) {
+          tdPerms.textContent = "-";
+        } else {
+          tdPerms.style.display = "flex";
+          tdPerms.style.flexWrap = "wrap";
+          tdPerms.style.gap = "0.3rem";
+          permList.forEach((p) => {
+            const b = document.createElement("span");
+            b.className = "badge badge-warn";
+            b.textContent = p;
+            tdPerms.appendChild(b);
+          });
+        }
+        tr.appendChild(tdPerms);
+
+        const tdAct = document.createElement("td");
+        const btnEdit = document.createElement("button");
+        btnEdit.className = "btn-dark";
+        btnEdit.textContent = "✏️ Edit";
+        btnEdit.onclick = () => editRole(r.rowIndex);
+        tdAct.appendChild(btnEdit);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editRole(rowIndex) {
+      const r = allRoles.find((rl) => rl.rowIndex === rowIndex);
+      if (!r) return;
+      const idEl = document.getElementById("rId");
+      idEl.value = r.roleId;
+      idEl.dataset.rowIndex = r.rowIndex;
+      document.getElementById("rName").value = r.roleName;
+      document.querySelectorAll("#permCheckboxes input[type='checkbox']").forEach((cb) => {
+        cb.checked = (r.permissions || new Array()).includes(cb.value);
+      });
+    }
+
+    document.getElementById("roleForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const idEl = document.getElementById("rId");
+      const permissions = Array.from(document.querySelectorAll("#permCheckboxes input[type='checkbox']:checked")).map((cb) => cb.value);
+      const res = await apiCall("saveRole", {
+        rowIndex: idEl.dataset.rowIndex ? Number(idEl.dataset.rowIndex) : null,
+        roleName: document.getElementById("rName").value.trim(),
+        permissions
+      });
+      if (res.status === "success") {
+        resetRoleForm();
+        loadStaffAndRoles();
+      } else {
+        alert(res.message || "Gagal menyimpan role.");
+      }
+    });
+
+    function resetRoleForm() {
+      document.getElementById("roleForm").reset();
+      const idEl = document.getElementById("rId");
+      if (idEl) {
+        idEl.value = "";
+        delete idEl.dataset.rowIndex;
+      }
+    }
+
+    function makeCell(text, isBold) {
+      const td = document.createElement("td");
+      if (isBold) {
+        const b = document.createElement("b");
+        b.textContent = text;
+        td.appendChild(b);
+      } else {
+        td.textContent = text;
+      }
+      return td;
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
