@@ -800,6 +800,7 @@
           <tbody id="catalogTableBody"></tbody>
         </table>
       </div>
+      <div id="catalogPagination" class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-gray-200"></div>
     </section>
 
     <!-- 5. EVENT JASTIP SECTION -->
@@ -1154,6 +1155,97 @@
   </div>
 
   <!-- MODAL RE-CROP MANUAL (JIKA INGIN MENYESUAIKAN POTONGAN GAMBAR) -->
+     <!-- MODAL EDIT ITEM KATALOG (TEMA DARK LUXURY GOLD) -->
+  <div id="editCatalogModal" class="modal-backdrop hidden" onclick="closeEditCatalogModal()" style="z-index:115;">
+    <div class="card modal-box" style="max-width:34rem;" onclick="event.stopPropagation()">
+      <div class="section-header" style="margin-bottom:0.95rem;">
+        <div>
+          <h3 class="section-title" style="color:#f6e29f;">✏️ Edit Produk Katalog</h3>
+          <p class="section-sub">Ubah detail produk, harga, atau ganti foto ke Google Drive</p>
+        </div>
+        <button type="button" onclick="closeEditCatalogModal()" class="btn-dark" style="padding:0.35rem 0.65rem;">✕ Tutup</button>
+      </div>
+
+      <form id="editCatalogForm" onsubmit="submitEditCatalog(event)" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <input type="hidden" id="editCatRowIndex">
+        <input type="hidden" id="editCatId">
+        <input type="hidden" id="editCatExistingPhoto">
+
+        <div>
+          <label>Nama Barang *</label>
+          <input type="text" id="editCatName" required placeholder="Nama barang &amp; varian" class="input">
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Negara Jastip *</label>
+            <input type="text" id="editCatCountry" list="countryOptions" value="Indonesia" required class="input">
+          </div>
+          <div>
+            <label>Event Jastip</label>
+            <input type="text" id="editCatEvent" placeholder="Nama Event / Trip" class="input">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Mata Uang</label>
+            <select id="editCatCurrency" class="input">
+              <option value="IDR">IDR (Rp)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="KRW">KRW (₩)</option>
+              <option value="SGD">SGD ($)</option>
+              <option value="THB">THB (฿)</option>
+              <option value="MYR">MYR (RM)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+          </div>
+          <div>
+            <label>Harga Barang *</label>
+            <input type="number" id="editCatPrice" min="0" step="any" required class="input">
+          </div>
+          <div>
+            <label>Tipe Jastip</label>
+            <select id="editCatType" class="input">
+              <option value="Per Piece">Per Piece</option>
+              <option value="Per Kg">Per Kg</option>
+              <option value="Per Percentage">Per Percentage (%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label>Foto Produk (Klik foto untuk preview besar)</label>
+          <div style="display:flex;gap:0.75rem;align-items:center;background:rgba(255,255,255,0.02);padding:0.55rem;border-radius:0.7rem;border:1px dashed rgba(212,175,55,0.28);">
+            <img id="editCatPreviewImg" src="" alt="Preview"
+                 onclick="openPhotoPreview(this.src, document.getElementById('editCatName').value)"
+                 title="Klik untuk perbesar foto"
+                 style="width:64px;height:64px;object-fit:cover;border-radius:0.55rem;border:1px solid rgba(212,175,55,0.35);cursor:zoom-in;background:#0f172a;flex-shrink:0;">
+            <input type="file" id="editCatFileInput" accept="image/*" onchange="handleEditCatImageChange(event)" class="input" style="border:none;background:transparent;padding:0.25rem;font-size:0.76rem;">
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.55rem;margin-top:0.4rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.06);">
+          <button type="button" onclick="closeEditCatalogModal()" class="btn-dark">Batal</button>
+          <button type="submit" id="btnSaveEditCatalog" class="btn-gold">💾 Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW FOTO FULLSCREEN -->
+  <div id="photoPreviewModal" class="modal-backdrop hidden" onclick="closePhotoPreview()" style="z-index:130;">
+    <div onclick="event.stopPropagation()" style="max-width:44rem;width:100%;display:flex;flex-direction:column;align-items:center;gap:0.75rem;padding:0.5rem;">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,0.9);padding:0.65rem 1rem;border-radius:0.75rem;border:1px solid rgba(212,175,55,0.3);">
+        <span id="previewModalCaption" style="color:#f6e29f;font-size:0.86rem;font-weight:700;">Preview Foto</span>
+        <button type="button" onclick="closePhotoPreview()" class="btn-red" style="padding:0.35rem 0.75rem;font-size:0.75rem;">✕ Tutup</button>
+      </div>
+      <img id="previewModalImg" src="" alt="Preview Full"
+           style="max-height:76vh;max-width:100%;border-radius:0.85rem;border:1px solid rgba(212,175,55,0.35);background:#09090b;object-fit:contain;box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+    </div>
+  </div>
+
   <div id="manualCropModal" class="modal-backdrop hidden" style="z-index:120;">
     <div class="card modal-box" style="max-width:44rem;">
       <div class="section-header" style="margin-bottom:0.85rem;">
@@ -1752,78 +1844,276 @@
     }
 
     // =========================================================================
-    // 5. CATALOG, IMAGE & PDF EXTRACT + CROP + GOOGLE DRIVE UPLOAD
-    // =========================================================================
-    async function loadCatalog() {
-      const res = await apiCall("adminGetCatalog");
-      if (res.status === "success") {
-        allCatalog = Array.isArray(res.catalog) ? res.catalog : [];
-        renderCatalogTable();
+// 5. CATALOG: RENDER TABLE, FILTER, PAGINATION, PREVIEW FOTO & EDIT
+// =========================================================================
+let allCatalogData = [];
+let catalogCurrentPage = 1;
+const catalogPageSize = 10;
+let editCatalogNewBase64 = "";
+
+const NO_IMAGE_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">' +
+  '<rect width="120" height="120" fill="#1e293b"/>' +
+  '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="11">No Photo</text>' +
+  '</svg>'
+);
+
+async function loadCatalog() {
+  try {
+    const res = await apiCall("adminGetCatalog");
+    if (res.status === "success") {
+      allCatalogData = Array.isArray(res.catalog) ? res.catalog : [];
+      populateCatalogCountryFilter(allCatalogData);
+      catalogCurrentPage = 1;
+      renderCatalogTable();
+    } else {
+      console.error("Gagal memuat katalog:", res.message);
+    }
+  } catch (err) {
+    console.error("Error loadCatalog:", err);
+  }
+}
+
+function populateCatalogCountryFilter(items) {
+  const select = document.getElementById("catCountryFilter");
+  if (!select) return;
+  const currentVal = select.value || "ALL";
+  const countries = [...new Set(items.map(i => String(i.country || "Indonesia").trim()).filter(Boolean))].sort();
+  select.innerHTML = `<option value="ALL">Semua Negara</option>` +
+    countries.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  if (countries.includes(currentVal)) select.value = currentVal;
+}
+
+function renderCatalogTable(resetPage = false) {
+  if (resetPage) catalogCurrentPage = 1;
+
+  const tbody = document.getElementById("catalogTableBody");
+  const pagContainer = document.getElementById("catalogPagination");
+  if (!tbody) return;
+
+  const countryFilter = document.getElementById("catCountryFilter")?.value || "ALL";
+  const sortFilter = document.getElementById("catSortFilter")?.value || "sold_desc";
+
+  let filtered = allCatalogData.filter(item =>
+    countryFilter === "ALL" || String(item.country || "Indonesia").trim() === countryFilter
+  );
+
+  filtered.sort((a, b) => {
+    if (sortFilter === "sold_desc") return (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
+    if (sortFilter === "sold_asc") return (Number(a.soldCount) || 0) - (Number(b.soldCount) || 0);
+    if (sortFilter === "alpha_asc") return String(a.itemName || "").localeCompare(String(b.itemName || ""));
+    if (sortFilter === "alpha_desc") return String(b.itemName || "").localeCompare(String(a.itemName || ""));
+    return 0;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
+    if (pagContainer) pagContainer.innerHTML = "";
+    return;
+  }
+
+  const totalItems = filtered.length;
+  const totalPages = Math.ceil(totalItems / catalogPageSize);
+  if (catalogCurrentPage > totalPages) catalogCurrentPage = totalPages;
+  if (catalogCurrentPage < 1) catalogCurrentPage = 1;
+
+  const startIdx = (catalogCurrentPage - 1) * catalogPageSize;
+  const pageItems = filtered.slice(startIdx, startIdx + catalogPageSize);
+
+  tbody.innerHTML = pageItems.map(item => {
+    const imgUrl = (item.photoUrl && String(item.photoUrl).startsWith("http")) ? item.photoUrl : NO_IMAGE_SVG;
+    const safeName = escapeHtml(item.itemName || "-");
+
+    return `
+      <tr>
+        <td>
+          <img src="${imgUrl}" alt="${safeName}"
+               onerror="this.onerror=null;this.src=NO_IMAGE_SVG;"
+               onclick="openPhotoPreview(this.src, '${safeName}')"
+               title="Klik untuk preview foto besar"
+               style="width:54px;height:54px;object-fit:cover;border-radius:0.55rem;border:1px solid rgba(212,175,55,0.35);cursor:zoom-in;background:#0f172a;">
+        </td>
+        <td>
+          <div style="font-weight:700;color:#f8fafc;">${safeName}</div>
+          <div style="font-size:0.7rem;color:#94a3b8;">ID: ${escapeHtml(item.catalogId || "-")}</div>
+        </td>
+        <td>
+          <div style="color:#f6e29f;font-weight:600;">${escapeHtml(item.country || "Indonesia")}</div>
+          <div style="font-size:0.72rem;color:#94a3b8;">${escapeHtml(item.eventName || "-")}</div>
+        </td>
+        <td>${escapeHtml(item.jastipType || "Per Piece")}</td>
+        <td style="font-weight:700;color:#6ee7b7;">
+          ${escapeHtml(item.currency || "IDR")} ${Number(item.price || 0).toLocaleString("id-ID")}
+        </td>
+        <td>
+          <span style="background:rgba(212,175,55,0.12);color:#f6e29f;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.74rem;font-weight:700;">
+            ${Number(item.soldCount || 0)} pcs
+          </span>
+        </td>
+        <td>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <button type="button" onclick="openPhotoPreview('${imgUrl}', '${safeName}')" class="btn-dark" style="padding:0.32rem 0.55rem;font-size:0.72rem;" title="Preview Foto">🔍</button>
+            <button type="button" onclick="openEditCatalogModal(${item.rowIndex})" class="btn-gold" style="padding:0.32rem 0.6rem;font-size:0.72rem;">✏️ Edit</button>
+            <button type="button" onclick="deleteCatalogItem(${item.rowIndex}, '${safeName}')" class="btn-red" style="padding:0.32rem 0.55rem;font-size:0.72rem;">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  // Render Pagination Bar
+  if (pagContainer) {
+    pagContainer.className = "card";
+    pagContainer.style.cssText = "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.75rem 1rem;";
+
+    let pageButtons = "";
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || (p >= catalogCurrentPage - 1 && p <= catalogCurrentPage + 1)) {
+        const btnClass = p === catalogCurrentPage ? "btn-gold" : "btn-dark";
+        pageButtons += `<button type="button" onclick="goToCatalogPage(${p})" class="${btnClass}" style="padding:0.32rem 0.65rem;font-size:0.74rem;">${p}</button>`;
+      } else if (p === catalogCurrentPage - 2 || p === catalogCurrentPage + 2) {
+        pageButtons += `<span style="color:#64748b;font-size:0.75rem;padding:0 0.2rem;">...</span>`;
       }
     }
 
-    function renderCatalogTable() {
-      const tbody = document.getElementById("catalogTableBody");
-      if (!tbody) return;
+    pagContainer.innerHTML = `
+      <div style="font-size:0.76rem;color:#94a3b8;">
+        Menampilkan <strong style="color:#f6e29f;">${startIdx + 1}–${Math.min(startIdx + catalogPageSize, totalItems)}</strong> dari <strong style="color:#f6e29f;">${totalItems}</strong> produk
+      </div>
+      <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+        <button type="button" onclick="goToCatalogPage(${catalogCurrentPage - 1})" ${catalogCurrentPage === 1 ? "disabled" : ""} class="btn-dark" style="padding:0.32rem 0.65rem;font-size:0.74rem;">← Prev</button>
+        ${pageButtons}
+        <button type="button" onclick="goToCatalogPage(${catalogCurrentPage + 1})" ${catalogCurrentPage === totalPages ? "disabled" : ""} class="btn-dark" style="padding:0.32rem 0.65rem;font-size:0.74rem;">Next →</button>
+      </div>
+    `;
+  }
+}
 
-      const countryFilter = document.getElementById("catCountryFilter")?.value || "ALL";
-      const sortFilter = document.getElementById("catSortFilter")?.value || "sold_desc";
+function goToCatalogPage(page) {
+  catalogCurrentPage = page;
+  renderCatalogTable(false);
+}
 
-      let items = allCatalog.filter((c) => {
-        if (countryFilter !== "ALL" && (c.country || "Indonesia") !== countryFilter) return false;
-        return true;
-      });
+// =========================================================================
+// FUNGSI MODAL PREVIEW FOTO
+// =========================================================================
+function openPhotoPreview(url, caption = "") {
+  if (!url) return;
+  const modal = document.getElementById("photoPreviewModal");
+  document.getElementById("previewModalImg").src = url;
+  document.getElementById("previewModalCaption").textContent = caption || "Preview Foto";
+  modal.classList.remove("hidden");
+  modal.style.display = "flex";
+}
 
-      items.sort((a, b) => {
-        if (sortFilter === "sold_asc") return (Number(a.soldCount) || 0) - (Number(b.soldCount) || 0);
-        if (sortFilter === "alpha_asc") return String(a.itemName || "").localeCompare(String(b.itemName || ""));
-        if (sortFilter === "alpha_desc") return String(b.itemName || "").localeCompare(String(a.itemName || ""));
-        return (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
-      });
+function closePhotoPreview() {
+  const modal = document.getElementById("photoPreviewModal");
+  modal.classList.add("hidden");
+  modal.style.display = "none";
+}
 
-      tbody.innerHTML = "";
-      if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Belum ada item katalog yang sesuai filter.</td></tr>`;
-        return;
-      }
+// =========================================================================
+// FUNGSI MODAL EDIT & HAPUS KATALOG
+// =========================================================================
+function openEditCatalogModal(rowIndex) {
+  const item = allCatalogData.find(x => Number(x.rowIndex) === Number(rowIndex));
+  if (!item) return;
 
-      items.forEach((c) => {
-        const tr = document.createElement("tr");
+  editCatalogNewBase64 = "";
+  document.getElementById("editCatRowIndex").value = item.rowIndex;
+  document.getElementById("editCatId").value = item.catalogId || "";
+  document.getElementById("editCatExistingPhoto").value = item.photoUrl || "";
+  document.getElementById("editCatName").value = item.itemName || "";
+  document.getElementById("editCatCountry").value = item.country || "Indonesia";
+  document.getElementById("editCatEvent").value = item.eventName || "-";
+  document.getElementById("editCatCurrency").value = item.currency || "IDR";
+  document.getElementById("editCatPrice").value = item.price || 0;
+  document.getElementById("editCatType").value = item.jastipType || "Per Piece";
+  document.getElementById("editCatFileInput").value = "";
 
-        const tdImg = document.createElement("td");
-        const img = document.createElement("img");
-        img.className = "thumb-xs";
-        img.src = c.photoUrl || "https://placehold.co";
-        img.alt = c.itemName || "Produk";
-        tdImg.appendChild(img);
-        tr.appendChild(tdImg);
+  const previewImg = document.getElementById("editCatPreviewImg");
+  previewImg.src = (item.photoUrl && String(item.photoUrl).startsWith("http")) ? item.photoUrl : NO_IMAGE_SVG;
 
-        tr.appendChild(makeCell(c.itemName, true));
-        tr.appendChild(makeCell(`${c.country} • ${c.eventName}`, false));
-        tr.appendChild(makeCell(c.jastipType, false));
+  const modal = document.getElementById("editCatalogModal");
+  modal.classList.remove("hidden");
+  modal.style.display = "flex";
+}
 
-        const tdPrice = makeCell(`${c.currency} ${Number(c.price || 0).toLocaleString("id-ID")}`, true);
-        tdPrice.style.color = "#f6e29f";
-        tr.appendChild(tdPrice);
+function closeEditCatalogModal() {
+  const modal = document.getElementById("editCatalogModal");
+  modal.classList.add("hidden");
+  modal.style.display = "none";
+}
 
-        const tdSold = document.createElement("td");
-        const bSold = document.createElement("span");
-        bSold.className = "badge badge-active";
-        bSold.textContent = `${c.soldCount || 0} Terjual`;
-        tdSold.appendChild(bSold);
-        tr.appendChild(tdSold);
+function handleEditCatImageChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    editCatalogNewBase64 = evt.target.result;
+    document.getElementById("editCatPreviewImg").src = editCatalogNewBase64;
+  };
+  reader.readAsDataURL(file);
+}
 
-        const tdAct = document.createElement("td");
-        const btnDel = document.createElement("button");
-        btnDel.className = "btn-red";
-        btnDel.textContent = "Hapus";
-        btnDel.onclick = () => deleteCatalog(c.rowIndex);
-        tdAct.appendChild(btnDel);
-        tr.appendChild(tdAct);
+async function submitEditCatalog(e) {
+  e.preventDefault();
+  const btn = document.getElementById("btnSaveEditCatalog");
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
 
-        tbody.appendChild(tr);
-      });
+  try {
+    const payload = {
+      rowIndex: Number(document.getElementById("editCatRowIndex").value),
+      catalogId: document.getElementById("editCatId").value,
+      itemName: document.getElementById("editCatName").value.trim(),
+      country: document.getElementById("editCatCountry").value.trim() || "Indonesia",
+      eventName: document.getElementById("editCatEvent").value.trim() || "-",
+      currency: document.getElementById("editCatCurrency").value,
+      price: Number(document.getElementById("editCatPrice").value) || 0,
+      jastipType: document.getElementById("editCatType").value,
+      existingPhotoUrl: document.getElementById("editCatExistingPhoto").value,
+      imageBase64: editCatalogNewBase64 || ""
+    };
+
+    const res = await apiCall("adminSaveCatalog", payload);
+    if (res.status === "success") {
+      closeEditCatalogModal();
+      await loadCatalog();
+    } else {
+      alert(res.message || "Gagal memperbarui produk.");
     }
+  } catch (err) {
+    alert("Terjadi kesalahan: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+async function deleteCatalogItem(rowIndex, itemName) {
+  if (!confirm(`Hapus produk "${itemName}" dari katalog?`)) return;
+  try {
+    const res = await apiCall("adminDeleteCatalog", { rowIndex: Number(rowIndex) });
+    if (res.status === "success") {
+      await loadCatalog();
+    } else {
+      alert(res.message || "Gagal menghapus produk.");
+    }
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
 
     async function deleteCatalog(rowIndex) {
       if (!confirm("Hapus produk ini dari katalog?")) return;
@@ -2689,6 +2979,7 @@
       return td;
     }
   </script>
+
 </body>
 </html>
 
