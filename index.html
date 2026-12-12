@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Anna Arief Japan Jastip - Customer Portal</title>
+  <title>Anna Arief Japan Jastip - Customer & Showcase Portal</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #09090b; color: #f4f4f5; min-height: 100vh; display: flex; flex-direction: column; }
@@ -11,64 +11,106 @@
     .card { background: #121215; border: 1px solid #27272a; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
     .input { width: 100%; padding: 0.6rem 0.85rem; border-radius: 0.65rem; background: #18181b; border: 1px solid #3f3f46; color: #fff; font-size: 0.85rem; font-family: inherit; }
     .input:focus { outline: none; border-color: #d4af37; }
-    .btn-gold { background: linear-gradient(135deg, #d4af37, #b59226); color: #09090b; font-weight: 700; padding: 0.7rem 1rem; border-radius: 0.65rem; border: none; cursor: pointer; width: 100%; font-size: 0.85rem; }
-    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-dark { background: #27272a; color: #fbbf24; font-weight: 600; padding: 0.45rem 0.75rem; border-radius: 0.55rem; border: none; cursor: pointer; font-size: 0.75rem; }
-    .btn-red { background: #450a0a; color: #fca5a5; font-weight: 600; padding: 0.45rem 0.75rem; border-radius: 0.55rem; border: none; cursor: pointer; font-size: 0.75rem; }
-    .btn-wa { display: inline-block; background: #16a34a; color: #fff; font-weight: 700; padding: 0.45rem 0.75rem; border-radius: 0.5rem; text-decoration: none; font-size: 0.75rem; text-align: center; width: 100%; }
+    .btn-gold { background: linear-gradient(135deg, #d4af37, #b59226); color: #09090b; font-weight: 700; padding: 0.65rem 1rem; border-radius: 0.65rem; border: none; cursor: pointer; width: 100%; font-size: 0.85rem; transition: opacity 0.2s; }
+    .btn-gold:hover { opacity: 0.92; }
+    .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-dark { background: #27272a; color: #fbbf24; font-weight: 600; padding: 0.45rem 0.75rem; border-radius: 0.55rem; border: 1px solid #3f3f46; cursor: pointer; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
+    .btn-dark:hover { background: #3f3f46; }
+    .btn-red { background: #450a0a; color: #fca5a5; font-weight: 600; padding: 0.45rem 0.75rem; border-radius: 0.55rem; border: 1px solid #7f1d1d; cursor: pointer; font-size: 0.75rem; }
+    .btn-red:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; background: #16a34a; color: #fff; font-weight: 700; padding: 0.6rem 0.85rem; border-radius: 0.65rem; text-decoration: none; font-size: 0.8rem; text-align: center; width: 100%; border: none; cursor: pointer; }
+    .btn-wa:hover { background: #15803d; }
     .hidden { display: none !important; }
+
+    /* Navbar */
     nav { background: #000; border-bottom: 1px solid #27272a; padding: 0.85rem 1rem; position: sticky; top: 0; z-index: 50; }
-    .container { max-width: 56rem; margin: 0 auto; width: 100%; padding: 1.25rem 1rem; flex-grow: 1; }
+    .nav-inner { max-width: 64rem; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .container { max-width: 64rem; margin: 0 auto; width: 100%; padding: 1.25rem 1rem; flex-grow: 1; }
+
+    /* Grid & Form helpers */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
+    @media (max-width: 680px) { .grid-4 { grid-template-columns: 1fr 1fr; } .grid-3 { grid-template-columns: 1fr; } }
     @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
     .phone-row { display: grid; grid-template-columns: 115px 1fr; gap: 0.5rem; }
     label { display: block; font-size: 0.68rem; text-transform: uppercase; font-weight: 700; color: #a1a1aa; margin-bottom: 0.25rem; }
-    .badge { padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+    .space-y > * + * { margin-top: 0.9rem; }
+
+    /* Badges */
+    .badge { padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; display: inline-block; }
     .badge-req { background: #27272a; color: #d4d4d8; }
     .badge-app { background: #78350f; color: #fcd34d; }
     .badge-fin { background: #064e3b; color: #6ee7b7; }
     .badge-comp { background: #1e3a8a; color: #93c5fd; }
     .badge-rej { background: #450a0a; color: #fca5a5; }
-    .space-y > * + * { margin-top: 0.85rem; }
+    .badge-event { background: #581c87; color: #e9d5ff; }
 
-    /* Compact Payment Summary Grid */
-    .pay-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }
-    @media (max-width: 620px) { .pay-summary-grid { grid-template-columns: 1fr; } }
+    /* Customer Tabs */
+    .tab-bar { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; border-bottom: 1px solid #27272a; }
+    .tab-btn { background: #18181b; color: #a1a1aa; border: 1px solid #27272a; padding: 0.55rem 0.95rem; border-radius: 0.65rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .tab-btn.active { background: linear-gradient(135deg, #d4af37, #b59226); color: #09090b; border-color: #d4af37; }
+    .tab-btn:hover:not(.active) { color: #fff; border-color: #52525b; }
+
+    /* Payment & Summary Grid */
+    .pay-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
+    @media (max-width: 720px) { .pay-summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 420px) { .pay-summary-grid { grid-template-columns: 1fr; } }
     .pay-box { background: #18181b; border: 1px solid #27272a; border-radius: 0.75rem; padding: 0.75rem 0.9rem; }
     .pay-box.gold { border-color: #d4af37; background: linear-gradient(135deg, #1c1917, #18181b); }
     .pay-box.paid { border-color: #059669; background: linear-gradient(135deg, #064e3b44, #18181b); }
-    .pay-label { font-size: 0.68rem; text-transform: uppercase; color: #a1a1aa; font-weight: 700; }
-    .pay-val { font-size: 1.05rem; font-weight: 800; color: #f4f4f5; margin-top: 0.15rem; }
+    .pay-box.due { border-color: #dc2626; background: linear-gradient(135deg, #450a0a44, #18181b); }
+    .pay-label { font-size: 0.66rem; text-transform: uppercase; color: #a1a1aa; font-weight: 700; }
+    .pay-val { font-size: 1rem; font-weight: 800; color: #f4f4f5; margin-top: 0.15rem; }
     .pay-box.gold .pay-val { color: #fbbf24; }
     .pay-box.paid .pay-val { color: #34d399; }
-    .pay-sub { font-size: 0.68rem; color: #a1a1aa; margin-top: 0.1rem; }
+    .pay-box.due .pay-val { color: #f87171; }
+    .pay-sub { font-size: 0.66rem; color: #a1a1aa; margin-top: 0.1rem; }
 
-    /* Compact Order Card */
-    .compact-order { background: #121215; border: 1px solid #27272a; border-radius: 0.75rem; padding: 0.75rem 0.9rem; display: flex; flex-direction: column; gap: 0.55rem; }
-    .order-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-    .order-mid-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; background: #18181b; padding: 0.55rem 0.7rem; border-radius: 0.55rem; border: 1px solid #27272a; font-size: 0.75rem; }
-    .photo-pair { display: flex; gap: 0.55rem; align-items: center; }
+    /* Order Card */
+    .compact-order { background: #121215; border: 1px solid #27272a; border-radius: 0.75rem; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .order-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+    .order-mid-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; background: #18181b; padding: 0.6rem 0.75rem; border-radius: 0.55rem; border: 1px solid #27272a; font-size: 0.75rem; }
+    .photo-pair { display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; }
     .photo-box { text-align: center; }
-    .item-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 0.45rem; border: 1px solid #3f3f46; background: #09090b; display: block; }
+    .item-thumb { width: 58px; height: 58px; object-fit: cover; border-radius: 0.45rem; border: 1px solid #3f3f46; background: #09090b; display: block; }
     .photo-caption { font-size: 0.6rem; color: #a1a1aa; margin-top: 2px; }
+    .order-checkbox { width: 17px; height: 17px; accent-color: #d4af37; cursor: pointer; margin-top: 2px; }
 
-    /* Catalog Grid */
-    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
-    .cat-card { background: #18181b; border: 1px solid #27272a; border-radius: 0.75rem; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; }
-    .cat-img { width: 100%; height: 125px; object-fit: cover; border-radius: 0.5rem; border: 1px solid #3f3f46; margin-bottom: 0.35rem; background: #09090b; }
+    /* Showcase & Catalog Cards */
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 0.85rem; }
+    .cat-card { background: #18181b; border: 1px solid #27272a; border-radius: 0.85rem; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem; transition: border-color 0.2s; }
+    .cat-card:hover { border-color: #d4af37; }
+    .cat-img { width: 100%; height: 145px; object-fit: cover; border-radius: 0.55rem; border: 1px solid #3f3f46; margin-bottom: 0.35rem; background: #09090b; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #d4af37; padding-left: 0.65rem; margin-bottom: 0.75rem; }
 
-    /* Session Restoring Loader */
+    /* Mini Request Summary Box on Tab A */
+    .mini-summary-card { background: #18181b; border: 1px solid #3f3f46; border-radius: 0.75rem; padding: 0.85rem; cursor: pointer; transition: border-color 0.2s; }
+    .mini-summary-card:hover { border-color: #fbbf24; }
+
     .loader-box { text-align: center; padding: 3rem 1rem; color: #fbbf24; font-size: 0.9rem; }
+  
+    /* Mini Thumbnail pada Ringkasan & Preview Form */
+    .mini-thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 0.4rem; border: 1px solid #3f3f46; background: #09090b; flex-shrink: 0; }
+    .mini-order-row { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0; border-bottom: 1px dashed #27272a; }
+    .mini-order-row:last-child { border-bottom: none; }
+    .form-preview-box { display: flex; align-items: center; gap: 0.65rem; background: #18181b; border: 1px solid #d4af3755; padding: 0.55rem 0.75rem; border-radius: 0.6rem; }
+
   </style>
 </head>
 <body>
+  <!-- TOP NAVBAR -->
   <nav>
-    <div style="max-width:56rem;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
-      <div>
+    <div class="nav-inner">
+      <div style="cursor:pointer;" onclick="goHomeOrWorkspace()">
         <div class="gold-gradient" style="font-size:1.15rem;">ANNA ARIEF JAPAN JASTIP</div>
-        <div style="font-size:0.72rem;color:#a1a1aa;">Customer Request & Tracking Portal</div>
+        <div style="font-size:0.72rem;color:#a1a1aa;">Official Showcase, Request & Tracking Portal</div>
       </div>
-      <button id="btnLogout" onclick="logoutToken()" class="btn-red hidden">Keluar Token</button>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <button id="btnGoToToken" onclick="showTokenGate()" class="btn-gold" style="width:auto;padding:0.48rem 0.9rem;font-size:0.78rem;">🔑 Masuk Token</button>
+        <button id="btnBackToShowcase" onclick="showPublicShowcase()" class="btn-dark hidden">← Kembali ke Showcase</button>
+        <button id="btnLogout" onclick="logoutToken()" class="btn-red hidden">Keluar Token</button>
+      </div>
     </div>
   </nav>
 
@@ -79,164 +121,327 @@
       <div>Memulihkan sesi Token Anda...</div>
     </section>
 
-    <!-- 1. Token LOGIN GATE -->
-    <section id="TokenGate" class="card" style="max-width:26rem;margin:2rem auto;text-align:center;">
+    <!-- 1. PUBLIC SHOWCASE (EVENT & KATALOG PRODUK PER TIPE JASTIP) -->
+    <section id="publicShowcase" class="space-y">
+      <!-- Hero Banner -->
+      <div class="card" style="background:linear-gradient(135deg,#18181b,#121215);border-color:#d4af3744;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+          <div>
+            <span class="badge badge-app" style="margin-bottom:0.4rem;">🇯🇵 DIRECT FROM JAPAN</span>
+            <h1 style="font-size:1.35rem;color:#fff;">Katalog Event & Open PO Jastip</h1>
+            <p style="font-size:0.8rem;color:#a1a1aa;margin-top:0.25rem;">Jelajahi event terbaru dan daftar produk jastip berdasarkan skema (Per Piece, Per Kg, Per Percentage). Punya kode token? Klik tombol <strong>Masuk Token</strong> di kanan atas.</p>
+          </div>
+          <div style="min-width:210px;">
+            <a id="heroWaTokenBtn" href="#" target="_blank" class="btn-wa">💬 Tanya / Minta Token via WA</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Bar Showcase -->
+      <div class="card space-y">
+              <!-- Filter Bar Showcase -->
+      <div class="card space-y">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <h3 style="font-size:0.95rem;color:#fbbf24;">🔍 Filter Event & Katalog Produk</h3>
+          <button type="button" onclick="resetPublicFilters()" class="btn-dark">Reset Filter</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Cari Nama / Event</label>
+            <input type="text" id="pubSearch" oninput="renderPublicShowcase()" placeholder="Cari produk, brand, event..." class="input">
+          </div>
+          <div>
+            <label>Kategori / Negara</label>
+            <select id="pubFilterCategory" onchange="renderPublicShowcase()" class="input">
+              <option value="ALL">Semua Kategori</option>
+            </select>
+          </div>
+          <div>
+            <label>Maksimal Harga</label>
+            <input type="number" id="pubFilterMaxPrice" oninput="renderPublicShowcase()" placeholder="Contoh: 500000" min="0" class="input">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Tanggal (1 - 31)</label>
+            <select id="pubFilterDay" onchange="renderPublicShowcase()" class="input">
+              <option value="ALL">Semua Tanggal</option>
+            </select>
+          </div>
+          <div>
+            <label>Bulan</label>
+            <select id="pubFilterMonth" onchange="renderPublicShowcase()" class="input">
+              <option value="ALL">Semua Bulan</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label>Tahun</label>
+            <select id="pubFilterYear" onchange="renderPublicShowcase()" class="input">
+              <option value="ALL">Semua Tahun</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 1: Event -->
+      <div class="card space-y">
+        <div class="section-header">
+          <div>
+            <h2 style="font-size:1.05rem;color:#fbbf24;">🎪 Event & Jadwal Open PO</h2>
+            <p style="font-size:0.74rem;color:#a1a1aa;">Event khusus & jadwal belanja langsung di Jepang</p>
+          </div>
+        </div>
+        <div id="showcaseEventGrid" class="catalog-grid"></div>
+      </div>
+
+      <!-- Section 2: Katalog Produk per Tipe Jastip (Per Piece, Per Kg, Per Percentage) -->
+      <div id="showcaseTypedSections" class="space-y"></div>
+    </section>
+
+    <!-- 2. TOKEN LOGIN GATE -->
+    <section id="TokenGate" class="card hidden" style="max-width:27rem;margin:2rem auto;text-align:center;">
       <h2 style="font-size:1.2rem;margin-bottom:0.4rem;">Masukkan Kode Token</h2>
-      <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.25rem;">Gunakan kode Token unik Anda untuk mengatur profil pengiriman, membuat pesanan baru, dan mengedit request.</p>
+      <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.25rem;">Gunakan kode Token unik Anda untuk mengatur profil pengiriman, melihat katalog khusus, dan mengelola request barang.</p>
       <form id="TokenLoginForm" class="space-y" style="text-align:left;">
         <div>
           <label>Kode Token Anda *</label>
           <input type="text" id="inputTokenCode" required placeholder="AAJ-XXXXX" class="input" style="text-align:center;font-family:monospace;font-size:1.1rem;text-transform:uppercase;letter-spacing:2px;">
         </div>
-        <button type="submit" id="btnVerifyToken" class="btn-gold">MASUK DENGAN Token</button>
+        <button type="submit" id="btnVerifyToken" class="btn-gold">MASUK DENGAN TOKEN</button>
       </form>
+
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #27272a;">
+        <p style="font-size:0.74rem;color:#a1a1aa;margin-bottom:0.5rem;">Belum punya kode token untuk mulai jastip?</p>
+        <a id="btnAskTokenWa" href="#" target="_blank" class="btn-wa">💬 Butuh kode token? Tanya ke Admin lewat WhatsApp</a>
+      </div>
     </section>
 
-    <!-- 2. CUSTOMER WORKSPACE -->
+        <!-- 3. CUSTOMER WORKSPACE -->
     <section id="customerWorkspace" class="hidden space-y">
-      
       <!-- Completed Token Lock Banner -->
       <div id="TokenCompletedBanner" class="hidden" style="background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;padding:0.75rem 0.9rem;border-radius:0.75rem;font-size:0.8rem;">
-        <strong>🔒 Token Completed:</strong> Sesi Token ini telah selesai. Anda tidak dapat lagi mengubah User Detail atau menambah/mengedit request barang.
+        <strong>🔒 Token Completed:</strong> Sesi Token ini telah selesai. Anda tidak dapat lagi mengubah Profile atau menambah/mengedit/menghapus request barang.
       </div>
 
-      <!-- Token & User Detail Summary Card -->
-      <div class="card space-y">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:0.75rem;">
+      <!-- Header Token Info -->
+      <div class="card" style="padding:0.95rem 1.15rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
           <div>
             <div style="display:flex;align-items:center;gap:0.5rem;">
               <span style="font-size:0.72rem;color:#a1a1aa;">Token Aktif:</span>
               <span id="TokenStatusBadge" class="badge badge-req">Active</span>
             </div>
-            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.1rem;margin-top:0.15rem;" id="activeTokenDisplay"></h3>
+            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;margin-top:0.15rem;" id="activeTokenDisplay"></h3>
             <p style="font-size:0.78rem;color:#34d399;margin-top:0.15rem;">
               Skema Jastip: <strong id="activeJastipSchemeDisplay"></strong>
             </p>
           </div>
-          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-            <button onclick="toggleUserDetailForm()" class="btn-dark" id="btnToggleProfile">✎ Edit User Detail</button>
-            <button onclick="loadCustomerOrders()" class="btn-dark">↻ Refresh</button>
+          <div style="display:flex;gap:0.45rem;align-items:center;">
+            <span style="font-size:0.78rem;color:#a1a1aa;">Halo, <strong id="headerCustName" style="color:#fff;">Customer</strong></span>
+            <button type="button" onclick="loadCustomerOrders()" class="btn-dark">↻ Refresh</button>
           </div>
         </div>
+      </div>
 
-        <!-- Read-only User Detail Summary -->
-        <div id="userDetailSummary" style="background:#18181b;padding:0.7rem 0.85rem;border-radius:0.65rem;border:1px solid #27272a;font-size:0.78rem;line-height:1.5;">
-          <div><span style="color:#a1a1aa;">Nama Penerima:</span> <strong id="sumName" style="color:#fff;">-</strong></div>
-          <div><span style="color:#a1a1aa;">No. WhatsApp:</span> <strong id="sumPhone" style="color:#fff;">-</strong></div>
-          <div><span style="color:#a1a1aa;">Alamat Pengiriman:</span> <strong id="sumAddress" style="color:#fff;">-</strong></div>
+      <!-- 4-PAGE CUSTOMER NAVIGATION TABS -->
+      <div class="tab-bar">
+        <button type="button" id="tabBtn-request" class="tab-btn active" onclick="switchCustomerTab('request')">➕ Request Produk</button>
+        <button type="button" id="tabBtn-catalog" class="tab-btn" onclick="switchCustomerTab('catalog')">🛍️ Katalog Produk</button>
+        <button type="button" id="tabBtn-list" class="tab-btn" onclick="switchCustomerTab('list')">📋 Daftar List Produk (<span id="tabOrderBadge">0</span>)</button>
+        <button type="button" id="tabBtn-profile" class="tab-btn" onclick="switchCustomerTab('profile')">👤 Profile</button>
+      </div>
+
+      <!-- TAB A: REQUEST PRODUK + RINGKASAN SINGKAT -->
+      <div id="custTab-request" class="space-y">
+        <!-- Ringkasan Singkat (Klik untuk ke Daftar List Produk) -->
+        <div class="mini-summary-card" onclick="switchCustomerTab('list')" title="Klik untuk melihat seluruh daftar list produk">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;flex-wrap:wrap;gap:0.4rem;">
+            <span style="font-size:0.82rem;font-weight:700;color:#fbbf24;">📊 Ringkasan Pesanan Anda (Klik untuk detail lengkap →)</span>
+            <span class="badge badge-app">Lihat Semua List →</span>
+          </div>
+          <div class="grid-3">
+            <div style="background:#121215;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #27272a;">
+              <div style="font-size:0.65rem;color:#a1a1aa;text-transform:uppercase;" id="miniTotalWeightLabel">Total Pesanan / Qty</div>
+              <div style="font-size:0.95rem;font-weight:800;color:#fff;margin-top:0.1rem;" id="miniTotalQtyVal">0 Item</div>
+            </div>
+            <div style="background:#121215;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #27272a;">
+              <div style="font-size:0.65rem;color:#a1a1aa;text-transform:uppercase;">Total Estimasi Harga</div>
+              <div style="font-size:0.95rem;font-weight:800;color:#fbbf24;margin-top:0.1rem;" id="miniTotalPriceVal">Rp 0</div>
+            </div>
+            <div style="background:#121215;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #27272a;">
+              <div style="font-size:0.65rem;color:#a1a1aa;text-transform:uppercase;">Sisa Belum Dibayar</div>
+              <div style="font-size:0.95rem;font-weight:800;color:#f87171;margin-top:0.1rem;" id="miniUnpaidVal">Rp 0</div>
+            </div>
+          </div>
+          <div id="miniRecentOrdersList" style="margin-top:0.6rem;font-size:0.74rem;color:#d4d4d8;"></div>
         </div>
 
-        <!-- Editable User Detail Form -->
-        <form id="userDetailForm" class="hidden space-y" style="border-top:1px solid #27272a;padding-top:0.85rem;">
-          <h4 style="font-size:0.88rem;color:#fbbf24;">Lengkapi / Edit Data Penerima</h4>
-          <div class="grid-2">
-            <div>
-              <label>Nama Lengkap *</label>
-              <input type="text" id="profName" required placeholder="Nama penerima paket" class="input">
+        <!-- Warning jika Profile belum diisi -->
+        <div id="profileIncompleteAlert" class="hidden" style="background:#450a0a;border:1px solid #dc2626;color:#fecaca;padding:0.75rem 0.9rem;border-radius:0.75rem;font-size:0.8rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span>⚠️ <strong>Profile Belum Lengkap:</strong> Anda wajib mengisi Nama, No. WhatsApp, dan Alamat sebelum mengajukan request produk.</span>
+          <button type="button" onclick="switchCustomerTab('profile')" class="btn-gold" style="width:auto;padding:0.4rem 0.75rem;font-size:0.75rem;">Isi Profile</button>
+        </div>
+
+        <!-- Form Input / Edit Request -->
+        <div id="orderFormCard" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
+            <h3 id="formTitle" style="font-size:0.95rem;">Input Request Barang Jepang</h3>
+            <button type="button" id="btnCancelEdit" onclick="resetOrderForm()" class="btn-red hidden">Batal Edit</button>
+          </div>
+
+          <form id="requestForm" class="space-y">
+            <input type="hidden" id="editRowIndex" value="">
+            <input type="hidden" id="selectedCatalogPhotoUrl" value="">
+
+            <!-- Preview Thumbnail Produk dari Katalog -->
+            <div id="selectedCatalogPreview" class="form-preview-box hidden">
+              <img id="selectedCatalogThumb" src="" alt="Preview Produk" class="item-thumb">
+              <div style="flex-grow:1;">
+                <div style="font-size:0.68rem;color:#fbbf24;font-weight:700;">🖼️ Produk dari Katalog</div>
+                <div id="selectedCatalogPreviewName" style="font-size:0.8rem;color:#fff;font-weight:600;"></div>
+              </div>
+              <button type="button" onclick="clearSelectedCatalogPhoto()" class="btn-dark" style="padding:0.25rem 0.5rem;font-size:0.7rem;">✕ Hapus</button>
             </div>
             <div>
-              <label>Nomor WhatsApp *</label>
-              <div class="phone-row">
-                <select id="profPhoneExt" class="input">
-                  <option value="+62">🇮🇩 +62</option>
-                  <option value="+81">🇯🇵 +81</option>
-                  <option value="+65">🇸🇬 +65</option>
-                  <option value="+60">🇲🇾 +60</option>
-                                    <option value="+61">🇦🇺 +61</option>
-                  <option value="+1">🇺🇸 +1</option>
-                </select>
-                <input type="tel" id="profPhone" required placeholder="8123456789" class="input">
+              <label>Nama Produk</label>
+              <input type="text" id="itemName" required placeholder="Contoh: Onitsuka Tiger Mexico 66 White/Blue Size 42" class="input">
+            </div>
+
+            <div>
+              <label>Link Produk (Opsional)</label>
+              <input type="url" id="productLink" placeholder="https://amazon.co.jp..." class="input">
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label id="qtyInputLabel">Jumlah (Qty) *</label>
+                <input type="number" id="qty" value="1" min="0.1" step="any" required class="input">
+              </div>
+              <div>
+                <label id="estFeeLabel">Estimasi Biaya Jastip</label>
+                <input type="text" id="estFlatFee" readonly class="input" style="color:#fbbf24;font-weight:700;">
               </div>
             </div>
-          </div>
-          <div>
-            <label>Alamat Lengkap Pengiriman (Kota, Kecamatan, Kode Pos) *</label>
-            <textarea id="profAddress" rows="2" required placeholder="Jl. Sudirman No. 10, Jakarta Selatan 12190" class="input"></textarea>
-          </div>
-          <div style="display:flex;gap:0.5rem;">
-            <button type="submit" id="btnSaveProfile" class="btn-gold">SIMPAN USER DETAIL</button>
-            <button type="button" id="btnCancelProfile" onclick="toggleUserDetailForm(false)" class="btn-red">Batal</button>
-          </div>
-        </form>
-      </div>
 
-      <!-- New / Edit Product Request Form -->
-      <div id="orderFormCard" class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
-          <h3 id="formTitle" style="font-size:0.95rem;">Input Request Barang Jepang</h3>
-          <button id="btnCancelEdit" onclick="resetOrderForm()" class="btn-red hidden">Batal Edit</button>
-        </div>
-
-        <form id="requestForm" class="space-y">
-          <input type="hidden" id="editRowIndex" value="">
-
-          <div>
-            <label>Nama Produk / Barang Jepang *</label>
-            <input type="text" id="itemName" required placeholder="Contoh: Onitsuka Tiger Mexico 66 White/Blue Size 42" class="input">
-          </div>
-
-          <div>
-            <label>Link Produk (Opsional)</label>
-            <input type="url" id="productLink" placeholder="https://amazon.co.jp..." class="input">
-          </div>
-
-          <div class="grid-2">
-            <div>
-              <label>Jumlah (Qty) *</label>
-              <input type="number" id="qty" value="1" min="1" required class="input">
+            <div id="estPriceWrapper" class="hidden">
+              <label id="estPriceLabel">Estimasi Harga Satuan Barang (Opsional untuk hitung fee %)</label>
+              <input type="number" id="estItemPrice" min="0" step="any" placeholder="0" class="input">
             </div>
+
             <div>
-              <label id="estFeeLabel">Estimasi Biaya Jastip</label>
-              <input type="text" id="estFlatFee" readonly class="input" style="color:#fbbf24;font-weight:700;">
+              <label>Upload Foto Produk (Opsional)</label>
+              <input type="file" id="itemPhoto" accept="image/*" class="input" style="padding:0.45rem;">
+              <p style="font-size:0.68rem;color:#71717a;margin-top:0.2rem;">Gambar otomatis dikompres dan disimpan ke Google Drive.</p>
+            </div>
+
+            <div>
+              <label>Catatan Barang (Warna, Ukuran, Alternatif)</label>
+              <textarea id="notes" rows="2" placeholder="Jika warna kosong boleh ganti hitam..." class="input"></textarea>
+            </div>
+
+            <button type="submit" id="btnSubmitRequest" class="btn-gold">TAMBAH REQUEST BARANG</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB B: KATALOG PRODUK (KHUSUS PER PIECE & PER PERCENTAGE) -->
+      <div id="custTab-catalog" class="hidden space-y">
+        <div id="catalogRestrictedNotice" class="card hidden" style="text-align:center;padding:2rem 1rem;">
+          <div style="font-size:1.75rem;margin-bottom:0.5rem;">🚫</div>
+          <h3 style="font-size:1rem;color:#fca5a5;">Akses Katalog Terbatas</h3>
+          <p style="font-size:0.8rem;color:#a1a1aa;max-width:30rem;margin:0.4rem auto 1rem;">
+            Fitur Katalog Produk di dalam portal hanya tersedia khusus untuk tipe jastip <strong>Per Piece</strong> dan <strong>Per Percentage</strong>. Skema token Anda saat ini adalah <strong id="restrictedSchemeName" style="color:#fbbf24;"></strong>. Silakan ajukan barang langsung melalui menu <strong>Request Produk</strong>.
+          </p>
+          <button type="button" onclick="switchCustomerTab('request')" class="btn-gold" style="width:auto;padding:0.55rem 1.1rem;">Ke Menu Request Produk</button>
+        </div>
+
+        <div id="customerCatalogWrapper" class="card space-y">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
+            <div>
+              <h3 style="font-size:0.95rem;color:#fbbf24;">🛍️ Katalog Produk Jastip</h3>
+              <p style="font-size:0.72rem;color:#a1a1aa;">Pilih produk katalog untuk langsung dimasukkan ke Form Request Anda</p>
+            </div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <select id="filterCatCountry" onchange="renderCustomerCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
+                <option value="ALL">Semua Negara / Kategori</option>
+              </select>
+              <select id="filterCatType" onchange="renderCustomerCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
+                <option value="ALL">Semua Tipe (Piece & %)</option>
+                <option value="Per Piece">Per Piece</option>
+                <option value="Per Percentage">Per Percentage</option>
+              </select>
             </div>
           </div>
-
-          <!-- Optional Estimated Item Price input (shown if Jastip Type is Percentage) -->
-          <div id="estPriceWrapper" class="hidden">
-            <label id="estPriceLabel">Estimasi Harga Satuan Barang (Opsional untuk hitung fee %)</label>
-            <input type="number" id="estItemPrice" min="0" step="any" placeholder="0" class="input">
-          </div>
-
-          <div>
-            <label>Upload Foto Produk (Nama fixed & otomatis timpa foto sebelumnya saat edit)</label>
-            <input type="file" id="itemPhoto" accept="image/*" class="input" style="padding:0.45rem;">
-            <p style="font-size:0.68rem;color:#71717a;margin-top:0.2rem;">Gambar otomatis dikompres dan disimpan dengan nama fixed per Order ID di Google Drive.</p>
-          </div>
-
-          <div>
-            <label>Catatan Barang (Warna, Ukuran, Alternatif)</label>
-            <textarea id="notes" rows="2" placeholder="Jika warna kosong boleh ganti hitam..." class="input"></textarea>
-          </div>
-
-          <button type="submit" id="btnSubmitRequest" class="btn-gold">TAMBAH REQUEST BARANG</button>
-        </form>
-      </div>
-
-      <!-- Compact Payment Summary Grid -->
-      <div class="pay-summary-grid">
-        <div class="pay-box">
-          <div class="pay-label">Total Semua Request</div>
-          <div class="pay-val" id="totalAllDisplay">Rp 0</div>
-          <div class="pay-sub">Seluruh status aktif (non-batal)</div>
-        </div>
-        <div class="pay-box gold">
-          <div class="pay-label">Total Disetujui (Approved)</div>
-          <div class="pay-val" id="totalApprovedDisplay">Rp 0</div>
-          <div class="pay-sub">Tagihan wajib bayar</div>
-        </div>
-        <div class="pay-box paid">
-          <div class="pay-label">Sudah Dibayar</div>
-          <div class="pay-val" id="totalPaidDisplay">Rp 0</div>
-          <div class="pay-sub" id="paymentMethodDisplay">Metode: -</div>
+          <div id="catalogGrid" class="catalog-grid"></div>
         </div>
       </div>
 
-      <!-- List of Customer Requests + Filter -->
-      <div class="space-y">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-          <h3 style="font-size:0.95rem;color:#fbbf24;">Daftar Request Anda (<span id="orderCount">0</span>)</h3>
+      <!-- TAB C: DAFTAR LIST PRODUK, TAGIHAN, CHECKLIST HAPUS, RESI & BUKTI BAYAR -->
+      <div id="custTab-list" class="hidden space-y">
+        <div class="pay-summary-grid">
+          <div class="pay-box">
+                        <div class="pay-label">Total Semua Pesanan</div>
+            <div class="pay-val" id="totalAllDisplay">Rp 0</div>
+            <div class="pay-sub" id="totalOrderItemsSub">0 item aktif</div>
+          </div>
+          <div class="pay-box gold">
+            <div class="pay-label">Harus Dibayar (Approved)</div>
+            <div class="pay-val" id="totalApprovedDisplay">Rp 0</div>
+            <div class="pay-sub">Total tagihan disetujui</div>
+          </div>
+          <div class="pay-box paid">
+            <div class="pay-label">Sudah Dibayar</div>
+            <div class="pay-val" id="totalPaidDisplay">Rp 0</div>
+            <div class="pay-sub" id="paymentMethodDisplay">Metode: -</div>
+          </div>
+          <div class="pay-box due">
+            <div class="pay-label">Belum Dibayar</div>
+            <div class="pay-val" id="totalUnpaidDisplay">Rp 0</div>
+            <div class="pay-sub">Sisa tagihan berjalan</div>
+          </div>
+        </div>
+
+        <!-- Foto Bukti Pembayaran Token -->
+        <div id="paymentProofBanner" class="card hidden" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;border-color:#059669;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <a id="paymentProofLink" href="#" target="_blank">
+              <img id="paymentProofThumb" src="" alt="Bukti Pembayaran" style="width:56px;height:56px;object-fit:cover;border-radius:0.5rem;border:1px solid #34d399;">
+            </a>
+            <div>
+              <div style="font-size:0.82rem;font-weight:700;color:#34d399;">🧾 Foto Bukti Pembayaran Tersedia</div>
+              <div style="font-size:0.72rem;color:#a1a1aa;">Klik gambar untuk memperbesar bukti pembayaran yang tercatat pada Token Anda.</div>
+            </div>
+          </div>
+          <a id="paymentProofBtn" href="#" target="_blank" class="btn-dark">Lihat Bukti Bayar</a>
+        </div>
+
+        <!-- Action Bar: Checklist Select All, Hapus Terpilih & Filter Status -->
+        <div class="card" style="padding:0.85rem 1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;">
+          <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;margin:0;cursor:pointer;color:#e4e4e7;">
+              <input type="checkbox" id="selectAllRequesting" class="order-checkbox" onchange="toggleSelectAllOrders(this.checked)">
+              Pilih Semua (Requesting)
+            </label>
+            <button type="button" id="btnBulkDelete" onclick="bulkDeleteSelectedOrders()" class="btn-red" disabled>
+              🗑 Hapus Terpilih (<span id="selectedCount">0</span>)
+            </button>
+          </div>
           <div style="display:flex;align-items:center;gap:0.4rem;">
-            <label style="margin:0;font-size:0.68rem;">Filter:</label>
+            <label style="margin:0;font-size:0.68rem;">Filter Status:</label>
             <select id="filterOrderStatus" onchange="applyOrderFilter()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.78rem;">
               <option value="ALL">Semua Status</option>
               <option value="Requesting">Requesting</option>
@@ -247,33 +452,51 @@
             </select>
           </div>
         </div>
-        <div id="customerOrdersList" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+
+        <!-- List Pesanan -->
+        <div id="customerOrdersList" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
       </div>
 
-      <!-- Katalog Barang Jastip -->
-      <div class="card space-y" style="margin-top:1.5rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
-          <div>
-            <h3 style="font-size:0.95rem;color:#fbbf24;">Katalog Barang Jastip</h3>
-            <p style="font-size:0.72rem;color:#a1a1aa;">Daftar produk penawaran & jadwal open PO jastip</p>
+      <!-- TAB D: PROFILE PEMESAN -->
+      <div id="custTab-profile" class="hidden space-y">
+        <div class="card space-y">
+          <div style="border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
+            <h3 style="font-size:0.98rem;color:#fbbf24;">👤 Profile & Alamat Pengiriman</h3>
+            <p style="font-size:0.75rem;color:#a1a1aa;margin-top:0.2rem;">Data ini wajib diisi dengan lengkap sebelum Anda dapat mengajukan request produk jastip.</p>
           </div>
-          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-            <select id="filterCatCountry" onchange="renderCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
-              <option value="ALL">Semua Negara</option>
-            </select>
-            <select id="filterCatType" onchange="renderCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
-              <option value="ALL">Semua Tipe Jastip</option>
-              <option value="Per Piece">Per Piece</option>
-              <option value="Per Kg">Per Kg</option>
-            </select>
-          </div>
+
+          <form id="userDetailForm" class="space-y">
+            <div class="grid-2">
+              <div>
+                <label>Nama Lengkap Penerima *</label>
+                <input type="text" id="profName" required placeholder="Nama lengkap penerima paket" class="input">
+              </div>
+              <div>
+                <label>Nomor WhatsApp Aktif *</label>
+                <div class="phone-row">
+                  <select id="profPhoneExt" class="input">
+                    <option value="+62">🇮🇩 +62</option>
+                    <option value="+81">🇯🇵 +81</option>
+                    <option value="+65">🇸🇬 +65</option>
+                    <option value="+60">🇲🇾 +60</option>
+                    <option value="+61">🇦🇺 +61</option>
+                    <option value="+1">🇺🇸 +1</option>
+                  </select>
+                  <input type="tel" id="profPhone" required placeholder="8123456789" class="input">
+                </div>
+              </div>
+            </div>
+            <div>
+              <label>Alamat Lengkap Pengiriman (Jalan, Kota, Kecamatan, Kode Pos) *</label>
+              <textarea id="profAddress" rows="3" required placeholder="Jl. Sudirman No. 10, RT/RW, Kecamatan, Kota, Kode Pos 12190" class="input"></textarea>
+            </div>
+            <button type="submit" id="btnSaveProfile" class="btn-gold">SIMPAN PROFILE PENGIRIMAN</button>
+          </form>
         </div>
-        <div id="catalogGrid" class="catalog-grid"></div>
       </div>
 
     </section>
   </main>
-
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
     const ADMIN_WA_NUMBER = "6281234567890"; // Ganti dengan nomor WhatsApp Admin (format 628xxx)
@@ -282,26 +505,54 @@
     let sessionToken = null;
     let currentOrders = [];
     let catalogItems = [];
+    let selectedOrderRows = new Set();
+
+    // Setup default WhatsApp links
+    const waTokenUrl = `https://wa.me{ADMIN_WA_NUMBER}?text=${encodeURIComponent("Halo Admin Anna Arief Japan Jastip, saya butuh kode token untuk mulai request jastip.")}`;
+    document.getElementById("btnAskTokenWa").href = waTokenUrl;
+    document.getElementById("heroWaTokenBtn").href = waTokenUrl;
 
     function formatMoney(amount, currencyOverride) {
       const curr = (currencyOverride || (sessionToken && sessionToken.currency) || "IDR").toUpperCase();
       const num = Number(amount || 0);
-      if (curr === "IDR" || curr === "RP") {
-        return "Rp " + num.toLocaleString("id-ID");
-      }
-      if (curr === "JPY" || curr === "YEN" || curr === "¥") {
-        return "¥" + num.toLocaleString("ja-JP");
-      }
+      if (curr === "IDR" || curr === "RP") return "Rp " + num.toLocaleString("id-ID");
+      if (curr === "JPY" || curr === "YEN" || curr === "¥") return "¥" + num.toLocaleString("ja-JP");
       return `${curr} ${num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
     }
+
+    function getDrivePreviewUrl(url) {
+      if (!url) return "";
+      const raw = String(url).trim();
+      if (!raw || raw.includes("{file.getid()}")) return "";
+
+      const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://google.com{match[1]}&sz=w600`;
+      }
+      return raw.startsWith("http") ? raw : "";
+    }
+
+
 
     function isTokenCompleted() {
       return sessionToken && String(sessionToken.status || "").toLowerCase() === "completed";
     }
 
-    function isPercentJastip() {
-      const t = String((sessionToken && sessionToken.jastipType) || "Flat").toLowerCase();
+    function isProfileComplete() {
+      return sessionToken &&
+        String(sessionToken.customerName || "").trim() !== "" &&
+        String(sessionToken.phone || "").trim() !== "" &&
+        String(sessionToken.address || "").trim() !== "";
+    }
+
+    function isPercentJastip(typeStr) {
+      const t = String(typeStr || (sessionToken && sessionToken.jastipType) || "Flat").toLowerCase();
       return t.includes("persen") || t.includes("percent") || t === "%";
+    }
+
+    function isPerKgScheme(typeStr) {
+      const t = String(typeStr || (sessionToken && sessionToken.jastipType) || "").toLowerCase();
+      return t.includes("kg") || t.includes("kilo") || t.includes("weight");
     }
 
     function isPerPieceScheme(typeStr) {
@@ -309,9 +560,301 @@
       return t.includes("piece") || t.includes("pcs") || t === "flat";
     }
 
+    function canAccessMemberCatalog() {
+      if (!sessionToken) return false;
+      const t = String(sessionToken.jastipType || "").toLowerCase();
+      return isPerPieceScheme(t) || isPercentJastip(t);
+    }
+
+    // ==================== NAVIGATION VIEWS ====================
+    function showPublicShowcase() {
+      document.getElementById("sessionLoader").classList.add("hidden");
+      document.getElementById("TokenGate").classList.add("hidden");
+      document.getElementById("customerWorkspace").classList.add("hidden");
+      document.getElementById("publicShowcase").classList.remove("hidden");
+
+      document.getElementById("btnBackToShowcase").classList.add("hidden");
+      document.getElementById("btnGoToToken").classList.remove("hidden");
+      if (sessionToken) {
+        document.getElementById("btnGoToToken").innerText = "📦 Ke Workspace Saya";
+        document.getElementById("btnGoToToken").onclick = () => showCustomerWorkspace();
+      } else {
+        document.getElementById("btnGoToToken").innerText = "🔑 Masuk Token";
+        document.getElementById("btnGoToToken").onclick = () => showTokenGate();
+      }
+      renderPublicShowcase();
+    }
+
+    function showTokenGate() {
+      if (sessionToken) {
+        showCustomerWorkspace();
+        return;
+      }
+      document.getElementById("sessionLoader").classList.add("hidden");
+      document.getElementById("publicShowcase").classList.add("hidden");
+      document.getElementById("customerWorkspace").classList.add("hidden");
+      document.getElementById("TokenGate").classList.remove("hidden");
+
+      document.getElementById("btnGoToToken").classList.add("hidden");
+      document.getElementById("btnBackToShowcase").classList.remove("hidden");
+    }
+
+    function showCustomerWorkspace() {
+      document.getElementById("sessionLoader").classList.add("hidden");
+      document.getElementById("publicShowcase").classList.add("hidden");
+      document.getElementById("TokenGate").classList.add("hidden");
+      document.getElementById("customerWorkspace").classList.remove("hidden");
+
+      document.getElementById("btnGoToToken").classList.add("hidden");
+      document.getElementById("btnBackToShowcase").classList.remove("hidden");
+      document.getElementById("btnLogout").classList.remove("hidden");
+    }
+
+    function goHomeOrWorkspace() {
+      if (sessionToken) showCustomerWorkspace();
+      else showPublicShowcase();
+    }
+
+    function switchCustomerTab(tabName) {
+      ["request", "catalog", "list", "profile"].forEach(t => {
+        document.getElementById(`custTab-${t}`).classList.toggle("hidden", t !== tabName);
+        document.getElementById(`tabBtn-${t}`).classList.toggle("active", t === tabName);
+      });
+      if (tabName === "catalog") renderCustomerCatalog();
+      if (tabName === "list") renderCustomerOrders(currentOrders);
+    }
+
+    // ==================== PUBLIC SHOWCASE LOGIC ====================
+    async function fetchPublicShowcaseData() {
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "getPublicShowcase" })
+        });
+        const data = await res.json();
+        if (data.status === "success" && Array.isArray(data.catalog)) {
+          catalogItems = data.catalog;
+        }
+      } catch (e) {
+        console.log("Public showcase fetch info:", e.message);
+      }
+      populatePublicFilterDropdowns();
+      renderPublicShowcase();
+    }
+
+    function parseDateParts(dateStr) {
+      if (!dateStr) return { day: "", month: "", year: "" };
+      const clean = String(dateStr).trim();
+      const d = new Date(clean);
+      if (!isNaN(d.getTime()) && clean.includes("-")) {
+        const parts = clean.split("T")[0].split("-");
+        if (parts.length === 3) {
+          return { year: parts[0], month: parts[1].padStart(2, "0"), day: parts[2].padStart(2, "0") };
+        }
+      }
+      const slashParts = clean.split(/[/-]/);
+      if (slashParts.length === 3) {
+        if (slashParts[0].length === 4) {
+          return { year: slashParts[0], month: slashParts[1].padStart(2, "0"), day: slashParts[2].padStart(2, "0") };
+        } else {
+          return { day: slashParts[0].padStart(2, "0"), month: slashParts[1].padStart(2, "0"), year: slashParts[2] };
+        }
+      }
+      return { day: "", month: "", year: "" };
+    }
+
+    function populatePublicFilterDropdowns() {
+      const daySel = document.getElementById("pubFilterDay");
+      if (daySel.options.length <= 1) {
+        for (let i = 1; i <= 31; i++) {
+          const val = String(i).padStart(2, "0");
+          daySel.innerHTML += `<option value="${val}">${val}</option>`;
+        }
+      }
+
+      const categories = [...new Set(catalogItems.map(c => c.category || c.country).filter(Boolean))];
+      const catSel = document.getElementById("pubFilterCategory");
+      catSel.innerHTML = `<option value="ALL">Semua Kategori</option>` +
+        categories.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      const years = [...new Set(catalogItems.map(c => parseDateParts(c.startDate).year).filter(Boolean))].sort();
+      const yearSel = document.getElementById("pubFilterYear");
+      const currentYear = String(new Date().getFullYear());
+      if (!years.includes(currentYear)) years.push(currentYear);
+      yearSel.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+        years.map(y => `<option value="${y}">${y}</option>`).join("");
+    }
+
+    function resetPublicFilters() {
+      document.getElementById("pubSearch").value = "";
+      document.getElementById("pubFilterCategory").value = "ALL";
+      document.getElementById("pubFilterMaxPrice").value = "";
+      document.getElementById("pubFilterDay").value = "ALL";
+      document.getElementById("pubFilterMonth").value = "ALL";
+      document.getElementById("pubFilterYear").value = "ALL";
+      renderPublicShowcase();
+    }
+
+    function filterShowcaseItems(items) {
+      const q = document.getElementById("pubSearch").value.trim().toLowerCase();
+      const cat = document.getElementById("pubFilterCategory").value;
+      const maxP = Number(document.getElementById("pubFilterMaxPrice").value || 0);
+      const day = document.getElementById("pubFilterDay").value;
+      const month = document.getElementById("pubFilterMonth").value;
+      const year = document.getElementById("pubFilterYear").value;
+
+      return items.filter(item => {
+        const textMatch = !q ||
+          String(item.itemName || "").toLowerCase().includes(q) ||
+          String(item.eventName || "").toLowerCase().includes(q) ||
+          String(item.description || item.notes || "").toLowerCase().includes(q);
+
+        const itemCat = item.category || item.country || "";
+        const catMatch = cat === "ALL" || itemCat === cat;
+
+        const priceNum = Number(item.price || 0);
+        const priceMatch = maxP <= 0 || priceNum <= maxP;
+
+        const dp = parseDateParts(item.startDate);
+        const dayMatch = day === "ALL" || dp.day === day;
+        const monthMatch = month === "ALL" || dp.month === month;
+        const yearMatch = year === "ALL" || dp.year === year;
+                return textMatch && catMatch && priceMatch && dayMatch && monthMatch && yearMatch;
+      });
+    }
+
+        function buildShowcaseCardHTML(c, isEvent = false) {
+      const imgUrl = getDrivePreviewUrl(c.photoUrl);
+      const priceText = (c.price !== null && Number(c.price) > 0)
+        ? formatMoney(c.price, c.currency || "IDR")
+        : "Tanya / Sesuai Request";
+      const detailText = c.description || c.notes || `Open PO ${c.eventName || "Japan Jastip"}`;
+      const encodedName = encodeURIComponent(c.itemName || c.eventName || "");
+      const encodedPhoto = encodeURIComponent(c.photoUrl || "");
+
+      const imageBlock = imgUrl
+        ? `<div class="cat-img-wrap" style="position:relative;margin-bottom:0.45rem;">
+             <img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" style="margin-bottom:0;"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+             <div class="cat-img" style="display:none;align-items:center;justify-content:center;flex-direction:column;gap:0.25rem;color:#71717a;font-size:0.75rem;margin-bottom:0;">
+               <span style="font-size:1.3rem;">🖼️</span>
+               <span>Foto belum tersedia</span>
+             </div>
+           </div>`
+        : `<div class="cat-img" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.25rem;color:#71717a;font-size:0.75rem;">
+             <span style="font-size:1.3rem;">🇯🇵</span>
+             <span>Foto Produk</span>
+           </div>`;
+
+      return `
+        <div class="cat-card">
+          <div>
+            ${imageBlock}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.25rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+              <span class="badge ${isEvent ? "badge-event" : "badge-app"}">${c.category || c.country || "Japan"}</span>
+              <span class="badge badge-req">${c.jastipType || "Event"}</span>
+            </div>
+            <h4 style="font-size:0.9rem;color:#fff;margin-bottom:0.25rem;">${c.itemName || c.eventName}</h4>
+            <p style="font-size:0.74rem;color:#a1a1aa;line-height:1.4;margin-bottom:0.35rem;">${detailText}</p>
+            ${c.eventName ? `<div style="font-size:0.7rem;color:#d4d4d8;">🎪 Event: <strong>${c.eventName}</strong></div>` : ""}
+            ${c.startDate ? `<div style="font-size:0.7rem;color:#34d399;margin-top:0.1rem;">📅 Tanggal: <strong>${c.startDate}</strong></div>` : ""}
+          </div>
+          <div style="border-top:1px solid #27272a;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
+            <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;">${priceText}</div>
+            <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Pesan Sekarang</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPublicShowcase() {
+      const filtered = filterShowcaseItems(catalogItems);
+
+      // 1. Section Event
+      const events = filtered.filter(c =>
+        String(c.jastipType || "").toLowerCase().includes("event") ||
+        String(c.category || "").toLowerCase().includes("event") ||
+        c.isEvent === true
+      );
+      const eventGrid = document.getElementById("showcaseEventGrid");
+      if (events.length === 0) {
+        eventGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#71717a;font-size:0.8rem;padding:1rem;">Tidak ada event yang sesuai dengan filter saat ini.</div>`;
+      } else {
+        eventGrid.innerHTML = events.map(ev => buildShowcaseCardHTML(ev, true)).join("");
+      }
+
+      // 2. Section Katalog Produk per Tipe Jastip (Per Piece, Per Kg, Per Percentage)
+      const schemeGroups = [
+        { key: "Per Piece", title: "📦 Katalog Jastip — Per Piece", desc: "Biaya jastip dihitung flat per barang / pcs", match: t => isPerPieceScheme(t) && !t.includes("event") },
+        { key: "Per Kg", title: "⚖️ Katalog Jastip — Per Kg", desc: "Biaya jastip dihitung berdasarkan berat kilogram barang", match: t => isPerKgScheme(t) },
+        { key: "Per Percentage", title: "💹 Katalog Jastip — Per Percentage (%)", desc: "Biaya jastip dihitung persentase dari harga barang", match: t => isPercentJastip(t) }
+      ];
+
+      const typedContainer = document.getElementById("showcaseTypedSections");
+      typedContainer.innerHTML = schemeGroups.map(group => {
+        const groupItems = filtered.filter(c => {
+          const t = String(c.jastipType || "Per Piece").toLowerCase();
+          return group.match(t);
+        });
+
+        const gridContent = groupItems.length === 0
+          ? `<div style="grid-column:1/-1;text-align:center;color:#71717a;font-size:0.78rem;padding:0.85rem;">Belum ada produk pada kategori ${group.key} untuk filter ini.</div>`
+          : groupItems.map(item => buildShowcaseCardHTML(item, false)).join("");
+
+        return `
+          <div class="card space-y">
+            <div class="section-header">
+              <div>
+                <h2 style="font-size:1.05rem;color:#fbbf24;">${group.title}</h2>
+                <p style="font-size:0.74rem;color:#a1a1aa;">${group.desc}</p>
+              </div>
+              <span class="badge badge-req">${groupItems.length} Produk</span>
+            </div>
+            <div class="catalog-grid">${gridContent}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clearSelectedCatalogPhoto() {
+      document.getElementById("selectedCatalogPhotoUrl").value = "";
+      document.getElementById("selectedCatalogPreview").classList.add("hidden");
+      document.getElementById("selectedCatalogThumb").src = "";
+    }
+
+    function handleOrderFromShowcase(encodedItemName, price, encodedPhotoUrl = "") {
+      const itemName = decodeURIComponent(encodedItemName);
+      const photoUrl = encodedPhotoUrl ? getDrivePreviewUrl(decodeURIComponent(encodedPhotoUrl)) : "";
+
+      if (!sessionToken) {
+        alert("Silakan masukkan Kode Token Anda terlebih dahulu untuk memesan produk ini (atau hubungi Admin via WhatsApp jika belum memiliki token).");
+        showTokenGate();
+        return;
+      }
+      showCustomerWorkspace();
+      switchCustomerTab("request");
+      document.getElementById("itemName").value = itemName;
+
+      if (photoUrl) {
+        document.getElementById("selectedCatalogPhotoUrl").value = photoUrl;
+        document.getElementById("selectedCatalogThumb").src = photoUrl;
+        document.getElementById("selectedCatalogPreviewName").innerText = itemName;
+        document.getElementById("selectedCatalogPreview").classList.remove("hidden");
+      } else {
+        clearSelectedCatalogPhoto();
+      }
+
+      if (price > 0 && isPercentJastip()) {
+        document.getElementById("estItemPrice").value = price;
+      }
+      updateFeeEstimate();
+      document.getElementById("orderFormCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // ==================== AUTH & TOKEN SESSION ====================
     function updateFeeEstimate() {
       if (!sessionToken) return;
-      const q = Math.max(1, Number(document.getElementById("qty").value || 1));
+      const q = Math.max(0.1, Number(document.getElementById("qty").value || 1));
       const curr = sessionToken.currency || "IDR";
 
       if (isPercentJastip()) {
@@ -335,7 +878,7 @@
     function applyTokenStateUI() {
       const completed = isTokenCompleted();
       const curr = sessionToken.currency || "IDR";
-      const jType = sessionToken.jastipType || "Flat";
+      const jType = sessionToken.jastipType || "Per Piece";
       const feeVal = sessionToken.feeValue ?? sessionToken.flatFee ?? 0;
 
       const statusBadge = document.getElementById("TokenStatusBadge");
@@ -345,48 +888,57 @@
       if (isPercentJastip()) {
         document.getElementById("activeJastipSchemeDisplay").innerText = `${jType} (${feeVal}%) • Mata Uang: ${curr}`;
         document.getElementById("estFeeLabel").innerText = `Biaya Jastip (${feeVal}%)`;
+        document.getElementById("qtyInputLabel").innerText = "Jumlah (Qty) *";
         document.getElementById("estPriceWrapper").classList.remove("hidden");
-                document.getElementById("estPriceLabel").innerText = `Estimasi Harga Satuan (${curr}) - Opsional`;
+        document.getElementById("estPriceLabel").innerText = `Estimasi Harga Satuan (${curr}) - Opsional`;
+      } else if (isPerKgScheme()) {
+        document.getElementById("activeJastipSchemeDisplay").innerText = `${jType} (${formatMoney(feeVal, curr)} / Kg) • Mata Uang: ${curr}`;
+        document.getElementById("estFeeLabel").innerText = `Estimasi Biaya Jastip (${curr})`;
+        document.getElementById("qtyInputLabel").innerText = "Estimasi Berat (Kg) *";
+        document.getElementById("estPriceWrapper").classList.add("hidden");
       } else {
         document.getElementById("activeJastipSchemeDisplay").innerText = `${jType} (${formatMoney(feeVal, curr)} / pcs) • Mata Uang: ${curr}`;
         document.getElementById("estFeeLabel").innerText = `Estimasi Biaya Jastip (${curr})`;
+        document.getElementById("qtyInputLabel").innerText = "Jumlah (Qty) *";
         document.getElementById("estPriceWrapper").classList.add("hidden");
       }
 
       document.getElementById("TokenCompletedBanner").classList.toggle("hidden", !completed);
-      document.getElementById("btnToggleProfile").classList.toggle("hidden", completed);
       document.getElementById("orderFormCard").classList.toggle("hidden", completed);
-      if (completed) toggleUserDetailForm(false);
+      document.getElementById("btnSaveProfile").disabled = completed;
 
-      document.getElementById("totalPaidDisplay").innerText = formatMoney(sessionToken.totalPaid || 0, curr);
-      document.getElementById("paymentMethodDisplay").innerText = `Metode: ${sessionToken.paymentMethod || "-"}`;
+      // Katalog access control (Hanya Per Piece & Per Percentage)
+      const allowedCatalog = canAccessMemberCatalog();
+      document.getElementById("catalogRestrictedNotice").classList.toggle("hidden", allowedCatalog);
+      document.getElementById("customerCatalogWrapper").classList.toggle("hidden", !allowedCatalog);
+      document.getElementById("restrictedSchemeName").innerText = jType;
+
+      // Bukti pembayaran banner
+      const proofUrl = getDrivePreviewUrl(sessionToken.paymentProofUrl || sessionToken.proofUrl || "");
+      const proofBanner = document.getElementById("paymentProofBanner");
+      if (proofUrl) {
+        proofBanner.classList.remove("hidden");
+        document.getElementById("paymentProofLink").href = proofUrl;
+        document.getElementById("paymentProofBtn").href = proofUrl;
+        document.getElementById("paymentProofThumb").src = proofUrl;
+      } else {
+        proofBanner.classList.add("hidden");
+      }
 
       updateFeeEstimate();
     }
 
     function syncUserDetailUI() {
-      document.getElementById("sumName").innerText = sessionToken.customerName || "Belum diisi";
-      document.getElementById("sumPhone").innerText = `${sessionToken.phoneExt || "+62"} ${sessionToken.phone || "-"}`;
-      document.getElementById("sumAddress").innerText = sessionToken.address || "Belum diisi (Klik Edit User Detail)";
-
+      const complete = isProfileComplete();
+      document.getElementById("headerCustName").innerText = sessionToken.customerName || "Customer";
       document.getElementById("profName").value = sessionToken.customerName || "";
-      document.getElementById("profPhoneExt").value = sessionToken.phoneExt || "+62";
+            document.getElementById("profPhoneExt").value = sessionToken.phoneExt || "+62";
       document.getElementById("profPhone").value = sessionToken.phone || "";
       document.getElementById("profAddress").value = sessionToken.address || "";
 
-      if (!isTokenCompleted() && (!sessionToken.address || !sessionToken.phone)) {
-        toggleUserDetailForm(true);
-      }
+      document.getElementById("profileIncompleteAlert").classList.toggle("hidden", complete || isTokenCompleted());
     }
 
-    function toggleUserDetailForm(forceState) {
-      if (isTokenCompleted() && forceState !== false) return;
-      const form = document.getElementById("userDetailForm");
-      const show = typeof forceState === "boolean" ? forceState : form.classList.contains("hidden");
-      form.classList.toggle("hidden", !show);
-    }
-
-    // Core Authentication & Session Save Function
     async function authenticateWithToken(code, isAutoRestore = false) {
       const cleanCode = String(code || "").trim().toUpperCase();
       if (!cleanCode) return;
@@ -394,13 +946,15 @@
       const btn = document.getElementById("btnVerifyToken");
       const loader = document.getElementById("sessionLoader");
       const gate = document.getElementById("TokenGate");
+      const showcase = document.getElementById("publicShowcase");
 
       if (isAutoRestore) {
+        showcase.classList.add("hidden");
         gate.classList.add("hidden");
         loader.classList.remove("hidden");
       } else {
         btn.disabled = true;
-        btn.innerText = "MEMERIKSA Token...";
+        btn.innerText = "MEMERIKSA TOKEN...";
       }
 
       try {
@@ -412,69 +966,76 @@
 
         if (data.status === "success") {
           sessionToken = data.Token;
-          catalogItems = data.catalog || [];
-
-          // Simpan kode Token ke localStorage untuk Session Login otomatis
+          if (Array.isArray(data.catalog)) catalogItems = data.catalog;
           localStorage.setItem(SESSION_STORAGE_KEY, sessionToken.TokenCode);
 
-          loader.classList.add("hidden");
-          gate.classList.add("hidden");
-          document.getElementById("customerWorkspace").classList.remove("hidden");
-          document.getElementById("btnLogout").classList.remove("hidden");
           document.getElementById("activeTokenDisplay").innerText = sessionToken.TokenCode;
-
           applyTokenStateUI();
           syncUserDetailUI();
           renderCustomerOrders(data.orders);
-          initCatalogFilters();
-          renderCatalog();
+          initCustomerCatalogFilters();
+          renderCustomerCatalog();
+          showCustomerWorkspace();
+
+          if (!isProfileComplete() && !isTokenCompleted()) {
+            switchCustomerTab("profile");
+          } else {
+            switchCustomerTab("request");
+          }
         } else {
           localStorage.removeItem(SESSION_STORAGE_KEY);
           loader.classList.add("hidden");
-          gate.classList.remove("hidden");
-          if (!isAutoRestore) {
-            alert(data.message);
+          if (isAutoRestore) {
+            showPublicShowcase();
+          } else {
+            gate.classList.remove("hidden");
+            alert(data.message || "Kode Token tidak valid.");
           }
         }
       } catch (err) {
         loader.classList.add("hidden");
-        gate.classList.remove("hidden");
-        if (!isAutoRestore) {
+        if (isAutoRestore) {
+          showPublicShowcase();
+        } else {
+          gate.classList.remove("hidden");
           alert("Error: " + err.message);
         }
       } finally {
         btn.disabled = false;
-        btn.innerText = "MASUK DENGAN Token";
+        btn.innerText = "MASUK DENGAN TOKEN";
       }
     }
 
-    // Auto-Login on Page Load (via URL ?token=XXX or saved localStorage session)
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const urlToken = urlParams.get("token") || urlParams.get("Token");
       const savedToken = localStorage.getItem(SESSION_STORAGE_KEY);
-
       const targetToken = urlToken || savedToken;
+
+      fetchPublicShowcaseData();
+
       if (targetToken) {
         document.getElementById("inputTokenCode").value = targetToken.toUpperCase();
-        authenticateWithToken(targetToken, true);
+        await authenticateWithToken(targetToken, true);
+      } else {
+        showPublicShowcase();
       }
     });
 
-    // 1. Token Login Form Submit
     document.getElementById("TokenLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const code = document.getElementById("inputTokenCode").value.trim().toUpperCase();
       await authenticateWithToken(code, false);
     });
 
-    // 2. Save / Edit User Details
+    // ==================== SAVE PROFILE ====================
     document.getElementById("userDetailForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (isTokenCompleted()) return alert("Token sudah Completed.");
 
       const btn = document.getElementById("btnSaveProfile");
-      btn.disabled = true; btn.innerText = "MENYIMPAN PROFIL...";
+      btn.disabled = true;
+      btn.innerText = "MENYIMPAN PROFILE...";
 
       const payload = {
         action: "updateUserDetail",
@@ -494,15 +1055,16 @@
           sessionToken.phone = payload.phone;
           sessionToken.address = payload.address;
           syncUserDetailUI();
-          toggleUserDetailForm(false);
-          alert("User detail berhasil disimpan!");
+          alert("Profile pengiriman berhasil disimpan! Anda sekarang dapat membuat request produk.");
+          switchCustomerTab("request");
         } else {
-          alert(data.message || "Gagal menyimpan profil.");
+          alert(data.message || "Gagal menyimpan profile.");
         }
       } catch (err) {
         alert("Error: " + err.message);
       }
-      btn.disabled = false; btn.innerText = "SIMPAN USER DETAIL";
+      btn.disabled = false;
+      btn.innerText = "SIMPAN PROFILE PENGIRIMAN";
     });
 
     async function loadCustomerOrders() {
@@ -514,26 +1076,43 @@
       const data = await res.json();
       if (data.status === "success") {
         sessionToken = data.Token;
-        catalogItems = data.catalog || [];
+        if (Array.isArray(data.catalog)) catalogItems = data.catalog;
         applyTokenStateUI();
         syncUserDetailUI();
         renderCustomerOrders(data.orders);
-        initCatalogFilters();
-        renderCatalog();
+        initCustomerCatalogFilters();
+        renderCustomerCatalog();
       }
     }
 
-    function getDrivePreviewUrl(url) {
-      if (!url || !url.startsWith("http")) return "";
-      if (url.includes("https://google.com")) return url;
-      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return `https://google.com{match[1]}&sz=w400`;
-      }
-      return url;
-    }
-
+    // ==================== RENDER ORDERS, SUMMARY & CHECKBOXES ====================
     function applyOrderFilter() {
+      renderCustomerOrders(currentOrders);
+    }
+
+    function updateBulkDeleteUI() {
+      const count = selectedOrderRows.size;
+      document.getElementById("selectedCount").innerText = count;
+      const btn = document.getElementById("btnBulkDelete");
+      btn.disabled = count === 0 || isTokenCompleted();
+    }
+
+    function toggleOrderCheckbox(rowIndex, checked) {
+      const numRow = Number(rowIndex);
+      if (checked) selectedOrderRows.add(numRow);
+      else selectedOrderRows.delete(numRow);
+      updateBulkDeleteUI();
+    }
+
+    function toggleSelectAllOrders(checked) {
+      selectedOrderRows.clear();
+      if (checked && !isTokenCompleted()) {
+        currentOrders.forEach(o => {
+          if (String(o.status || "").toLowerCase() === "requesting") {
+            selectedOrderRows.add(Number(o.rowIndex));
+          }
+        });
+      }
       renderCustomerOrders(currentOrders);
     }
 
@@ -542,35 +1121,92 @@
       const curr = sessionToken.currency || "IDR";
       const TokenLocked = isTokenCompleted();
 
+      const validRequestingRows = new Set(
+        currentOrders
+          .filter(o => String(o.status || "").toLowerCase() === "requesting")
+          .map(o => Number(o.rowIndex))
+      );
+      selectedOrderRows.forEach(r => {
+        if (!validRequestingRows.has(r)) selectedOrderRows.delete(r);
+      });
+
       let totalAll = 0;
       let totalApproved = 0;
+      let activeItemCount = 0;
+      let totalQtyOrKg = 0;
+
       currentOrders.forEach(o => {
         const st = String(o.status || "").toLowerCase();
         const price = Number(o.totalPrice || 0);
+        const qtyVal = Number(o.qty || 0);
         if (st !== "cancelled" && st !== "rejected") {
           totalAll += price;
+          activeItemCount += 1;
+          totalQtyOrKg += qtyVal;
         }
         if (["approved", "purchased", "finished"].includes(st)) {
           totalApproved += price;
         }
       });
 
-      document.getElementById("totalAllDisplay").innerText = formatMoney(totalAll, curr);
-      document.getElementById("totalApprovedDisplay").innerText = formatMoney(totalApproved, curr);
+      const totalPaid = Number(sessionToken.totalPaid || 0);
+      const baseBill = totalApproved > 0 ? totalApproved : totalAll;
+      const totalUnpaid = Math.max(0, baseBill - totalPaid);
 
+      // Update Tab C Payment Summary
+      document.getElementById("totalAllDisplay").innerText = formatMoney(totalAll, curr);
+      document.getElementById("totalOrderItemsSub").innerText = `${activeItemCount} item (${totalQtyOrKg} ${isPerKgScheme() ? "Kg" : "pcs"})`;
+      document.getElementById("totalApprovedDisplay").innerText = formatMoney(totalApproved, curr);
+      document.getElementById("totalPaidDisplay").innerText = formatMoney(totalPaid, curr);
+      document.getElementById("paymentMethodDisplay").innerText = `Metode: ${sessionToken.paymentMethod || "-"}`;
+      document.getElementById("totalUnpaidDisplay").innerText = formatMoney(totalUnpaid, curr);
+
+      // Update Tab A Mini Summary
+      document.getElementById("tabOrderBadge").innerText = currentOrders.length;
+      document.getElementById("miniTotalWeightLabel").innerText = isPerKgScheme() ? "Total Berat Pesanan" : "Total Pesanan";
+      document.getElementById("miniTotalQtyVal").innerText = isPerKgScheme()
+        ? `${totalQtyOrKg} Kg (${activeItemCount} Item)`
+        : `${activeItemCount} Produk (${totalQtyOrKg} Pcs)`;
+      document.getElementById("miniTotalPriceVal").innerText = formatMoney(totalAll, curr);
+      document.getElementById("miniUnpaidVal").innerText = formatMoney(totalUnpaid, curr);
+
+      const recentEl = document.getElementById("miniRecentOrdersList");
+      if (currentOrders.length === 0) {
+        recentEl.innerHTML = `<span style="color:#71717a;">Belum ada produk yang di-request.</span>`;
+      } else {
+        const previewItems = currentOrders.slice(-3).reverse().map(o => {
+          const thumb = getDrivePreviewUrl(o.jastiperPhotoUrl || o.photoUrl);
+          const thumbHtml = thumb
+            ? `<img src="${thumb}" alt="${o.itemName}" class="mini-thumb" onerror="this.style.display='none'">`
+            : `<div class="mini-thumb" style="display:flex;align-items:center;justify-content:center;color:#71717a;font-size:0.7rem;">📦</div>`;
+
+          return `
+            <div class="mini-order-row">
+              ${thumbHtml}
+              <div style="flex-grow:1;min-width:0;">
+                <div style="color:#f4f4f5;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.itemName}</div>
+                <div style="font-size:0.68rem;color:#a1a1aa;">Qty: ${o.qty} • Status: <strong style="color:#fbbf24;">${o.status}</strong></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+        recentEl.innerHTML = `<div style="border-top:1px solid #27272a;padding-top:0.5rem;margin-top:0.2rem;"><div style="font-size:0.68rem;color:#a1a1aa;margin-bottom:0.25rem;">Request Terbaru:</div>${previewItems}</div>`;
+      }
+
+
+      // Filter list on Tab C
       const filterVal = document.getElementById("filterOrderStatus").value;
       const filteredOrders = currentOrders.filter(o => {
-        if (filterVal === "ALL") return true;
+                if (filterVal === "ALL") return true;
         const st = String(o.status || "").toLowerCase();
         if (filterVal === "Rejected") return st === "rejected" || st === "cancelled";
         return st === filterVal.toLowerCase();
       });
 
-      document.getElementById("orderCount").innerText = filteredOrders.length;
       const container = document.getElementById("customerOrdersList");
-
       if (filteredOrders.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center;color:#71717a;font-size:0.82rem;padding:1rem;">Tidak ada request pada filter status ini.</div>`;
+        container.innerHTML = `<div class="card" style="text-align:center;color:#71717a;font-size:0.82rem;padding:1.25rem;">Tidak ada produk pada filter status ini.</div>`;
+        updateBulkDeleteUI();
         return;
       }
 
@@ -582,27 +1218,38 @@
         else if (stLower === "rejected" || stLower === "cancelled") badgeCls = "badge-rej";
 
         const canModify = (stLower === "requesting") && !TokenLocked;
+        const isChecked = selectedOrderRows.has(Number(o.rowIndex));
         const userImg = getDrivePreviewUrl(o.photoUrl);
         const jastiperImg = getDrivePreviewUrl(o.jastiperPhotoUrl);
+        const itemProofImg = getDrivePreviewUrl(o.paymentProofUrl || "");
         const orderCurr = o.currency || curr;
-        const showItemPrice = isPerPieceScheme(o.jastipType);
-                return `
+        const showItemPrice = isPerPieceScheme(o.jastipType) || isPercentJastip(o.jastipType);
+        const resiText = o.trackingNumber || o.resi || "";
+
+        return `
           <div class="compact-order">
             <div class="order-top-row">
-              <div>
-                <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-                  <span style="font-family:monospace;font-size:0.72rem;color:#a1a1aa;">${o.orderId}</span>
-                  <span class="badge ${badgeCls}">${o.status}</span>
-                  <span style="font-size:0.72rem;color:#38bdf8;">🚚 ${o.trackingStatus || "Menunggu konfirmasi"}</span>
+              <div style="display:flex;gap:0.6rem;align-items:flex-start;">
+                ${canModify ? `<input type="checkbox" class="order-checkbox" ${isChecked ? "checked" : ""} onchange="toggleOrderCheckbox(${o.rowIndex}, this.checked)">` : ""}
+                <div>
+                  <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                    <span style="font-family:monospace;font-size:0.72rem;color:#a1a1aa;">${o.orderId}</span>
+                    <span class="badge ${badgeCls}">${o.status}</span>
+                  </div>
+                  <h4 style="font-size:0.94rem;margin-top:0.25rem;color:#fff;">${o.itemName} <span style="color:#fbbf24;">(x${o.qty}${isPerKgScheme(o.jastipType) ? " Kg" : ""})</span></h4>
+                  ${o.notes && o.notes !== "-" ? `<div style="font-size:0.72rem;color:#a1a1aa;margin-top:0.15rem;">Catatan: ${o.notes}</div>` : ""}
+                  <div style="font-size:0.72rem;color:#38bdf8;margin-top:0.25rem;">
+                    🚚 Status: <strong>${o.trackingStatus || "Menunggu konfirmasi"}</strong>
+                    ${resiText ? ` • 📦 No. Resi: <strong style="color:#fbbf24;font-family:monospace;">${resiText}</strong>` : ` • <span style="color:#71717a;">Resi belum tersedia</span>`}
+                  </div>
                 </div>
-                <h4 style="font-size:0.92rem;margin-top:0.2rem;color:#fff;">${o.itemName} <span style="color:#fbbf24;">(x${o.qty})</span></h4>
-                ${o.notes && o.notes !== "-" ? `<div style="font-size:0.72rem;color:#a1a1aa;">Catatan: ${o.notes}</div>` : ""}
               </div>
-              <div style="display:flex;gap:0.35rem;align-items:center;">
-                ${o.productLink && o.productLink !== "-" ? `<a href="${o.productLink}" target="_blank" class="btn-dark" style="text-decoration:none;padding:0.25rem 0.5rem;">🔗 Link</a>` : ""}
+
+              <div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
+                ${o.productLink && o.productLink !== "-" ? `<a href="${o.productLink}" target="_blank" class="btn-dark" style="padding:0.28rem 0.55rem;">🔗 Link</a>` : ""}
                 ${canModify ? `
-                  <button onclick="startEditOrder(${o.rowIndex})" class="btn-dark" style="padding:0.25rem 0.5rem;">✎ Edit</button>
-                  <button onclick="deleteCustomerOrder(${o.rowIndex})" class="btn-red" style="padding:0.25rem 0.5rem;">🗑</button>
+                  <button type="button" onclick="startEditOrder(${o.rowIndex})" class="btn-dark" style="padding:0.28rem 0.55rem;">✎ Edit Detail</button>
+                  <button type="button" onclick="deleteCustomerOrder(${o.rowIndex})" class="btn-red" style="padding:0.28rem 0.55rem;">🗑</button>
                 ` : `<span style="font-size:0.68rem;color:#71717a;">🔒 Terkunci</span>`}
               </div>
             </div>
@@ -611,14 +1258,22 @@
               <div class="photo-pair">
                 ${userImg ? `
                   <a href="${userImg}" target="_blank" class="photo-box" style="text-decoration:none;">
-                    <img src="${userImg}" alt="Foto Pengirim" class="item-thumb" onerror="this.parentElement.style.display='none'">
-                    <div class="photo-caption">Foto Anda</div>
+                    <img src="${userImg}" alt="Foto Produk" class="item-thumb" onerror="this.parentElement.style.display='none'">
+                    <div class="photo-caption">Foto Produk</div>
                   </a>
-                ` : `<span style="font-size:0.68rem;color:#71717a;">Tanpa foto user</span>`}
+                ` : `<span style="font-size:0.68rem;color:#71717a;">Tanpa foto produk</span>`}
+
                 ${jastiperImg ? `
                   <a href="${jastiperImg}" target="_blank" class="photo-box" style="text-decoration:none;">
                     <img src="${jastiperImg}" alt="Foto Jastiper" class="item-thumb" style="border-color:#34d399;" onerror="this.parentElement.style.display='none'">
                     <div class="photo-caption" style="color:#34d399;">Foto Jastiper</div>
+                  </a>
+                ` : ""}
+
+                ${itemProofImg ? `
+                  <a href="${itemProofImg}" target="_blank" class="photo-box" style="text-decoration:none;">
+                    <img src="${itemProofImg}" alt="Bukti Bayar" class="item-thumb" style="border-color:#fbbf24;" onerror="this.parentElement.style.display='none'">
+                    <div class="photo-caption" style="color:#fbbf24;">Bukti Bayar</div>
                   </a>
                 ` : ""}
               </div>
@@ -626,64 +1281,75 @@
               <div style="text-align:right;margin-left:auto;">
                 ${showItemPrice ? `<div style="color:#a1a1aa;">Harga Barang: <strong style="color:#fff;">${Number(o.itemPrice) > 0 ? formatMoney(o.itemPrice, orderCurr) : "Menunggu Admin"}</strong></div>` : ""}
                 <div style="color:#a1a1aa;">Biaya Jastip (${o.jastipType || sessionToken.jastipType}): <strong style="color:#fff;">${formatMoney(o.flatFee, orderCurr)}</strong></div>
-                <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;margin-top:0.15rem;">Subtotal: ${formatMoney(o.totalPrice, orderCurr)}</div>
+                <div style="font-size:0.9rem;font-weight:800;color:#fbbf24;margin-top:0.15rem;">Subtotal: ${formatMoney(o.totalPrice, orderCurr)}</div>
               </div>
             </div>
           </div>
         `;
       }).join("");
+
+      updateBulkDeleteUI();
     }
 
-    function initCatalogFilters() {
-      const countries = [...new Set(catalogItems.map(c => c.country).filter(Boolean))];
+    // ==================== MEMBER CATALOG (PER PIECE & PER PERCENTAGE ONLY) ====================
+    function initCustomerCatalogFilters() {
+      const allowedItems = catalogItems.filter(c => isPerPieceScheme(c.jastipType) || isPercentJastip(c.jastipType));
+      const countries = [...new Set(allowedItems.map(c => c.country || c.category).filter(Boolean))];
       const selCountry = document.getElementById("filterCatCountry");
-      selCountry.innerHTML = `<option value="ALL">Semua Negara</option>` +
+      selCountry.innerHTML = `<option value="ALL">Semua Negara / Kategori</option>` +
         countries.map(c => `<option value="${c}">${c}</option>`).join("");
     }
 
-    function renderCatalog() {
+    function renderCustomerCatalog() {
+      if (!canAccessMemberCatalog()) return;
+
       const fCountry = document.getElementById("filterCatCountry").value;
       const fType = document.getElementById("filterCatType").value;
       const grid = document.getElementById("catalogGrid");
 
       const filtered = catalogItems.filter(c => {
-        const matchCountry = fCountry === "ALL" || c.country === fCountry;
-        const matchType = fType === "ALL" || String(c.jastipType).toLowerCase() === fType.toLowerCase();
+        const isAllowedType = isPerPieceScheme(c.jastipType) || isPercentJastip(c.jastipType);
+        if (!isAllowedType) return false;
+        const itemCat = c.country || c.category || "";
+        const matchCountry = fCountry === "ALL" || itemCat === fCountry;
+        const matchType = fType === "ALL" || String(c.jastipType || "").toLowerCase() === fType.toLowerCase();
         return matchCountry && matchType;
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#71717a;font-size:0.8rem;padding:1rem;">Belum ada item katalog untuk kategori yang dipilih.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#71717a;font-size:0.8rem;padding:1rem;">Belum ada item katalog untuk tipe Per Piece / Per Percentage saat ini.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(c => {
         const imgUrl = getDrivePreviewUrl(c.photoUrl);
-        const waMsg = encodeURIComponent(`Halo Admin Anna Arief Jastip, saya mau tanya harga katalog:\n- Barang: ${c.itemName}\n- Negara/Event: ${c.country} (${c.eventName})\n- Tipe: ${c.jastipType}`);
-        const priceHtml = (c.price !== null && c.price > 0)
+        const encodedName = encodeURIComponent(c.itemName || "");
+        const priceHtml = (c.price !== null && Number(c.price) > 0)
           ? `<div style="font-size:0.9rem;font-weight:800;color:#fbbf24;">${formatMoney(c.price, c.currency)}</div>`
-          : `<a href="https://wa.me{ADMIN_WA_NUMBER}?text=${waMsg}" target="_blank" class="btn-wa">💬 Tanya Harga ke Admin</a>`;
+          : `<div style="font-size:0.78rem;color:#a1a1aa;">Harga menyesuaikan toko</div>`;
 
         return `
           <div class="cat-card">
             <div>
-              ${imgUrl ? `<img src="${imgUrl}" alt="${c.itemName}" class="cat-img" onerror="this.style.display='none'">` : ""}
+              ${imgUrl ? `<img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" onerror="this.style.display='none'">` : ""}
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.25rem;margin-bottom:0.3rem;">
-                <span class="badge badge-app">${c.country}</span>
+                <span class="badge badge-app">${c.country || c.category || "Japan"}</span>
                 <span class="badge badge-req">${c.jastipType}</span>
               </div>
               <h4 style="font-size:0.88rem;color:#fff;margin-bottom:0.2rem;">${c.itemName}</h4>
-              <div style="font-size:0.72rem;color:#a1a1aa;">🎪 Event: <strong style="color:#e4e4e7;">${c.eventName}</strong></div>
-              <div style="font-size:0.72rem;color:#34d399;margin-top:0.1rem;">📅 Mulai Pesan: <strong>${c.startDate}</strong></div>
+              <div style="font-size:0.72rem;color:#a1a1aa;">🎪 Event: <strong style="color:#e4e4e7;">${c.eventName || "-"}</strong></div>
+              <div style="font-size:0.72rem;color:#34d399;margin-top:0.1rem;">📅 Mulai Pesan: <strong>${c.startDate || "-"}</strong></div>
             </div>
-            <div style="border-top:1px solid #27272a;padding-top:0.45rem;margin-top:0.25rem;">
+            <div style="border-top:1px solid #27272a;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
+              <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)})" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
+    // ==================== IMAGE COMPRESS & CRUD ORDERS ====================
     function compressImage(file, maxDim = 1200, quality = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -699,7 +1365,7 @@
                 height = Math.round((height * maxDim) / width);
                 width = maxDim;
               } else {
-                width = Math.round((width * maxDim) / height);
+                                width = Math.round((width * maxDim) / height);
                 height = maxDim;
               }
             }
@@ -716,13 +1382,12 @@
       });
     }
 
-    // 3. Create or Edit Product Request
     document.getElementById("requestForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (isTokenCompleted()) return alert("Token sudah Completed.");
-      if (!sessionToken.customerName || !sessionToken.phone || !sessionToken.address) {
-        alert("Harap lengkapi User Detail (Nama, No. WA, dan Alamat) terlebih dahulu!");
-        toggleUserDetailForm(true);
+      if (!isProfileComplete()) {
+        alert("Anda wajib melengkapi Profile (Nama, No. WhatsApp, dan Alamat) terlebih dahulu sebelum membuat request!");
+        switchCustomerTab("profile");
         return;
       }
 
@@ -783,15 +1448,16 @@
       }
 
       btn.disabled = false;
-            btn.innerText = document.getElementById("editRowIndex").value ? "SIMPAN PERUBAHAN REQUEST" : "TAMBAH REQUEST BARANG";
+      btn.innerText = document.getElementById("editRowIndex").value ? "SIMPAN PERUBAHAN REQUEST" : "TAMBAH REQUEST BARANG";
     });
 
     function startEditOrder(rowIndex) {
       if (isTokenCompleted()) return;
       const o = currentOrders.find(item => Number(item.rowIndex) === Number(rowIndex));
       if (!o || String(o.status).toLowerCase() !== "requesting") {
-        return alert("Request ini sudah terkunci dan tidak dapat diedit.");
+        return alert("Hanya produk dengan status Requesting yang dapat diedit.");
       }
+      switchCustomerTab("request");
       document.getElementById("editRowIndex").value = o.rowIndex;
       document.getElementById("formTitle").innerText = `Edit Request (${o.orderId})`;
       document.getElementById("btnCancelEdit").classList.remove("hidden");
@@ -817,7 +1483,7 @@
       if (isTokenCompleted()) return;
       const o = currentOrders.find(item => Number(item.rowIndex) === Number(rowIndex));
       if (!o || String(o.status).toLowerCase() !== "requesting") {
-        return alert("Request ini sudah terkunci dan tidak dapat dihapus.");
+        return alert("Hanya produk dengan status Requesting yang dapat dihapus.");
       }
 
       if (!confirm(`Yakin ingin menghapus request "${o.itemName}" (${o.orderId})?`)) return;
@@ -833,7 +1499,8 @@
         });
         const result = await res.json();
         if (result.status === "success") {
-          alert(result.message);
+          selectedOrderRows.delete(Number(rowIndex));
+          alert(result.message || "Request berhasil dihapus.");
           if (document.getElementById("editRowIndex").value == rowIndex) resetOrderForm();
           await loadCustomerOrders();
         } else {
@@ -844,17 +1511,60 @@
       }
     }
 
+    async function bulkDeleteSelectedOrders() {
+      if (isTokenCompleted() || selectedOrderRows.size === 0) return;
+
+      const rowsToDelete = Array.from(selectedOrderRows).filter(r => {
+        const o = currentOrders.find(item => Number(item.rowIndex) === r);
+        return o && String(o.status || "").toLowerCase() === "requesting";
+      });
+
+      if (rowsToDelete.length === 0) return alert("Tidak ada item berstatus Requesting yang dipilih.");
+      if (!confirm(`Yakin ingin menghapus ${rowsToDelete.length} item terpilih?`)) return;
+
+      const btn = document.getElementById("btnBulkDelete");
+      btn.disabled = true;
+      btn.innerText = "MENGHAPUS...";
+
+      rowsToDelete.sort((a, b) => b - a);
+
+      try {
+        for (const r of rowsToDelete) {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "deleteOrder",
+              TokenCode: sessionToken.TokenCode,
+              rowIndex: r
+            })
+          });
+          selectedOrderRows.delete(r);
+        }
+        document.getElementById("selectAllRequesting").checked = false;
+        alert(`${rowsToDelete.length} request berhasil dihapus.`);
+        await loadCustomerOrders();
+      } catch (err) {
+        alert("Terjadi kesalahan saat menghapus beberapa item: " + err.message);
+      }
+      updateBulkDeleteUI();
+    }
+
     function logoutToken() {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       sessionToken = null;
       currentOrders = [];
-      catalogItems = [];
-      document.getElementById("customerWorkspace").classList.add("hidden");
+      selectedOrderRows.clear();
       document.getElementById("btnLogout").classList.add("hidden");
-      document.getElementById("TokenGate").classList.remove("hidden");
       document.getElementById("TokenLoginForm").reset();
+      showPublicShowcase();
     }
   </script>
 </body>
 </html>
+
+
+
+
+
+
 
