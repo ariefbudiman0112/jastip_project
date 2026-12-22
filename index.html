@@ -107,9 +107,9 @@
         <div style="font-size:0.72rem;color:#a1a1aa;">Official Showcase, Request & Tracking Portal</div>
       </div>
       <div style="display:flex;gap:0.5rem;align-items:center;">
-        <button id="btnGoToToken" onclick="showTokenGate()" class="btn-gold" style="width:auto;padding:0.48rem 0.9rem;font-size:0.78rem;">🔑 Masuk Token</button>
+        <button id="btnGoToToken" onclick="showTokenGate()" class="btn-gold" style="width:auto;padding:0.48rem 0.9rem;font-size:0.78rem;">👤 Login Customer</button>
         <button id="btnBackToShowcase" onclick="showPublicShowcase()" class="btn-dark hidden">← Kembali ke Showcase</button>
-        <button id="btnLogout" onclick="logoutToken()" class="btn-red hidden">Keluar Token</button>
+        <button id="btnLogout" onclick="logoutToken()" class="btn-red hidden">Logout</button>
       </div>
     </div>
   </nav>
@@ -118,7 +118,7 @@
     <!-- 0. SESSION AUTO-LOGIN LOADER -->
     <section id="sessionLoader" class="card loader-box hidden">
       <div style="font-size:1.5rem;margin-bottom:0.5rem;">⏳</div>
-      <div>Memulihkan sesi Token Anda...</div>
+      <div>Memulihkan sesi customer Anda...</div>
     </section>
 
     <!-- 1. PUBLIC SHOWCASE (EVENT & KATALOG PRODUK PER TIPE JASTIP) -->
@@ -129,10 +129,10 @@
           <div>
             <span class="badge badge-app" style="margin-bottom:0.4rem;">🇯🇵 DIRECT FROM JAPAN</span>
             <h1 style="font-size:1.35rem;color:#fff;">Katalog Event & Open PO Jastip</h1>
-            <p style="font-size:0.8rem;color:#a1a1aa;margin-top:0.25rem;">Jelajahi event terbaru dan daftar produk jastip berdasarkan skema (Per Piece, Per Kg, Per Percentage). Punya kode token? Klik tombol <strong>Masuk Token</strong> di kanan atas.</p>
+            <p style="font-size:0.8rem;color:#a1a1aa;margin-top:0.25rem;">Jelajahi event terbaru dan daftar produk jastip berdasarkan skema (Per Piece, Per Kg, Per Percentage). Sudah punya akun? Klik tombol <strong>Login Customer</strong> di kanan atas.</p>
           </div>
           <div style="min-width:210px;">
-            <a id="heroWaTokenBtn" href="#" target="_blank" class="btn-wa">💬 Tanya / Minta Token via WA</a>
+            
           </div>
         </div>
       </div>
@@ -212,40 +212,41 @@
       <div id="showcaseTypedSections" class="space-y"></div>
     </section>
 
-    <!-- 2. TOKEN LOGIN GATE -->
-    <section id="TokenGate" class="card hidden" style="max-width:27rem;margin:2rem auto;text-align:center;">
-      <h2 style="font-size:1.2rem;margin-bottom:0.4rem;">Masukkan Kode Token</h2>
-      <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1.25rem;">Gunakan kode Token unik Anda untuk mengatur profil pengiriman, melihat katalog khusus, dan mengelola request barang.</p>
+    <!-- 2. CUSTOMER LOGIN / SIGNUP -->
+    <section id="TokenGate" class="card hidden" style="max-width:32rem;margin:2rem auto;text-align:center;">
+      <h2 style="font-size:1.2rem;margin-bottom:0.4rem;">Akun Customer</h2>
+      <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1rem;">Login atau buat akun baru untuk mengelola profil dan pesanan jastip.</p>
+      <div style="display:flex;gap:.5rem;margin-bottom:1rem;"><button type="button" id="showLoginBtn" class="btn-gold" onclick="switchAuthForm('login')">Login</button><button type="button" id="showSignupBtn" class="btn-dark" onclick="switchAuthForm('signup')">Sign Up</button></div>
       <form id="TokenLoginForm" class="space-y" style="text-align:left;">
-        <div>
-          <label>Kode Token Anda *</label>
-          <input type="text" id="inputTokenCode" required placeholder="AAJ-XXXXX" class="input" style="text-align:center;font-family:monospace;font-size:1.1rem;text-transform:uppercase;letter-spacing:2px;">
+        <div><label>Username *</label><input type="text" id="inputUsername" required autocomplete="username" class="input"></div>
+        <div><label>Password *</label><input type="password" id="inputPassword" required autocomplete="current-password" class="input"></div>
+        <div id="signupFields" class="hidden space-y">
+          <div><label>Nama Lengkap *</label><input type="text" id="signupName" class="input"></div>
+          <div><label>Negara</label><input type="text" id="signupCountry" value="Indonesia" class="input"></div>
+          <div><label>Telepon *</label><div style="display:grid;grid-template-columns:100px 1fr;gap:.4rem;"><select id="signupPhoneExt" class="input"><option>+62</option><option>+1</option><option>+44</option><option>+81</option><option>+82</option><option>+65</option><option>+60</option><option>+66</option><option>+84</option><option>+63</option><option>+61</option><option>+86</option><option>+91</option><option>+971</option><option>+49</option><option>+33</option><option>+39</option><option>+34</option><option>+31</option><option>+55</option><option>+64</option></select><input type="tel" id="signupPhone" class="input"></div></div>
+          <div><label>Alamat Pengiriman *</label><textarea id="signupAddress" class="input" rows="3"></textarea></div>
+          <p style="font-size:.7rem;color:#a1a1aa;">Password minimal 8 karakter.</p>
         </div>
-        <button type="submit" id="btnVerifyToken" class="btn-gold">MASUK DENGAN TOKEN</button>
+        <button type="submit" id="btnVerifyToken" class="btn-gold" style="width:100%;">LOGIN</button>
       </form>
-
-      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #27272a;">
-        <p style="font-size:0.74rem;color:#a1a1aa;margin-bottom:0.5rem;">Belum punya kode token untuk mulai jastip?</p>
-        <a id="btnAskTokenWa" href="#" target="_blank" class="btn-wa">💬 Butuh kode token? Tanya ke Admin lewat WhatsApp</a>
-      </div>
     </section>
 
         <!-- 3. CUSTOMER WORKSPACE -->
     <section id="customerWorkspace" class="hidden space-y">
-      <!-- Completed Token Lock Banner -->
+      <!-- Customer account status banner -->
       <div id="TokenCompletedBanner" class="hidden" style="background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;padding:0.75rem 0.9rem;border-radius:0.75rem;font-size:0.8rem;">
-        <strong>🔒 Token Completed:</strong> Sesi Token ini telah selesai. Anda tidak dapat lagi mengubah Profile atau menambah/mengedit/menghapus request barang.
+        <strong>🔒 Status Completed:</strong> Sesi Akun ini telah selesai. Anda tidak dapat lagi mengubah Profile atau menambah/mengedit/menghapus request barang.
       </div>
 
-      <!-- Header Token Info -->
+      <!-- Header customer account info -->
       <div class="card" style="padding:0.95rem 1.15rem;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
           <div>
             <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span style="font-size:0.72rem;color:#a1a1aa;">Token Aktif:</span>
+              <span style="font-size:0.72rem;color:#a1a1aa;">Customer Status:</span>
               <span id="TokenStatusBadge" class="badge badge-req">Active</span>
             </div>
-            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;margin-top:0.15rem;" id="activeTokenDisplay"></h3>
+            <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;margin-top:0.15rem;" id="activeTokenDisplay" style="display:none"></h3>
             <p style="font-size:0.78rem;color:#34d399;margin-top:0.15rem;">
               Skema Jastip: <strong id="activeJastipSchemeDisplay"></strong>
             </p>
@@ -364,7 +365,7 @@
           <div style="font-size:1.75rem;margin-bottom:0.5rem;">🚫</div>
           <h3 style="font-size:1rem;color:#fca5a5;">Akses Katalog Terbatas</h3>
           <p style="font-size:0.8rem;color:#a1a1aa;max-width:30rem;margin:0.4rem auto 1rem;">
-            Fitur Katalog Produk di dalam portal hanya tersedia khusus untuk tipe jastip <strong>Per Piece</strong> dan <strong>Per Percentage</strong>. Skema token Anda saat ini adalah <strong id="restrictedSchemeName" style="color:#fbbf24;"></strong>. Silakan ajukan barang langsung melalui menu <strong>Request Produk</strong>.
+            Fitur Katalog Produk di dalam portal hanya tersedia khusus untuk tipe jastip <strong>Per Piece</strong> dan <strong>Per Percentage</strong>. Skema akun Anda saat ini adalah <strong id="restrictedSchemeName" style="color:#fbbf24;"></strong>. Silakan ajukan barang langsung melalui menu <strong>Request Produk</strong>.
           </p>
           <button type="button" onclick="switchCustomerTab('request')" class="btn-gold" style="width:auto;padding:0.55rem 1.1rem;">Ke Menu Request Produk</button>
         </div>
@@ -415,7 +416,20 @@
           </div>
         </div>
 
-        <!-- Foto Bukti Pembayaran Token -->
+        <div class="card space-y" id="customerPaymentCard">
+          <div class="section-header"><div><h3 style="font-size:0.95rem;color:#fbbf24;">💳 Pembayaran Jastip</h3><p style="font-size:0.72rem;color:#a1a1aa;">QRIS GoPay Merchant dan transfer bank. Bukti pembayaran diperiksa admin secara manual.</p></div><span id="customerPaymentStatus" class="badge badge-req">Belum ada bukti</span></div>
+          <div id="customerQrisBlock" class="hidden" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+            <img id="customerQrisImage" alt="QRIS GoPay Merchant" style="width:190px;max-width:100%;background:#fff;padding:8px;border-radius:10px;object-fit:contain;">
+            <div style="font-size:0.8rem;color:#d4d4d8;"><strong id="customerMerchantName"></strong><p>Scan QRIS menggunakan GoPay atau aplikasi pembayaran QRIS lainnya. Pastikan nominal sesuai tagihan yang disetujui.</p></div>
+          </div>
+          <div id="customerBankBlock" class="hidden" style="font-size:0.8rem;color:#e4e4e7;line-height:1.8;"></div>
+          <form id="paymentReceiptForm" class="space-y">
+            <div><label>Upload Bukti Pembayaran *</label><input type="file" id="paymentReceiptFile" accept="image/*" class="input" required><p style="font-size:0.68rem;color:#a1a1aa;">Upload screenshot transaksi GoPay QRIS atau bukti transfer bank. Admin akan memeriksa pembayaran sebelum status menjadi Paid.</p></div>
+            <button type="submit" class="btn-gold" id="btnUploadReceipt">UPLOAD BUKTI PEMBAYARAN</button>
+          </form>
+        </div>
+
+        <!-- Foto Bukti Pembayaran -->
         <div id="paymentProofBanner" class="card hidden" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;border-color:#059669;">
           <div style="display:flex;align-items:center;gap:0.75rem;">
             <a id="paymentProofLink" href="#" target="_blank">
@@ -423,7 +437,7 @@
             </a>
             <div>
               <div style="font-size:0.82rem;font-weight:700;color:#34d399;">🧾 Foto Bukti Pembayaran Tersedia</div>
-              <div style="font-size:0.72rem;color:#a1a1aa;">Klik gambar untuk memperbesar bukti pembayaran yang tercatat pada Token Anda.</div>
+              <div style="font-size:0.72rem;color:#a1a1aa;">Klik gambar untuk memperbesar bukti pembayaran yang tercatat pada Akun Anda.</div>
             </div>
           </div>
           <a id="paymentProofBtn" href="#" target="_blank" class="btn-dark">Lihat Bukti Bayar</a>
@@ -473,7 +487,7 @@
               </div>
               <div>
                 <label>Nomor WhatsApp Aktif *</label>
-                <div class="phone-row">
+                <div style="display:grid;grid-template-columns:90px 1fr;gap:0.35rem;">
                   <select id="profPhoneExt" class="input">
                     <option value="+62">🇮🇩 +62</option>
                     <option value="+81">🇯🇵 +81</option>
@@ -500,17 +514,16 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
     const ADMIN_WA_NUMBER = "6281234567890"; // Ganti dengan nomor WhatsApp Admin (format 628xxx)
-    const SESSION_STORAGE_KEY = "aaj_jastip_active_token";
+    const SESSION_STORAGE_KEY = "aaj_jastip_customer_username";
 
     let sessionToken = null;
+    let activePaymentConfig = {};
     let currentOrders = [];
     let catalogItems = [];
     let selectedOrderRows = new Set();
 
     // Setup default WhatsApp links
-    const waTokenUrl = `https://wa.me{ADMIN_WA_NUMBER}?text=${encodeURIComponent("Halo Admin Anna Arief Japan Jastip, saya butuh kode token untuk mulai request jastip.")}`;
-    document.getElementById("btnAskTokenWa").href = waTokenUrl;
-    document.getElementById("heroWaTokenBtn").href = waTokenUrl;
+
 
     function formatMoney(amount, currencyOverride) {
       const curr = (currencyOverride || (sessionToken && sessionToken.currency) || "IDR").toUpperCase();
@@ -524,14 +537,10 @@
       if (!url) return "";
       const raw = String(url).trim();
       if (!raw || raw.includes("{file.getid()}")) return "";
-
       const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return `https://google.com{match[1]}&sz=w600`;
-      }
-      return raw.startsWith("http") ? raw : "";
+      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      return /^https?:\/\//i.test(raw) ? raw : "";
     }
-
 
 
     function isTokenCompleted() {
@@ -579,7 +588,7 @@
         document.getElementById("btnGoToToken").innerText = "📦 Ke Workspace Saya";
         document.getElementById("btnGoToToken").onclick = () => showCustomerWorkspace();
       } else {
-        document.getElementById("btnGoToToken").innerText = "🔑 Masuk Token";
+        document.getElementById("btnGoToToken").innerText = "👤 Login Customer";
         document.getElementById("btnGoToToken").onclick = () => showTokenGate();
       }
       renderPublicShowcase();
@@ -827,7 +836,7 @@
       const photoUrl = encodedPhotoUrl ? getDrivePreviewUrl(decodeURIComponent(encodedPhotoUrl)) : "";
 
       if (!sessionToken) {
-        alert("Silakan masukkan Kode Token Anda terlebih dahulu untuk memesan produk ini (atau hubungi Admin via WhatsApp jika belum memiliki token).");
+        alert("Silakan masukkan Kode Akun Anda terlebih dahulu untuk memesan produk ini (atau hubungi Admin via WhatsApp jika belum memiliki token).");
         showTokenGate();
         return;
       }
@@ -925,6 +934,19 @@
         proofBanner.classList.add("hidden");
       }
 
+      const qrisBlock = document.getElementById("customerQrisBlock");
+      const qrisUrl = getDrivePreviewUrl(activePaymentConfig.qrisImageUrl || "");
+      if (qrisBlock) {
+        qrisBlock.classList.toggle("hidden", !(activePaymentConfig.qrisEnabled !== "false" && qrisUrl));
+        if (qrisUrl) document.getElementById("customerQrisImage").src = qrisUrl;
+        document.getElementById("customerMerchantName").textContent = activePaymentConfig.merchantName || "GoPay Merchant";
+        const bankBlock = document.getElementById("customerBankBlock");
+        const bankDetails = [activePaymentConfig.bankName, activePaymentConfig.accountName, activePaymentConfig.accountNumber ? "No. Rekening: " + activePaymentConfig.accountNumber : "", activePaymentConfig.iban ? "IBAN: " + activePaymentConfig.iban : ""].filter(Boolean);
+        const showBank = activePaymentConfig.bankEnabled !== "false" && bankDetails.length;
+        bankBlock.classList.toggle("hidden", !showBank);
+        bankBlock.innerHTML = showBank ? "<strong>Transfer Bank</strong><br>" + bankDetails.map(x => `<div>${x}</div>`).join("") : "";
+        document.getElementById("customerPaymentStatus").textContent = sessionToken.paymentStatus || (proofUrl ? "Waiting for Verification" : "Belum ada bukti");
+      }
       updateFeeEstimate();
     }
 
@@ -932,106 +954,66 @@
       const complete = isProfileComplete();
       document.getElementById("headerCustName").innerText = sessionToken.customerName || "Customer";
       document.getElementById("profName").value = sessionToken.customerName || "";
-            document.getElementById("profPhoneExt").value = sessionToken.phoneExt || "+62";
+      document.getElementById("profPhoneExt").value = sessionToken.phoneExt || "+62";
       document.getElementById("profPhone").value = sessionToken.phone || "";
       document.getElementById("profAddress").value = sessionToken.address || "";
 
       document.getElementById("profileIncompleteAlert").classList.toggle("hidden", complete || isTokenCompleted());
     }
 
-    async function authenticateWithToken(code, isAutoRestore = false) {
-      const cleanCode = String(code || "").trim().toUpperCase();
-      if (!cleanCode) return;
-
-      const btn = document.getElementById("btnVerifyToken");
+    let authMode = "login";
+    function switchAuthForm(mode) {
+      authMode = mode;
+      document.getElementById("signupFields").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("signupName").required = mode === "signup";
+      document.getElementById("signupPhone").required = mode === "signup";
+      document.getElementById("signupAddress").required = mode === "signup";
+      document.getElementById("btnVerifyToken").textContent = mode === "signup" ? "BUAT AKUN" : "LOGIN";
+      document.getElementById("showLoginBtn").className = mode === "login" ? "btn-gold" : "btn-dark";
+      document.getElementById("showSignupBtn").className = mode === "signup" ? "btn-gold" : "btn-dark";
+    }
+    async function authenticateCustomer(username, password, isAutoRestore = false) {
       const loader = document.getElementById("sessionLoader");
       const gate = document.getElementById("TokenGate");
       const showcase = document.getElementById("publicShowcase");
-
-      if (isAutoRestore) {
-        showcase.classList.add("hidden");
-        gate.classList.add("hidden");
-        loader.classList.remove("hidden");
-      } else {
-        btn.disabled = true;
-        btn.innerText = "MEMERIKSA TOKEN...";
-      }
-
+      if (isAutoRestore) { showcase.classList.add("hidden"); gate.classList.add("hidden"); loader.classList.remove("hidden"); }
+      else { document.getElementById("btnVerifyToken").disabled = true; document.getElementById("btnVerifyToken").textContent = "MEMERIKSA AKUN..."; }
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "TokenLogin", TokenCode: cleanCode })
-        });
+        const res = await fetch(SCRIPT_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"customerLogin", username, password})});
         const data = await res.json();
-
         if (data.status === "success") {
           sessionToken = data.Token;
+          sessionToken.customerSessionToken = data.customerSessionToken || "";
+          activePaymentConfig = data.paymentConfig || {};
           if (Array.isArray(data.catalog)) catalogItems = data.catalog;
-          localStorage.setItem(SESSION_STORAGE_KEY, sessionToken.TokenCode);
-
-          document.getElementById("activeTokenDisplay").innerText = sessionToken.TokenCode;
-          applyTokenStateUI();
-          syncUserDetailUI();
-          renderCustomerOrders(data.orders);
-          initCustomerCatalogFilters();
-          renderCustomerCatalog();
-          showCustomerWorkspace();
-
-          if (!isProfileComplete() && !isTokenCompleted()) {
-            switchCustomerTab("profile");
-          } else {
-            switchCustomerTab("request");
-          }
-        } else {
-          localStorage.removeItem(SESSION_STORAGE_KEY);
-          loader.classList.add("hidden");
-          if (isAutoRestore) {
-            showPublicShowcase();
-          } else {
-            gate.classList.remove("hidden");
-            alert(data.message || "Kode Token tidak valid.");
-          }
-        }
-      } catch (err) {
-        loader.classList.add("hidden");
-        if (isAutoRestore) {
-          showPublicShowcase();
-        } else {
-          gate.classList.remove("hidden");
-          alert("Error: " + err.message);
-        }
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "MASUK DENGAN TOKEN";
-      }
+          localStorage.setItem(SESSION_STORAGE_KEY, username);
+          document.getElementById("activeTokenDisplay").textContent = "Customer Account";
+          applyTokenStateUI(); syncUserDetailUI(); renderCustomerOrders(data.orders); initCustomerCatalogFilters(); renderCustomerCatalog(); showCustomerWorkspace();
+          switchCustomerTab(isProfileComplete() ? "request" : "profile");
+        } else { localStorage.removeItem(SESSION_STORAGE_KEY); loader.classList.add("hidden"); gate.classList.remove("hidden"); if(isAutoRestore) showPublicShowcase(); else alert(data.message || "Login gagal."); }
+      } catch(err) { loader.classList.add("hidden"); gate.classList.remove("hidden"); if(isAutoRestore) showPublicShowcase(); else alert("Error: " + err.message); }
+      finally { document.getElementById("btnVerifyToken").disabled=false; document.getElementById("btnVerifyToken").textContent=authMode === "signup" ? "BUAT AKUN" : "LOGIN"; }
     }
-
     window.addEventListener("DOMContentLoaded", async () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlToken = urlParams.get("token") || urlParams.get("Token");
-      const savedToken = localStorage.getItem(SESSION_STORAGE_KEY);
-      const targetToken = urlToken || savedToken;
-
       fetchPublicShowcaseData();
-
-      if (targetToken) {
-        document.getElementById("inputTokenCode").value = targetToken.toUpperCase();
-        await authenticateWithToken(targetToken, true);
-      } else {
-        showPublicShowcase();
-      }
+      const savedUser = localStorage.getItem(SESSION_STORAGE_KEY);
+      if (savedUser) { showTokenGate(); document.getElementById("inputUsername").value=savedUser; switchAuthForm("login"); }
+      else showPublicShowcase();
     });
-
     document.getElementById("TokenLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const code = document.getElementById("inputTokenCode").value.trim().toUpperCase();
-      await authenticateWithToken(code, false);
+      const username=document.getElementById("inputUsername").value.trim();
+      const password=document.getElementById("inputPassword").value;
+      if(authMode === "signup") {
+        const payload={action:"customerSignup", fullName:document.getElementById("signupName").value.trim(), username, password, phoneExt:document.getElementById("signupPhoneExt").value, phone:document.getElementById("signupPhone").value.trim(), address:document.getElementById("signupAddress").value.trim(), country:document.getElementById("signupCountry").value.trim()};
+        try { const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}); const data=await res.json(); if(data.status==="success"){alert("Akun berhasil dibuat. Silakan login.");switchAuthForm("login");document.getElementById("inputPassword").value="";} else alert(data.message||"Signup gagal."); } catch(err){alert("Error: "+err.message);}
+      } else await authenticateCustomer(username,password,false);
     });
 
     // ==================== SAVE PROFILE ====================
     document.getElementById("userDetailForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isTokenCompleted()) return alert("Token sudah Completed.");
+      if (isTokenCompleted()) return alert("Akun customer berstatus selesai.");
 
       const btn = document.getElementById("btnSaveProfile");
       btn.disabled = true;
@@ -1071,11 +1053,12 @@
       if (!sessionToken) return;
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "TokenLogin", TokenCode: sessionToken.TokenCode })
+        body: JSON.stringify({ action: "TokenLogin", TokenCode: sessionToken.TokenCode, customerSessionToken: sessionToken.customerSessionToken })
       });
       const data = await res.json();
       if (data.status === "success") {
-        sessionToken = data.Token;
+        sessionToken = Object.assign({}, data.Token, { customerSessionToken: sessionToken.customerSessionToken || "" });
+        activePaymentConfig = data.paymentConfig || activePaymentConfig;
         if (Array.isArray(data.catalog)) catalogItems = data.catalog;
         applyTokenStateUI();
         syncUserDetailUI();
@@ -1084,6 +1067,22 @@
         renderCustomerCatalog();
       }
     }
+
+    document.getElementById("paymentReceiptForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sessionToken || !sessionToken.customerSessionToken) return alert("Silakan login kembali sebelum upload bukti pembayaran.");
+      const file = document.getElementById("paymentReceiptFile").files[0];
+      if (!file) return alert("Pilih foto bukti pembayaran terlebih dahulu.");
+      const btn = document.getElementById("btnUploadReceipt"); btn.disabled = true; btn.textContent = "MENGUPLOAD...";
+      try {
+        const imageBase64 = await compressImage(file, 1400, 0.82);
+        const res = await fetch(SCRIPT_URL, { method: "POST", headers: {"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action: "uploadPaymentReceipt", customerSessionToken: sessionToken.customerSessionToken, imageBase64 }) });
+        const data = await res.json();
+        if (data.status === "success") { sessionToken.paymentProofUrl = data.paymentProofUrl; sessionToken.paymentStatus = data.paymentStatus; applyTokenStateUI(); alert("Bukti pembayaran berhasil diupload. Menunggu verifikasi admin."); }
+        else alert(data.message || "Upload gagal.");
+      } catch (err) { alert("Upload gagal: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "UPLOAD BUKTI PEMBAYARAN"; }
+    });
 
     // ==================== RENDER ORDERS, SUMMARY & CHECKBOXES ====================
     function applyOrderFilter() {
@@ -1331,7 +1330,7 @@
         return `
           <div class="cat-card">
             <div>
-              ${imgUrl ? `<img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" onerror="this.style.display='none'">` : ""}
+              ${imgUrl ? `<img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" loading="lazy" onerror="this.style.display='none'">` : `<div class="cat-img" style="display:flex;align-items:center;justify-content:center;color:#a1a1aa;">🖼️ Foto belum tersedia</div>`}
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.25rem;margin-bottom:0.3rem;">
                 <span class="badge badge-app">${c.country || c.category || "Japan"}</span>
                 <span class="badge badge-req">${c.jastipType}</span>
@@ -1342,7 +1341,7 @@
             </div>
             <div style="border-top:1px solid #27272a;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
-              <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)})" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
+              <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
             </div>
           </div>
         `;
@@ -1384,7 +1383,7 @@
 
     document.getElementById("requestForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isTokenCompleted()) return alert("Token sudah Completed.");
+      if (isTokenCompleted()) return alert("Akun customer berstatus selesai.");
       if (!isProfileComplete()) {
         alert("Anda wajib melengkapi Profile (Nama, No. WhatsApp, dan Alamat) terlebih dahulu sebelum membuat request!");
         switchCustomerTab("profile");
