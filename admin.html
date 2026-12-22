@@ -483,9 +483,10 @@
     }
   </style>
   <!-- Chart.js & PDF.js untuk Grafik dan Ekstraksi PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
   (function() {
-    var cdnHost = "https://cloudflare.com";
+    var cdnHost = "cdnjs.cloudflare.com";
     var basePath = "/ajax/libs/pdf.js/3.11.174/";
     var s = document.createElement("script");
     s.src = "https://" + cdnHost + basePath + "pdf.min.js";
@@ -530,7 +531,7 @@
         <button id="tab-orders" onclick="switchView('orders')" class="btn-dark">📦 Orders</button>
         <button id="tab-catalog" onclick="switchView('catalog')" class="btn-dark">🛍️ Katalog</button>
         <button id="tab-events" onclick="switchView('events')" class="btn-dark">🗓️ Event Jastip</button>
-        <button id="tab-tokens" onclick="switchView('tokens')" class="btn-dark">🔑 List Token</button>
+        <button id="tab-tokens" onclick="switchView('tokens')" class="btn-dark">👥 List Customer</button>
         <button id="tab-staff" onclick="switchView('staff')" class="btn-dark">👥 Karyawan</button>
         <button id="tab-roles" onclick="switchView('roles')" class="btn-dark">🛡️ Role &amp; Akses</button>
         <div style="width:1px;height:18px;background:rgba(255,255,255,0.1);margin:0 0.15rem;"></div>
@@ -548,7 +549,7 @@
         <button id="m-tab-orders" onclick="switchView('orders'); toggleMobileMenu(false)" class="btn-dark">📦 Orders</button>
         <button id="m-tab-catalog" onclick="switchView('catalog'); toggleMobileMenu(false)" class="btn-dark">🛍️ Katalog</button>
         <button id="m-tab-events" onclick="switchView('events'); toggleMobileMenu(false)" class="btn-dark">🗓️ Event Jastip</button>
-        <button id="m-tab-tokens" onclick="switchView('tokens'); toggleMobileMenu(false)" class="btn-dark">🔑 List Token</button>
+        <button id="m-tab-tokens" onclick="switchView('tokens'); toggleMobileMenu(false)" class="btn-dark">👥 List Customer</button>
         <button id="m-tab-staff" onclick="switchView('staff'); toggleMobileMenu(false)" class="btn-dark">👥 Karyawan</button>
         <button id="m-tab-roles" onclick="switchView('roles'); toggleMobileMenu(false)" class="btn-dark">🛡️ Role &amp; Akses</button>
         <button onclick="adminLogout(); toggleMobileMenu(false)" class="btn-red">🚪 Logout</button>
@@ -715,7 +716,7 @@
               <option value="ALL">Semua Negara</option>
             </select>
             <div style="display:flex;gap:0.4rem;flex:1;min-width:240px;max-width:360px;">
-              <input type="text" id="orderSearchInput" onkeyup="if(event.key==='Enter') renderOrdersTable()" placeholder="Cari nama customer, Token, atau No. HP..." class="input">
+              <input type="text" id="orderSearchInput" onkeyup="if(event.key==='Enter') renderOrdersTable()" placeholder="Cari order, customer, atau No. HP..." class="input">
               <button onclick="renderOrdersTable()" class="btn-gold" style="width:auto;">🔍 Cari</button>
             </div>
           </div>
@@ -726,7 +727,7 @@
         <table>
           <thead>
             <tr>
-              <th>Order / Token</th>
+              <th>Order ID</th>
               <th>Customer &amp; HP</th>
               <th>Barang &amp; Negara</th>
               <th>Tipe Jastip</th>
@@ -790,6 +791,7 @@
             <tr>
               <th>Foto Produk</th>
               <th>Nama Barang</th>
+              <th>Kategori</th>
               <th>Negara &amp; Event</th>
               <th>Tipe Jastip</th>
               <th>Harga</th>
@@ -817,6 +819,7 @@
           <div>
             <label>Nama Event / Trip *</label>
             <input type="text" id="evName" required placeholder="Contoh: Open PO Jakarta / Trip Seoul" class="input">
+            <label>Poster / Foto Event</label><input type="file" id="evImage" accept="image/*" class="input">
           </div>
           <div>
             <label>Negara Jastip *</label>
@@ -860,12 +863,12 @@
       </div>
     </section>
 
-    <!-- 6. LIST TOKEN SECTION -->
+    <!-- 6. CUSTOMER ACCOUNTS SECTION -->
     <section id="view-tokens" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
       <div class="card">
         <div class="section-header">
           <div>
-            <h3 class="section-title" style="color:#f6e29f;">🔑 Generate Token Pelanggan Baru</h3>
+            <h3 class="section-title" style="color:#f6e29f;">👥 Tambah Akun Customer</h3>
             <p class="section-sub">Buat kode akses unik beserta skema tarif jastip untuk pelanggan</p>
           </div>
         </div>
@@ -874,10 +877,15 @@
             <label>Nama Customer *</label>
             <input type="text" id="tName" required placeholder="Nama Customer" class="input">
           </div>
+          <div><label>Username Login *</label><input type="text" id="tUsername" required class="input" autocomplete="username"></div>
+          <div><label>Password Awal (min. 8 karakter) *</label><input type="password" id="tPassword" required minlength="8" class="input" autocomplete="new-password"></div>
+          <div><label>Alamat Customer *</label><input type="text" id="tAddress" required class="input" placeholder="Alamat pengiriman lengkap"></div>
+          <div>
+          </div>
           <div>
             <label>No. WhatsApp *</label>
             <div style="display:grid;grid-template-columns:72px 1fr;gap:0.35rem;">
-              <input type="text" id="tExt" value="+62" class="input" style="text-align:center;">
+              <select id="tExt" class="input" style="text-align:center;"><option>+62</option><option>+1</option><option>+44</option><option>+81</option><option>+82</option><option>+65</option><option>+60</option><option>+66</option><option>+84</option><option>+63</option><option>+61</option><option>+86</option><option>+91</option><option>+971</option><option>+49</option><option>+33</option><option>+39</option><option>+34</option><option>+31</option><option>+55</option><option>+64</option></select>
               <input type="tel" id="tWa" required placeholder="812345678" class="input">
             </div>
           </div>
@@ -897,19 +905,35 @@
             </div>
           </div>
           <div>
-            <button type="submit" class="btn-gold" style="width:100%;">+ Buat Token</button>
+            <button type="submit" class="btn-gold" style="width:100%;">+ Buat Customer</button>
           </div>
         </form>
       </div>
 
+      <div class="card space-y">
+        <div class="section-header"><div><h3 class="section-title" style="color:#f6e29f;">💳 Konfigurasi Pembayaran</h3><p class="section-sub">QRIS GoPay Merchant dan detail transfer bank. QRIS dapat diunggah kemudian.</p></div></div>
+        <form id="paymentConfigForm" class="grid-3" style="align-items:end;">
+          <div><label>Nama Merchant GoPay</label><input id="payMerchantName" class="input" placeholder="Anna Arief Global Jastip"></div>
+          <div><label>Upload Gambar QRIS</label><input id="payQrisFile" type="file" accept="image/*" class="input"></div>
+          <div><label>Nama Bank</label><input id="payBankName" class="input" placeholder="BCA / Mandiri / BNI"></div>
+          <div><label>Nama Pemilik Rekening</label><input id="payAccountName" class="input"></div>
+          <div><label>Nomor Rekening</label><input id="payAccountNumber" class="input"></div>
+          <div><label>IBAN (Opsional)</label><input id="payIban" class="input"></div>
+          <div><label><input id="payQrisEnabled" type="checkbox" checked> Aktifkan QRIS</label></div>
+          <div><label><input id="payBankEnabled" type="checkbox" checked> Aktifkan Transfer Bank</label></div>
+          <div><button type="submit" class="btn-gold" style="width:100%;">Simpan Konfigurasi</button></div>
+        </form>
+        <p style="font-size:.7rem;color:#a1a1aa;">QRIS langsung dari GoPay Merchant tidak otomatis diverifikasi oleh website. Admin memeriksa bukti dan mengubah status pembayaran secara manual.</p>
+      </div>
+
       <div class="card" style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
         <select id="tokenStatusFilter" onchange="renderTokensTable()" class="input" style="width:auto;min-width:170px;">
-          <option value="ALL">Semua Status Token</option>
+          <option value="ALL">Semua Status Customer</option>
           <option value="Active">Active</option>
           <option value="Completed">Completed</option>
           <option value="Inactive">Inactive</option>
         </select>
-        <input type="text" id="tokenSearchText" placeholder="Nama customer atau kode Token..." class="input" style="width:225px;">
+        <input type="text" id="tokenSearchText" placeholder="Nama customer atau username..." class="input" style="width:225px;">
         <input type="date" id="tokenSearchDate" class="input" style="width:auto;">
         <select id="tokenSearchMonth" class="input" style="width:auto;">
           <option value="">Semua Bulan</option>
@@ -918,19 +942,19 @@
           <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
           <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
         </select>
-        <button onclick="renderTokensTable()" class="btn-gold">🔍 Cari Token</button>
+        <button onclick="renderTokensTable()" class="btn-gold">🔍 Cari Customer</button>
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Token &amp; Tanggal</th>
+              <th>Customer &amp; Tanggal</th>
               <th>Detail Customer</th>
               <th>Negara &amp; Skema Jastip</th>
               <th>Jml Request</th>
               <th>Sudah Dibayar</th>
-              <th>Status Token</th>
+              <th>Status Customer</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -954,7 +978,18 @@
           <div><label>Username Login *</label><input type="text" id="sUser" required placeholder="Username login" class="input"></div>
           <div><label>Password (Kosongkan jika tetap)</label><input type="password" id="sPass" placeholder="••••••••" class="input"></div>
           <div><label>Role Karyawan *</label><select id="sRole" class="input"></select></div>
-          <div><label>No. WhatsApp</label><input type="text" id="sPhone" placeholder="+628..." class="input"></div>
+          <div style="display:grid;grid-template-columns:90px 1fr;gap:0.35rem;">
+              <select id="tExt" class="input">
+                <option value="+62">🇮🇩 +62</option>
+                <option value="+81">🇯🇵 +81</option>
+                <option value="+65">🇸🇬 +65</option>
+                <option value="+60">🇲🇾 +60</option>
+                <option value="+61">🇦🇺 +61</option>
+                <option value="+1">🇺🇸 +1</option>
+                <option value="+49">🇩🇪 +49</option>
+              </select>
+              <input type="tel" id="tWa" required placeholder="8123456789" class="input">
+          </div>
           <div style="display:flex;gap:0.45rem;">
             <div style="flex:1;">
               <label>Status Akun</label>
@@ -1017,7 +1052,7 @@
               <input type="checkbox" value="catalog_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Katalog &amp; Event
             </label>
             <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
-              <input type="checkbox" value="tokens_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Token
+              <input type="checkbox" value="tokens_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Customer
             </label>
             <label style="display:flex;align-items:center;gap:0.55rem;text-transform:none;font-size:0.78rem;color:#e2e8f0;background:rgba(255,255,255,0.03);padding:0.6rem 0.75rem;border-radius:0.6rem;border:1px solid rgba(255,255,255,0.07);cursor:pointer;margin:0;">
               <input type="checkbox" value="staff_manage" style="accent-color:#d4af37;width:15px;height:15px;"> Kelola Karyawan
@@ -1063,6 +1098,7 @@
           <label>Nama Produk *</label>
           <input type="text" id="catName" required placeholder="Nama barang &amp; varian" class="input">
         </div>
+        <div><label>Kategori Produk</label><select id="catCategory" class="input"><option>Shoes</option><option>Bag</option><option>Clothing</option><option>Furniture</option><option>Electronics</option><option>Cosmetics</option><option>Food</option><option>Accessories</option><option>Toys</option><option>Homeware</option><option>Other</option></select></div>
         <div class="grid-2">
           <div>
             <label>Negara Jastip *</label>
@@ -1151,6 +1187,7 @@
               <th>Pilih</th>
               <th>Hasil Crop Produk</th>
               <th>Nama Barang</th>
+              <th>Kategori</th>
               <th>Negara</th>
               <th>Event</th>
               <th>Tipe Jastip</th>
@@ -1296,7 +1333,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxIj9Z4OWmth9tcLwdwQZyYIg8aADMgpwiGwjMGb1jmq757hzi90foshaVn1iDy5cpP0w/exec";
 
     if (typeof pdfjsLib !== "undefined") {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
     let sessionToken = localStorage.getItem("aaj_admin_token") || "";
@@ -1692,8 +1729,8 @@
         rows.push(["Event ID", "Nama Event", "Negara", "Mulai", "Berakhir", "Status"]);
         allEvents.forEach((e) => rows.push([e.eventId, e.eventName, e.country, e.startDate, e.endDate, e.status]));
       } else {
-        rows.push(["Order ID", "Token", "Customer", "Barang", "Total", "Fee Jastip", "Status", "Waktu"]);
-        allOrders.forEach((o) => rows.push([o.orderId, o.TokenCode, o.customerName, o.itemName, o.totalPrice, o.flatFee, o.status, o.timestamp]));
+        rows.push(["Order ID", "Customer", "Barang", "Total", "Fee Jastip", "Status", "Waktu"]);
+        allOrders.forEach((o) => rows.push([o.orderId, o.customerName, o.itemName, o.totalPrice, o.flatFee, o.status, o.timestamp]));
       }
 
       const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -1730,7 +1767,7 @@
       const filtered = allOrders.filter((o) => {
         if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
                 if (countryFilter !== "ALL" && (o.country || "Indonesia") !== countryFilter) return false;
-        if (keyword && !`${o.orderId} ${o.TokenCode} ${o.customerName} ${o.whatsapp} ${o.itemName}`.toLowerCase().includes(keyword)) return false;
+        if (keyword && !`${o.orderId} ${o.customerName} ${o.whatsapp} ${o.itemName}`.toLowerCase().includes(keyword)) return false;
         return true;
       });
 
@@ -1748,14 +1785,7 @@
         const tdId = document.createElement("td");
         const bId = document.createElement("b");
         bId.textContent = o.orderId;
-        const dTkn = document.createElement("div");
-        dTkn.style.fontSize = "0.72rem";
-        dTkn.style.fontWeight = "600";
-        dTkn.style.color = "#f6e29f";
-        dTkn.style.marginTop = "0.15rem";
-        dTkn.textContent = o.TokenCode;
         tdId.appendChild(bId);
-        tdId.appendChild(dTkn);
         tr.appendChild(tdId);
 
         const tdCust = document.createElement("td");
@@ -1925,7 +1955,7 @@ function renderCatalogTable(resetPage = false) {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
     if (pagContainer) pagContainer.innerHTML = "";
     return;
   }
@@ -1939,7 +1969,7 @@ function renderCatalogTable(resetPage = false) {
   const pageItems = filtered.slice(startIdx, startIdx + catalogPageSize);
 
   tbody.innerHTML = pageItems.map(item => {
-    const imgUrl = (item.photoUrl && String(item.photoUrl).startsWith("http")) ? item.photoUrl : NO_IMAGE_SVG;
+    const imgRaw = String(item.photoUrl || ""); const imgMatch = imgRaw.match(/\/d\/([a-zA-Z0-9_-]+)/) || imgRaw.match(/[?&]id=([a-zA-Z0-9_-]+)/); const imgUrl = imgMatch ? `https://drive.google.com/uc?export=view&id=${imgMatch[1]}` : (imgRaw.startsWith("http") ? imgRaw : NO_IMAGE_SVG);
     const safeName = escapeHtml(item.itemName || "-");
 
     return `
@@ -1955,6 +1985,7 @@ function renderCatalogTable(resetPage = false) {
           <div style="font-weight:700;color:#f8fafc;">${safeName}</div>
           <div style="font-size:0.7rem;color:#94a3b8;">ID: ${escapeHtml(item.catalogId || "-")}</div>
         </td>
+        <td><span class="badge badge-info">${escapeHtml(item.category || "Other")}</span></td>
         <td>
           <div style="color:#f6e29f;font-weight:600;">${escapeHtml(item.country || "Indonesia")}</div>
           <div style="font-size:0.72rem;color:#94a3b8;">${escapeHtml(item.eventName || "-")}</div>
@@ -2175,6 +2206,7 @@ function escapeHtml(str) {
         const res = await apiCall("adminSaveCatalog", {
           catalogId: document.getElementById("catId").value,
           itemName: document.getElementById("catName").value.trim(),
+          category: document.getElementById("catCategory").value,
                     country: document.getElementById("catCountry").value.trim() || "Indonesia",
           eventName: document.getElementById("catEvent").value || "-",
           jastipType: document.getElementById("catType").value,
@@ -2519,7 +2551,9 @@ function escapeHtml(str) {
         inpName.style.minWidth = "160px";
         inpName.value = it.itemName;
         inpName.onchange = () => { geminiDraftItems.at(idx).itemName = inpName.value; };
+        const inpCategory = document.createElement("select"); inpCategory.className = "input"; inpCategory.innerHTML = ["Shoes","Bag","Clothing","Furniture","Electronics","Cosmetics","Food","Accessories","Toys","Homeware","Other"].map(v=>`<option>${v}</option>`).join(""); inpCategory.value = it.category || "Other"; inpCategory.onchange = () => { geminiDraftItems.at(idx).category = inpCategory.value; };
         tdName.appendChild(inpName);
+        inpCategory.style.marginTop = "0.35rem"; inpCategory.style.minWidth = "150px"; tdName.appendChild(inpCategory);
         tr.appendChild(tdName);
 
         const tdCountry = document.createElement("td");
@@ -2605,6 +2639,7 @@ function escapeHtml(str) {
     async function saveScannedCatalogItems() {
       const chosen = geminiDraftItems.filter((i) => i.selected).map((i) => ({
         itemName: i.itemName,
+        category: i.category || "Other",
         country: i.country || "Indonesia",
         eventName: i.eventName || "-",
         jastipType: i.jastipType,
@@ -2709,10 +2744,15 @@ function escapeHtml(str) {
       });
     }
 
+    function fileToBase64(file) { return new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file); }); }
+
     document.getElementById("eventForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const idEl = document.getElementById("evId");
+      const evFile = document.getElementById("evImage")?.files?.[0];
+      let imageBase64 = ""; if (evFile) imageBase64 = await fileToBase64(evFile);
       const res = await apiCall("saveEvent", {
+        imageBase64,
         rowIndex: idEl?.dataset.rowIndex ? Number(idEl.dataset.rowIndex) : null,
         eventId: idEl?.value || "",
         eventName: document.getElementById("evName").value.trim(),
@@ -2738,12 +2778,37 @@ function escapeHtml(str) {
     }
 
     async function loadTokens() {
+      loadPaymentConfig();
       const res = await apiCall("getTokens");
       if (res.status === "success") {
         allTokens = Array.isArray(res.tokens) ? res.tokens : new Array();
         renderTokensTable();
       }
     }
+
+    async function loadPaymentConfig() {
+      const res = await apiCall("getPaymentConfig");
+      if (res.status !== "success") return;
+      const c = res.config || {};
+      document.getElementById("payMerchantName").value = c.merchantName || "";
+      document.getElementById("payBankName").value = c.bankName || "";
+      document.getElementById("payAccountName").value = c.accountName || "";
+      document.getElementById("payAccountNumber").value = c.accountNumber || "";
+      document.getElementById("payIban").value = c.iban || "";
+      document.getElementById("payQrisEnabled").checked = c.qrisEnabled !== "false";
+      document.getElementById("payBankEnabled").checked = c.bankEnabled !== "false";
+    }
+
+    document.getElementById("paymentConfigForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = document.getElementById("payQrisFile").files[0];
+      const config = { merchantName: document.getElementById("payMerchantName").value.trim(), bankName: document.getElementById("payBankName").value.trim(), accountName: document.getElementById("payAccountName").value.trim(), accountNumber: document.getElementById("payAccountNumber").value.trim(), iban: document.getElementById("payIban").value.trim(), qrisEnabled: String(document.getElementById("payQrisEnabled").checked), bankEnabled: String(document.getElementById("payBankEnabled").checked) };
+      let qrisImageBase64 = "";
+      if (file) qrisImageBase64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+      const res = await apiCall("savePaymentConfig", { config, qrisImageBase64 });
+      if (res.status === "success") { alert("Konfigurasi pembayaran berhasil disimpan."); document.getElementById("payQrisFile").value = ""; }
+      else alert(res.message || "Gagal menyimpan konfigurasi pembayaran.");
+    });
 
     function renderTokensTable() {
       const tbody = document.getElementById("tokensTableBody");
@@ -2772,7 +2837,7 @@ function escapeHtml(str) {
       filtered.forEach((t) => {
         const tr = document.createElement("tr");
 
-        const tdCode = makeCell(t.TokenCode, true);
+        const tdCode = makeCell(`${t.username || "-"} • ${t.createdDate || ""}`, true);
         tdCode.style.color = "#f6e29f";
         tr.appendChild(tdCode);
 
@@ -2793,14 +2858,27 @@ function escapeHtml(str) {
         tr.appendChild(tdStat);
 
         const tdAct = document.createElement("td");
-        const btnCopy = document.createElement("button");
-        btnCopy.className = "btn-blue";
-        btnCopy.textContent = "📋 Copy Link";
-        btnCopy.onclick = () => {
-          navigator.clipboard.writeText(`${window.location.origin}/?token=${t.TokenCode}`);
-          alert(`Link token ${t.TokenCode} disalin!`);
-        };
-        tdAct.appendChild(btnCopy);
+        tdAct.style.minWidth = "150px";
+        if (t.paymentProofUrl) {
+          const proofLink = document.createElement("a");
+          proofLink.href = t.paymentProofUrl; proofLink.target = "_blank"; proofLink.rel = "noopener";
+          proofLink.textContent = "Lihat Bukti"; proofLink.className = "btn-dark"; proofLink.style.display = "inline-block"; proofLink.style.marginRight = "5px";
+          tdAct.appendChild(proofLink);
+          const verifyBtn = document.createElement("button");
+          verifyBtn.type = "button"; verifyBtn.className = "btn-gold";
+          verifyBtn.textContent = t.paymentStatus === "Paid" ? "Paid" : "Konfirmasi Paid";
+          verifyBtn.disabled = t.paymentStatus === "Paid";
+          verifyBtn.addEventListener("click", async () => {
+            if (!confirm(`Konfirmasi pembayaran customer ${t.customerName} sebagai Paid? Pastikan transaksi sudah terlihat di GoPay Merchant / rekening bank.`)) return;
+            verifyBtn.disabled = true; verifyBtn.textContent = "Menyimpan...";
+            const result = await apiCall("adminUpdateTokenRow", { rowIndex: t.rowIndex, paymentStatus: "Paid", paymentMethod: t.paymentMethod || "Manual verification", totalPaid: t.totalPaid || 0 });
+            if (result.status === "success") { alert("Pembayaran ditandai Paid."); loadTokens(); }
+            else { alert(result.message || "Gagal memperbarui status pembayaran."); verifyBtn.disabled = false; verifyBtn.textContent = "Konfirmasi Paid"; }
+          });
+          tdAct.appendChild(verifyBtn);
+        } else {
+          tdAct.textContent = t.paymentStatus || "Akun customer";
+        }
         tr.appendChild(tdAct);
         tbody.appendChild(tr);
       });
@@ -2810,6 +2888,9 @@ function escapeHtml(str) {
       e.preventDefault();
       const res = await apiCall("generateToken", {
         customerName: document.getElementById("tName").value.trim(),
+        username: document.getElementById("tUsername").value.trim(),
+        password: document.getElementById("tPassword").value,
+        address: document.getElementById("tAddress").value.trim(),
         phoneExt: document.getElementById("tExt").value.trim(),
         whatsapp: document.getElementById("tWa").value.trim(),
         country: document.getElementById("tCountry")?.value.trim() || "Indonesia",
@@ -2818,93 +2899,221 @@ function escapeHtml(str) {
         currency: "IDR"
       });
       if (res.status === "success") {
-        alert(`Token baru dibuat: ${res.TokenCode}`);
+        alert(`Customer berhasil dibuat. Username: ${document.getElementById("tUsername").value}`);
         document.getElementById("genTokenForm").reset();
         loadTokens();
       }
     });
 
-    async function loadStaffAndRoles() {
-      const res = await apiCall("getStaffAndRoles");
-      if (res.status === "success") {
-        allStaff = Array.isArray(res.users) ? res.users : [];
-        allRoles = Array.isArray(res.roles) ? res.roles : [];
-        allRolesData = allRoles; // Sinkronkan kedua variabel array
-        renderStaffTable();
-        renderRolesTable(allRoles); // Kirim data allRoles langsung ke tabel
-      }
-    }
+    // ==================== MANAJEMEN KARYAWAN (STAFF) ====================
+let staffList = [];
+let availableRoles = [];
 
+// Helper memisahkan kode negara (+62) dan nomor telepon
+function splitPhoneNumber(rawPhone) {
+  const clean = String(rawPhone || "").replace(/^'/, "").trim();
+  const spaceIdx = clean.indexOf(" ");
+  if (spaceIdx > 0 && clean.startsWith("+")) {
+    return {
+      ext: clean.substring(0, spaceIdx).trim(),
+      number: clean.substring(spaceIdx + 1).trim()
+    };
+  }
+  return { ext: "+62", number: clean.replace(/^\+62/, "").trim() };
+}
 
-    function renderStaffTable() {
-      const tbody = document.getElementById("staffTableBody");
-      if (!tbody) return;
-      tbody.innerHTML = "";
-      if (!allStaff.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Belum ada data karyawan.</td></tr>`;
-        return;
-      }
-      allStaff.forEach((s) => {
-        const tr = document.createElement("tr");
-        const tdId = makeCell(s.userId, false);
-        tdId.style.color = "#f6e29f";
-        tr.appendChild(tdId);
-        tr.appendChild(makeCell(s.fullName, true));
-        tr.appendChild(makeCell(s.username, false));
-        tr.appendChild(makeCell(s.roleName, false));
-        tr.appendChild(makeCell(String(s.phone || "-").replace(/^'/, ""), false));
+// 1. Load Data Karyawan & Daftar Role dari Server
+async function loadStaffAndRoles() {
+  const tbody = document.getElementById("staffTableBody");
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#a1a1aa;padding:1rem;">Memuat data karyawan...</td></tr>`;
 
-        const tdStat = document.createElement("td");
-        const sp = document.createElement("span");
-        sp.className = String(s.status).toLowerCase() === "active" ? "badge badge-active" : "badge badge-danger";
-        sp.textContent = s.status;
-        tdStat.appendChild(sp);
-        tr.appendChild(tdStat);
-
-        const tdAct = document.createElement("td");
-        const btnEdit = document.createElement("button");
-        btnEdit.className = "btn-dark";
-        btnEdit.textContent = "✏️ Edit";
-        btnEdit.onclick = () => editStaff(s.rowIndex);
-        tdAct.appendChild(btnEdit);
-        tr.appendChild(tdAct);
-        tbody.appendChild(tr);
-      });
-    }
-
-    function editStaff(rowIndex) {
-      const s = allStaff.find((u) => u.rowIndex === rowIndex);
-      if (!s) return;
-      const idEl = document.getElementById("sId");
-      if (idEl) {
-        idEl.value = s.userId;
-        idEl.dataset.rowIndex = s.rowIndex;
-      }
-      document.getElementById("sName").value = s.fullName;
-      document.getElementById("sUser").value = s.username;
-      document.getElementById("sRole").value = s.roleName;
-      document.getElementById("sPhone").value = String(s.phone || "").replace(/^'/, "");
-      document.getElementById("sStatus").value = s.status;
-    }
-
-    document.getElementById("staffForm")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const idEl = document.getElementById("sId");
-      const res = await apiCall("saveStaff", {
-        rowIndex: idEl?.dataset.rowIndex ? Number(idEl.dataset.rowIndex) : null,
-        fullName: document.getElementById("sName").value.trim(),
-        username: document.getElementById("sUser").value.trim(),
-        password: document.getElementById("sPass").value,
-        roleName: document.getElementById("sRole").value,
-        phone: document.getElementById("sPhone").value.trim(),
-        status: document.getElementById("sStatus").value
-      });
-      if (res.status === "success") {
-        document.getElementById("staffForm").reset();
-        if (idEl) delete idEl.dataset.rowIndex;
-        loadStaffAndRoles();
-      }
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "getStaffAndRoles",
+        sessionToken: adminSessionToken
+      })
     });
+    const data = await res.json();
+
+    if (data.status === "success") {
+      staffList = data.users || [];
+      availableRoles = data.roles || [];
+      populateStaffRoleDropdown();
+      renderStaffTable();
+    } else {
+      alert(data.message || "Gagal memuat data karyawan.");
+    }
+  } catch (err) {
+    alert("Error memuat karyawan: " + err.message);
+  }
+}
+
+// 2. Isi Dropdown Pilihan Role di Form Karyawan
+function populateStaffRoleDropdown() {
+  const roleSelect = document.getElementById("sRole");
+  if (!roleSelect) return;
+
+  const activeRoles = availableRoles.filter(r => String(r.status || "Active").toLowerCase() === "active");
+  if (activeRoles.length === 0) {
+    roleSelect.innerHTML = `<option value="Admin Operasional">Admin Operasional</option>`;
+    return;
+  }
+
+  roleSelect.innerHTML = activeRoles
+    .map(r => `<option value="${r.roleName}">${r.roleName}</option>`)
+    .join("");
+}
+
+// 3. Render Tabel Daftar Karyawan
+function renderStaffTable() {
+  const tbody = document.getElementById("staffTableBody");
+  if (!staffList.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#71717a;padding:1rem;">Belum ada data karyawan.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = staffList.map(u => {
+    const isActive = String(u.status || "Active").toLowerCase() === "active";
+    const statusBadge = isActive
+      ? `<span class="badge badge-fin">Active</span>`
+      : `<span class="badge badge-rej">Inactive</span>`;
+
+    const isOwner = String(u.userId).toUpperCase() === "USR-01";
+
+    return `
+      <tr>
+        <td style="font-family:monospace;color:#fbbf24;">${u.userId}</td>
+        <td><strong>${u.fullName}</strong></td>
+        <td style="font-family:monospace;color:#d4d4d8;">${u.username}</td>
+        <td><span class="badge badge-app">${u.roleName}</span></td>
+        <td>${String(u.phone || "-").replace(/^'/, "")}</td>
+        <td>${statusBadge}</td>
+        <td>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <button type="button" onclick="editStaff(${u.rowIndex})" class="btn-dark" style="padding:0.3rem 0.6rem;">✎ Edit</button>
+            ${!isOwner ? `<button type="button" onclick="deleteStaff(${u.rowIndex}, '${u.fullName.replace(/'/g, "\\'")}')" class="btn-red" style="padding:0.3rem 0.6rem;">🗑 Hapus</button>` : ""}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// 4. Isi Form untuk Mode Edit Karyawan
+function editStaff(rowIndex) {
+  const staff = staffList.find(u => Number(u.rowIndex) === Number(rowIndex));
+  if (!staff) return;
+
+  const form = document.getElementById("staffForm");
+  document.getElementById("sId").value = staff.rowIndex;
+  document.getElementById("sName").value = staff.fullName;
+  document.getElementById("sUser").value = staff.username;
+  document.getElementById("sPass").value = "";
+  document.getElementById("sRole").value = staff.roleName;
+  document.getElementById("sStatus").value = staff.status || "Active";
+
+  const phoneParts = splitPhoneNumber(staff.phone);
+  const extEl = form.querySelector("#tExt");
+  const waEl = form.querySelector("#tWa");
+  if (extEl) extEl.value = phoneParts.ext;
+  if (waEl) waEl.value = phoneParts.number;
+
+  document.getElementById("view-staff").scrollIntoView({ behavior: "smooth" });
+}
+
+// 5. Reset Form Karyawan (Pastikan hidden #sId ikut ter-reset)
+function resetStaffForm() {
+  const form = document.getElementById("staffForm");
+  form.reset();
+  document.getElementById("sId").value = "";
+}
+
+// 6. Submit Tambah / Update Karyawan
+document.getElementById("staffForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const origText = submitBtn.innerText;
+
+  const rowIndex = document.getElementById("sId").value.trim();
+  const fullName = document.getElementById("sName").value.trim();
+  const username = document.getElementById("sUser").value.trim().toLowerCase();
+  const password = document.getElementById("sPass").value;
+  const roleName = document.getElementById("sRole").value;
+  const status = document.getElementById("sStatus").value;
+
+  const ext = (form.querySelector("#tExt")?.value || "+62").trim();
+  const waNum = (form.querySelector("#tWa")?.value || "").trim().replace(/^0+/, "");
+  const fullPhone = waNum ? `${ext} ${waNum}` : "";
+
+  if (!rowIndex && !password) {
+    return alert("Password wajib diisi untuk karyawan baru!");
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.innerText = "Menyimpan...";
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "saveStaff",
+        sessionToken: adminSessionToken,
+        rowIndex: rowIndex || null,
+        fullName: fullName,
+        username: username,
+        password: password,
+        roleName: roleName,
+        phone: fullPhone,
+        status: status
+      })
+    });
+    const data = await res.json();
+
+    if (data.status === "success") {
+      alert(rowIndex ? "Data karyawan berhasil diperbarui!" : "Karyawan baru berhasil ditambahkan!");
+      resetStaffForm();
+      await loadStaffAndRoles();
+    } else {
+      alert(data.message || "Gagal menyimpan data karyawan.");
+    }
+  } catch (err) {
+    alert("Error: " + err.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerText = origText;
+  }
+});
+
+// 7. Hapus Karyawan
+async function deleteStaff(rowIndex, staffName) {
+  if (!confirm(`Yakin ingin menghapus akun karyawan "${staffName}"?`)) return;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "deleteStaff",
+        sessionToken: adminSessionToken,
+        rowIndex: rowIndex
+      })
+    });
+    const data = await res.json();
+
+    if (data.status === "success") {
+      alert("Akun karyawan berhasil dihapus.");
+      if (document.getElementById("sId").value == rowIndex) resetStaffForm();
+      await loadStaffAndRoles();
+    } else {
+      alert(data.message || "Gagal menghapus karyawan.");
+    }
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+
 
     // =========================================================================
     // MANAJEMEN ROLE (ID BERURUTAN, EDIT, ACTIVATE/DEACTIVATE, DELETE)
@@ -2917,7 +3126,7 @@ function escapeHtml(str) {
       orders_edit: "Edit Orders",
       orders_delete: "Hapus Orders",
       catalog_manage: "Katalog & Event",
-      tokens_manage: "Kelola Token",
+      tokens_manage: "Kelola Customer",
       staff_manage: "Kelola Karyawan",
       roles_manage: "Kelola Role"
     };
