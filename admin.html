@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Enterprise Admin Portal - Anna Arief Global Jastip</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- PDF.js untuk Ekstraksi & Render Halaman PDF Katalog -->
-  <script src="https://cloudflare.com" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 
   <style>
     :root {
@@ -532,6 +532,7 @@
         <button id="tab-catalog" onclick="switchView('catalog')" class="btn-dark">🛍️ Katalog</button>
         <button id="tab-events" onclick="switchView('events')" class="btn-dark">🗓️ Event Jastip</button>
         <button id="tab-tokens" onclick="switchView('tokens')" class="btn-dark">👥 List Customer</button>
+        <button id="tab-payments" onclick="switchView('payments')" class="btn-dark">💳 Pembayaran</button>
         <button id="tab-staff" onclick="switchView('staff')" class="btn-dark">👥 Karyawan</button>
         <button id="tab-roles" onclick="switchView('roles')" class="btn-dark">🛡️ Role &amp; Akses</button>
         <div style="width:1px;height:18px;background:rgba(255,255,255,0.1);margin:0 0.15rem;"></div>
@@ -550,6 +551,7 @@
         <button id="m-tab-catalog" onclick="switchView('catalog'); toggleMobileMenu(false)" class="btn-dark">🛍️ Katalog</button>
         <button id="m-tab-events" onclick="switchView('events'); toggleMobileMenu(false)" class="btn-dark">🗓️ Event Jastip</button>
         <button id="m-tab-tokens" onclick="switchView('tokens'); toggleMobileMenu(false)" class="btn-dark">👥 List Customer</button>
+        <button id="m-tab-payments" onclick="switchView('payments'); toggleMobileMenu(false)" class="btn-dark">💳 Pembayaran</button>
         <button id="m-tab-staff" onclick="switchView('staff'); toggleMobileMenu(false)" class="btn-dark">👥 Karyawan</button>
         <button id="m-tab-roles" onclick="switchView('roles'); toggleMobileMenu(false)" class="btn-dark">🛡️ Role &amp; Akses</button>
         <button onclick="adminLogout(); toggleMobileMenu(false)" class="btn-red">🚪 Logout</button>
@@ -723,7 +725,7 @@
         </div>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" style="position:relative;z-index:1;">
         <table>
           <thead>
             <tr>
@@ -745,7 +747,7 @@
     </section>
 
     <!-- 4. KATALOG SECTION (EXTRACT FOTO + EXTRACT PDF + AUTO CROP KE GOOGLE DRIVE) -->
-    <section id="view-catalog" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+    <section id="view-catalog" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;position:relative;z-index:30;overflow:visible;">
       <div class="card">
         <div class="section-header" style="margin-bottom:0.85rem;">
           <div>
@@ -757,17 +759,14 @@
 
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
           <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
-            <button onclick="openCatalogModal()" class="btn-gold" style="width:auto;">+ Tambah Manual</button>
-
-            <label class="btn-dark" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;border-color:var(--border-gold);color:var(--gold-light);background:rgba(212,175,55,0.08);">
-              🖼️ Extract Foto + Crop Produk (AI)
-              <input type="file" id="geminiCatalogInput" accept="image/*" onchange="handleGeminiCatalogUpload(event)" class="hidden">
-            </label>
-
-            <label class="btn-dark" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;border-color:rgba(96,165,250,0.4);color:#93c5fd;background:rgba(30,58,138,0.25);">
-              📄 Extract PDF + Crop Produk (AI)
-              <input type="file" id="geminiPdfInput" accept="application/pdf" onchange="handlePdfCatalogUpload(event)" class="hidden">
-                          </label>
+            <div class="catalog-action-menu" style="position:relative;display:inline-block;z-index:500;">
+              <button type="button" class="btn-gold" onclick="toggleCatalogActionMenu()">＋ Tambah / Extract Katalog ▾</button>
+              <div id="catalogActionDropdown" class="hidden" style="position:absolute;z-index:9999;top:calc(100% + 6px);left:0;min-width:245px;padding:.45rem;background:#171717;border:1px solid #57534e;border-radius:.7rem;box-shadow:0 12px 30px #0009;">
+                <button type="button" class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0" onclick="openCatalogModal();toggleCatalogActionMenu(false)">＋ Tambah Produk Manual</button>
+                <label class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0;display:block;cursor:pointer">🖼️ Extract Foto + Crop AI<input type="file" id="geminiCatalogInput" accept="image/*" onchange="handleGeminiCatalogUpload(event)" class="hidden"></label>
+                <label class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0;display:block;cursor:pointer">📄 Extract PDF + Crop AI<input type="file" id="geminiPdfInput" accept="application/pdf" onchange="handlePdfCatalogUpload(event)" class="hidden"></label>
+              </div>
+            </div>
             <span id="geminiScanStatus" style="font-size:0.76rem;color:#f6e29f;font-weight:600;"></span>
           </div>
 
@@ -794,7 +793,8 @@
               <th>Kategori</th>
               <th>Negara &amp; Event</th>
               <th>Tipe Jastip</th>
-              <th>Harga</th>
+              <th>Harga Barang</th>
+              <th>Jastip Fee</th>
               <th>Jumlah Terjual</th>
               <th>Aksi</th>
             </tr>
@@ -869,7 +869,7 @@
         <div class="section-header">
           <div>
             <h3 class="section-title" style="color:#f6e29f;">👥 Tambah Akun Customer</h3>
-            <p class="section-sub">Buat kode akses unik beserta skema tarif jastip untuk pelanggan</p>
+            <p class="section-sub">Buat akun customer. Seluruh fee jastip ditentukan per produk katalog.</p>
           </div>
         </div>
         <form id="genTokenForm" class="grid-5" style="align-items:end;">
@@ -893,17 +893,7 @@
             <label>Negara Jastip</label>
             <input type="text" id="tCountry" list="countryOptions" value="Indonesia" class="input">
           </div>
-          <div>
-            <label>Tipe Jastip &amp; Tarif</label>
-            <div style="display:grid;grid-template-columns:1fr 95px;gap:0.35rem;">
-              <select id="tType" class="input">
-                <option value="Per Piece">Per Piece</option>
-                <option value="Per Kg">Per Kg</option>
-                <option value="Per Percentage">Per %</option>
-              </select>
-              <input type="number" id="tFee" required value="50000" step="any" class="input">
-            </div>
-          </div>
+          <div style="grid-column:1/-1;color:#a1a1aa;font-size:.8rem;">Fee jastip tidak diatur pada customer. Semua fee mengikuti konfigurasi masing-masing produk katalog.</div>
           <div>
             <button type="submit" class="btn-gold" style="width:100%;">+ Buat Customer</button>
           </div>
@@ -911,9 +901,12 @@
       </div>
 
       <div class="card space-y">
-        <div class="section-header"><div><h3 class="section-title" style="color:#f6e29f;">💳 Konfigurasi Pembayaran</h3><p class="section-sub">QRIS GoPay Merchant dan detail transfer bank. QRIS dapat diunggah kemudian.</p></div></div>
+        <div class="section-header"><div><h3 class="section-title" style="color:#f6e29f;">💳 Konfigurasi Pembayaran</h3><p class="section-sub">Metode pembayaran aktif yang akan ditampilkan kepada customer.</p></div></div>
+        <div id="paymentConfigSummary" class="grid-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem;margin:.75rem 0 1rem;">
+          <div class="card" style="padding:1rem;color:#a1a1aa;">Memuat konfigurasi pembayaran...</div>
+        </div>
         <form id="paymentConfigForm" class="grid-3" style="align-items:end;">
-          <div><label>Nama Merchant GoPay</label><input id="payMerchantName" class="input" placeholder="Anna Arief Global Jastip"></div>
+          <div><label>Nama Merchant QR Pembayaran</label><input id="payMerchantName" class="input" placeholder="Anna Arief Global Jastip"></div>
           <div><label>Upload Gambar QRIS</label><input id="payQrisFile" type="file" accept="image/*" class="input"></div>
           <div><label>Nama Bank</label><input id="payBankName" class="input" placeholder="BCA / Mandiri / BNI"></div>
           <div><label>Nama Pemilik Rekening</label><input id="payAccountName" class="input"></div>
@@ -924,6 +917,9 @@
           <div><button type="submit" class="btn-gold" style="width:100%;">Simpan Konfigurasi</button></div>
         </form>
         <p style="font-size:.7rem;color:#a1a1aa;">QRIS langsung dari GoPay Merchant tidak otomatis diverifikasi oleh website. Admin memeriksa bukti dan mengubah status pembayaran secara manual.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem"><strong>Daftar Transaksi & Bukti Pembayaran</strong><button type="button" class="btn-dark" onclick="loadAdminTransactions()">↻ Muat Transaksi</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Transaksi</th><th>Customer</th><th>Order</th><th>Nominal</th><th>Metode</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminTransactionsBody"><tr><td colspan="8">Klik Muat Transaksi.</td></tr></tbody></table></div>
+        <div id="customerDetailModal" class="modal-backdrop hidden" style="position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:1rem"><div class="card" style="width:min(850px,100%);max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Detail Customer</h3><button class="btn-dark" onclick="document.getElementById('customerDetailModal').classList.add('hidden')">Tutup ✕</button></div><div id="customerDetailContent"></div></div></div>
       </div>
 
       <div class="card" style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
@@ -963,6 +959,8 @@
       </div>
     </section>
 
+    <section id="view-payments" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;"><div id="paymentConfigMount"></div></section>
+
     <!-- 7. KARYAWAN SECTION -->
     <section id="view-staff" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
       <div class="card">
@@ -979,7 +977,7 @@
           <div><label>Password (Kosongkan jika tetap)</label><input type="password" id="sPass" placeholder="••••••••" class="input"></div>
           <div><label>Role Karyawan *</label><select id="sRole" class="input"></select></div>
           <div style="display:grid;grid-template-columns:90px 1fr;gap:0.35rem;">
-              <select id="tExt" class="input">
+              <select id="sExt" class="input">
                 <option value="+62">🇮🇩 +62</option>
                 <option value="+81">🇯🇵 +81</option>
                 <option value="+65">🇸🇬 +65</option>
@@ -988,7 +986,7 @@
                 <option value="+1">🇺🇸 +1</option>
                 <option value="+49">🇩🇪 +49</option>
               </select>
-              <input type="tel" id="tWa" required placeholder="8123456789" class="input">
+              <input type="tel" id="sWa" required placeholder="8123456789" class="input">
           </div>
           <div style="display:flex;gap:0.45rem;">
             <div style="flex:1;">
@@ -998,6 +996,17 @@
             <button type="submit" class="btn-gold" style="align-self:flex-end;">Simpan</button>
             <button type="button" onclick="document.getElementById('staffForm').reset()" class="btn-dark" style="align-self:flex-end;">Reset</button>
           </div>
+        </form>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3 class="section-title" style="color:#f6e29f;margin-bottom:.75rem;">🕒 Input Absensi Manual</h3>
+        <form id="attendanceManualForm" class="grid-3" style="align-items:end;">
+          <div><label>Karyawan *</label><select id="attStaffId" class="input" required><option value="">Pilih karyawan</option></select></div>
+          <div><label>Tanggal *</label><input id="attDate" type="date" class="input" required></div>
+          <div><label>Jam Masuk *</label><input id="attClockIn" type="time" class="input" required></div>
+          <div><label>Status *</label><select id="attStatus" class="input"><option value="Hadir">Hadir</option><option value="Terlambat">Terlambat</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Alpha">Alpha</option></select></div>
+          <div><label>Catatan (opsional)</label><input id="attNote" type="text" class="input" placeholder="Catatan absensi"></div>
+          <button type="submit" class="btn-gold">Simpan Absensi</button>
         </form>
       </div>
       <div class="table-wrap">
@@ -1137,6 +1146,14 @@
             <label>Harga Barang *</label>
             <input type="number" id="catPrice" required step="any" placeholder="150000" class="input">
           </div>
+          <div>
+            <label>Jastip Fee Type</label>
+            <select id="catFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option></select>
+          </div>
+          <div>
+            <label>Jastip Fee *</label>
+            <input type="number" id="catFee" min="0" step="any" value="0" required class="input">
+          </div>
         </div>
         <div>
           <label>Foto Produk (Upload ke Google Drive)</label>
@@ -1259,6 +1276,14 @@
           <div>
             <label>Harga Barang *</label>
             <input type="number" id="editCatPrice" min="0" step="any" required class="input">
+          </div>
+          <div>
+            <label>Jastip Fee Type</label>
+            <select id="editCatFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option></select>
+          </div>
+          <div>
+            <label>Jastip Fee *</label>
+            <input type="number" id="editCatFee" min="0" step="any" value="0" required class="input">
           </div>
           <div>
             <label>Tipe Jastip</label>
@@ -1506,7 +1531,7 @@
     // 2. NAVIGATION & MOBILE DRAWER
     // =========================================================================
     function switchView(viewName) {
-      const views = ["dashboard", "orders", "catalog", "events", "tokens", "staff", "roles"];
+      const views = ["dashboard", "orders", "catalog", "events", "tokens", "payments", "staff", "roles"];
       views.forEach((v) => {
         const sec = document.getElementById("view-" + v);
         const tab = document.getElementById("tab-" + v);
@@ -1752,11 +1777,14 @@
       const res = await apiCall("adminGetOrders");
       if (res.status === "success") {
         allOrders = Array.isArray(res.orders) ? res.orders : [];
+        ordersCurrentPage = 1;
         renderOrdersTable();
         renderDashboardCharts();
       }
     }
 
+    let ordersCurrentPage = 1;
+    const ordersPageSize = 10;
     function renderOrdersTable() {
       const tbody = document.getElementById("ordersTableBody");
       if (!tbody) return;
@@ -1779,7 +1807,10 @@
 
       const statusOpts = ["Requesting", "Approved", "Purchased", "Finished", "Rejected"];
 
-      filtered.forEach((o) => {
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ordersPageSize));
+      ordersCurrentPage = Math.min(Math.max(1, ordersCurrentPage), totalPages);
+      const pageRows = filtered.slice((ordersCurrentPage - 1) * ordersPageSize, ordersCurrentPage * ordersPageSize);
+      pageRows.forEach((o) => {
         const tr = document.createElement("tr");
 
         const tdId = document.createElement("td");
@@ -1789,8 +1820,11 @@
         tr.appendChild(tdId);
 
         const tdCust = document.createElement("td");
-        const bCust = document.createElement("b");
+        const bCust = document.createElement("a");
+        bCust.href = "javascript:void(0)";
+        bCust.style.color = "#f6e29f";
         bCust.textContent = o.customerName;
+        bCust.onclick = () => openCustomerDetail(o.customerName, o.customerRef || o.TokenCode || "");
         const dPh = document.createElement("div");
         dPh.style.fontSize = "0.72rem";
         dPh.style.color = "#94a3b8";
@@ -1814,8 +1848,11 @@
 
         tr.appendChild(makeCell(o.jastipType || "Per Piece", false));
         tr.appendChild(makeCell(String(o.qty || 1), false));
-        tr.appendChild(makeCell(`${o.currency || "IDR"} ${Number(o.itemPrice || 0).toLocaleString("id-ID")}`, false));
-        tr.appendChild(makeCell(`${o.currency || "IDR"} ${Number(o.flatFee || 0).toLocaleString("id-ID")}`, false));
+        const orderItemPrice = Number(o.catalogPrice ?? o.itemPrice ?? 0);
+        const orderJastipFee = Number(o.catalogFee ?? o.flatFee ?? 0);
+        const feeMode = String(o.catalogFeeType || "").toLowerCase();
+        tr.appendChild(makeCell(`${o.currency || "IDR"} ${orderItemPrice.toLocaleString("id-ID")}`, false));
+        tr.appendChild(makeCell(feeMode.includes("percent") ? `${orderJastipFee}%` : `${o.currency || "IDR"} ${orderJastipFee.toLocaleString("id-ID")}`, false));
 
         const tdTotal = makeCell(`${o.currency || "IDR"} ${Number(o.totalPrice || 0).toLocaleString("id-ID")}`, true);
         tdTotal.style.color = "#f6e29f";
@@ -1867,6 +1904,18 @@
 
         tbody.appendChild(tr);
       });
+      let pager = document.getElementById("ordersPagination");
+      if (!pager) { pager = document.createElement("div"); pager.id = "ordersPagination"; pager.style.cssText = "display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:.75rem"; tbody.closest(".table-wrap").after(pager); }
+      pager.innerHTML = `<span style="font-size:.75rem;color:#a1a1aa">Halaman ${ordersCurrentPage}/${totalPages} • ${filtered.length} orders</span><button class="btn-dark" ${ordersCurrentPage===1?"disabled":""} onclick="ordersCurrentPage--;renderOrdersTable()">Prev</button><button class="btn-dark" ${ordersCurrentPage===totalPages?"disabled":""} onclick="ordersCurrentPage++;renderOrdersTable()">Next</button>`;
+    }
+
+    async function openCustomerDetail(name, ref) {
+      if (!ref) { alert("Customer Ref tidak ditemukan pada order ini."); return; }
+      const modal = document.getElementById("customerDetailModal"); const content = document.getElementById("customerDetailContent");
+      modal.classList.remove("hidden"); content.innerHTML = "Memuat detail customer...";
+      const res = await apiCall("adminGetCustomerDetail", {customerRef:ref});
+      if (res.status !== "success") { content.textContent = res.message || "Gagal memuat detail customer."; return; }
+      const c=res.customer||{}; content.innerHTML = `<p><strong>${escapeHtml(c.customerName)}</strong> • @${escapeHtml(c.username)}<br>${escapeHtml(c.phone)} • ${escapeHtml(c.address)}<br>Status pembayaran: <b>${escapeHtml(c.paymentStatus)}</b> • Total dibayar: ${Number(c.totalPaid||0).toLocaleString("id-ID")}</p><h4>Orders & Resi</h4>${(res.orders||[]).map(o=>`<div style="padding:.45rem;border-bottom:1px solid #333">${escapeHtml(o.orderId)} — ${escapeHtml(o.itemName)} — ${escapeHtml(o.status)}<br>Nomor resi: <b>${escapeHtml(o.trackingNumber||"Menunggu admin upload")}</b></div>`).join("")||"Belum ada order"}<h4 style="margin-top:.8rem">Transactions & Bukti Bayar</h4>${(res.transactions||[]).map(t=>`<div style="padding:.45rem;border-bottom:1px solid #333">${escapeHtml(t.transactionId)} — ${escapeHtml(t.paymentMethod)} — ${escapeHtml(t.currency)} ${Number(t.amount).toLocaleString("id-ID")} — ${escapeHtml(t.paymentStatus)} ${t.paymentProofUrl?`<a target="_blank" href="${t.paymentProofUrl}">Lihat bukti</a>`:""}</div>`).join("")||"Belum ada transaksi"}`;
     }
 
     async function changeOrderStatus(rowIndex, newStatus) {
@@ -1955,7 +2004,7 @@ function renderCatalogTable(resetPage = false) {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
     if (pagContainer) pagContainer.innerHTML = "";
     return;
   }
@@ -1993,6 +2042,9 @@ function renderCatalogTable(resetPage = false) {
         <td>${escapeHtml(item.jastipType || "Per Piece")}</td>
         <td style="font-weight:700;color:#6ee7b7;">
           ${escapeHtml(item.currency || "IDR")} ${Number(item.price || 0).toLocaleString("id-ID")}
+        </td>
+        <td style="font-weight:700;color:#f6e29f;">
+          ${Number(item.jastipFee || 0).toLocaleString("id-ID")} ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? "%" : escapeHtml(item.currency || "IDR")}
         </td>
         <td>
           <span style="background:rgba(212,175,55,0.12);color:#f6e29f;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.74rem;font-weight:700;">
@@ -2077,6 +2129,8 @@ function openEditCatalogModal(rowIndex) {
   document.getElementById("editCatEvent").value = item.eventName || "-";
   document.getElementById("editCatCurrency").value = item.currency || "IDR";
   document.getElementById("editCatPrice").value = item.price || 0;
+  document.getElementById("editCatFeeType").value = item.jastipFeeType || "Fixed";
+  document.getElementById("editCatFee").value = item.jastipFee || 0;
   document.getElementById("editCatType").value = item.jastipType || "Per Piece";
   document.getElementById("editCatFileInput").value = "";
 
@@ -2121,6 +2175,8 @@ async function submitEditCatalog(e) {
       eventName: document.getElementById("editCatEvent").value.trim() || "-",
       currency: document.getElementById("editCatCurrency").value,
       price: Number(document.getElementById("editCatPrice").value) || 0,
+      jastipFeeType: document.getElementById("editCatFeeType").value,
+      jastipFee: Number(document.getElementById("editCatFee").value) || 0,
       jastipType: document.getElementById("editCatType").value,
       existingPhotoUrl: document.getElementById("editCatExistingPhoto").value,
       imageBase64: editCatalogNewBase64 || ""
@@ -2212,6 +2268,8 @@ function escapeHtml(str) {
           jastipType: document.getElementById("catType").value,
           currency: document.getElementById("catCurrency").value,
           price: Number(document.getElementById("catPrice").value) || 0,
+          jastipFeeType: document.getElementById("catFeeType").value,
+          jastipFee: Number(document.getElementById("catFee").value) || 0,
           startDate: new Date().toISOString().slice(0, 10),
           imageBase64: document.getElementById("catImageBase64").value
         }, 30000);
@@ -2353,7 +2411,7 @@ function escapeHtml(str) {
       try {
         const arrayBuffer = await file.arrayBuffer();
         const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        const maxPages = Math.min(pdfDoc.numPages, 6);
+        const maxPages = pdfDoc.numPages;
         let extractedAllPages = new Array();
 
         for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
@@ -2763,6 +2821,7 @@ function escapeHtml(str) {
       });
       if (res.status === "success") {
         resetEventForm();
+        closeAdminFormModal("eventFormModal");
         loadEvents();
       }
     });
@@ -2777,6 +2836,20 @@ function escapeHtml(str) {
       }
     }
 
+    async function loadAdminTransactions() {
+      const body = document.getElementById("adminTransactionsBody"); if (!body) return;
+      body.innerHTML = `<tr><td colspan="8">Memuat transaksi...</td></tr>`;
+      const res = await apiCall("adminGetTransactions");
+      if (res.status !== "success") { body.innerHTML = `<tr><td colspan="8">${escapeHtml(res.message || "Gagal memuat transaksi")}</td></tr>`; return; }
+      const rows = res.transactions || [];
+      body.innerHTML = rows.length ? rows.map(t => `<tr><td>${escapeHtml(t.transactionId)}<div style="font-size:.7rem;color:#94a3b8">${escapeHtml(t.timestamp)}</div></td><td>${escapeHtml(t.customerName)}<div style="font-size:.7rem">${escapeHtml(t.customerRef)}</div></td><td>${escapeHtml(t.orderIds || "-")}</td><td>${escapeHtml(t.currency)} ${Number(t.amount).toLocaleString("id-ID")}</td><td>${escapeHtml(t.paymentMethod)}</td><td>${t.paymentProofUrl ? `<button class="btn-dark" onclick="openPhotoPreview('${String(t.paymentProofUrl).replace(/'/g,"\\'")}','Bukti ${escapeHtml(t.transactionId)}')">View Foto</button>` : "-"}</td><td>${escapeHtml(t.paymentStatus)}</td><td><button class="btn-green" onclick="verifyTransaction(${t.rowIndex},'Paid')">✓ Paid</button> <button class="btn-red" onclick="verifyTransaction(${t.rowIndex},'Rejected')">Tolak</button></td></tr>`).join("") : `<tr><td colspan="8">Belum ada transaksi.</td></tr>`;
+    }
+    async function verifyTransaction(rowIndex, paymentStatus) {
+      if (!confirm(`Ubah status transaksi menjadi ${paymentStatus}?`)) return;
+      const res = await apiCall("adminUpdateTransaction", {rowIndex, paymentStatus});
+      if (res.status === "success") { await loadAdminTransactions(); alert("Status transaksi diperbarui."); } else alert(res.message || "Gagal memperbarui transaksi.");
+    }
+
     async function loadTokens() {
       loadPaymentConfig();
       const res = await apiCall("getTokens");
@@ -2786,17 +2859,54 @@ function escapeHtml(str) {
       }
     }
 
+    function paymentConfigEnabled(value) {
+      return !(value === false || String(value).toLowerCase() === "false" || String(value) === "0");
+    }
+    function renderPaymentConfigSummary(c = {}) {
+      const mount = document.getElementById("paymentConfigSummary");
+      if (!mount) return;
+      const qrisOn = paymentConfigEnabled(c.qrisEnabled);
+      const bankOn = paymentConfigEnabled(c.bankEnabled);
+      const hasQris = qrisOn && Boolean(c.qrisImageUrl);
+      const hasBank = bankOn && Boolean(c.bankName || c.accountNumber);
+      const hasIban = bankOn && Boolean(c.iban);
+      const esc = value => (typeof escapeHtml === "function"
+        ? escapeHtml(String(value ?? ""))
+        : String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])));
+      const card = (title, status, body) => `<div class="card" style="padding:1rem;min-width:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.65rem;">
+          <strong style="color:#f6e29f;">${title}</strong>
+          <span class="badge ${status ? "badge-active" : "badge-danger"}">${status ? "Aktif" : "Nonaktif / Belum lengkap"}</span>
+        </div>${body}</div>`;
+      const qrisBody = hasQris
+        ? `<div style="font-size:.82rem;margin-bottom:.5rem;">${esc(c.merchantName || "QR Pembayaran")}</div><img src="${esc(c.qrisImageUrl)}" alt="QR Pembayaran aktif" style="display:block;max-width:180px;max-height:180px;object-fit:contain;background:#fff;padding:.4rem;border-radius:.55rem;margin:.25rem auto;">`
+        : `<p style="font-size:.8rem;color:#a1a1aa;">${qrisOn ? "QR belum diunggah." : "Metode QR dinonaktifkan."}</p>`;
+      const bankBody = hasBank
+        ? `<div style="font-size:.82rem;line-height:1.8;"><div>Bank: <strong>${esc(c.bankName || "-")}</strong></div><div>Nama rekening: <strong>${esc(c.accountName || "-")}</strong></div><div>Nomor rekening: <strong>${esc(c.accountNumber || "-")}</strong></div></div>`
+        : `<p style="font-size:.8rem;color:#a1a1aa;">${bankOn ? "Detail rekening belum lengkap." : "Transfer bank dinonaktifkan."}</p>`;
+      const ibanBody = hasIban
+        ? `<div style="font-size:.82rem;line-height:1.8;"><div>IBAN: <strong style="overflow-wrap:anywhere;">${esc(c.iban)}</strong></div><div>Bank: <strong>${esc(c.bankName || "-")}</strong></div><div>Nama pemilik: <strong>${esc(c.accountName || "-")}</strong></div></div>`
+        : `<p style="font-size:.8rem;color:#a1a1aa;">IBAN belum diisi.</p>`;
+      mount.innerHTML = card("QR Pembayaran",hasQris,qrisBody) + card("Transfer Bank",hasBank,bankBody) + card("IBAN",hasIban,ibanBody);
+    }
+
     async function loadPaymentConfig() {
       const res = await apiCall("getPaymentConfig");
       if (res.status !== "success") return;
       const c = res.config || {};
-      document.getElementById("payMerchantName").value = c.merchantName || "";
-      document.getElementById("payBankName").value = c.bankName || "";
-      document.getElementById("payAccountName").value = c.accountName || "";
-      document.getElementById("payAccountNumber").value = c.accountNumber || "";
-      document.getElementById("payIban").value = c.iban || "";
-      document.getElementById("payQrisEnabled").checked = c.qrisEnabled !== "false";
-      document.getElementById("payBankEnabled").checked = c.bankEnabled !== "false";
+      renderPaymentConfigSummary(c);
+      const merchantInput = document.getElementById("payMerchantName");
+      if (merchantInput) merchantInput.value = c.merchantName || "";
+      document.getElementById("payBankName") && (document.getElementById("payBankName").value = c.bankName || "");
+      document.getElementById("payAccountName") && (document.getElementById("payAccountName").value = c.accountName || "");
+      document.getElementById("payAccountNumber") && (document.getElementById("payAccountNumber").value = c.accountNumber || "");
+      document.getElementById("payIban") && (document.getElementById("payIban").value = c.iban || "");
+      const qrisToggle = document.getElementById("payQrisEnabled");
+      const bankToggle = document.getElementById("payBankEnabled");
+      if (qrisToggle) qrisToggle.checked = c.qrisEnabled !== false && c.qrisEnabled !== "false";
+      if (bankToggle) bankToggle.checked = c.bankEnabled !== false && c.bankEnabled !== "false";
+      const preview = document.getElementById("payQrisPreview");
+      if (preview) { preview.src = c.qrisImageUrl || ""; preview.classList.toggle("hidden", !c.qrisImageUrl); }
     }
 
     document.getElementById("paymentConfigForm")?.addEventListener("submit", async (e) => {
@@ -2806,7 +2916,7 @@ function escapeHtml(str) {
       let qrisImageBase64 = "";
       if (file) qrisImageBase64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
       const res = await apiCall("savePaymentConfig", { config, qrisImageBase64 });
-      if (res.status === "success") { alert("Konfigurasi pembayaran berhasil disimpan."); document.getElementById("payQrisFile").value = ""; }
+      if (res.status === "success") { alert("Konfigurasi pembayaran berhasil disimpan."); const qf=document.getElementById("payQrisFile"); if(qf) qf.value = ""; closeAdminFormModal("paymentConfigFormModal"); await loadPaymentConfig(); }
       else alert(res.message || "Gagal menyimpan konfigurasi pembayaran.");
     });
 
@@ -2842,7 +2952,7 @@ function escapeHtml(str) {
         tr.appendChild(tdCode);
 
         tr.appendChild(makeCell(`${t.customerName} (${t.phone})`, false));
-        tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType} (${t.currency} ${Number(t.flatFee || 0).toLocaleString("id-ID")})`, false));
+        tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType || "Per Piece"} • Fee mengikuti produk katalog`, false));
         tr.appendChild(makeCell(`${t.requestCount || 0} Item`, false));
 
         const tdPaid = makeCell(`${t.currency} ${Number(t.totalPaid || 0).toLocaleString("id-ID")}`, true);
@@ -2859,6 +2969,66 @@ function escapeHtml(str) {
 
         const tdAct = document.createElement("td");
         tdAct.style.minWidth = "150px";
+        const editCustomerBtn = document.createElement("button");
+        editCustomerBtn.type = "button";
+        editCustomerBtn.className = "btn-dark";
+        editCustomerBtn.textContent = "Edit Customer";
+        editCustomerBtn.style.marginRight = "5px";
+        editCustomerBtn.addEventListener("click", async () => {
+          const customerName = prompt("Nama customer:", t.customerName || "");
+          if (customerName === null) return;
+          const username = prompt("Username login:", t.username || "");
+          if (username === null) return;
+          const address = prompt("Alamat customer:", t.address || "");
+          if (address === null) return;
+          const phone = prompt("Nomor WhatsApp:", t.phone || "");
+          if (phone === null) return;
+          const country = prompt("Negara jastip:", t.country || "Indonesia");
+          if (country === null) return;
+          const jastipType = prompt("Tipe jastip:", t.jastipType || "Per Piece");
+          if (jastipType === null) return;
+          const currency = prompt("Mata uang:", t.currency || "IDR");
+          if (currency === null) return;
+          const password = prompt("Password baru (kosongkan jika tidak diubah):", "");
+          if (password === null) return;
+          const update = await apiCall("adminUpdateTokenRow", {
+            rowIndex: t.rowIndex, customerName: customerName.trim(), username: username.trim(),
+            address: address.trim(), phone: phone.trim(), country: country.trim(),
+            jastipType: jastipType.trim(), currency: currency.trim(),
+            flatFee: 0, feeValue: 0, ...(password ? { password } : {})
+          });
+          if (update.status === "success") { alert("Data customer berhasil diperbarui."); loadTokens(); }
+          else alert(update.message || "Gagal memperbarui customer. Pastikan backend mendukung field edit customer.");
+        });
+        tdAct.appendChild(editCustomerBtn);
+        const isInactive = stLower.includes("inactive");
+        const statusBtn = document.createElement("button");
+        statusBtn.type = "button";
+        statusBtn.className = isInactive ? "btn-gold" : "btn-dark";
+        statusBtn.textContent = isInactive ? "Aktifkan" : "Nonaktifkan";
+        statusBtn.style.margin = "0 .25rem .25rem 0";
+        statusBtn.addEventListener("click", async () => {
+          const next = isInactive ? "Active" : "Inactive";
+          if (!confirm(`${next === "Active" ? "Aktifkan" : "Nonaktifkan"} customer ${t.customerName}?`)) return;
+          statusBtn.disabled = true;
+          const out = await apiCall("updateCustomerStatus", { rowIndex: t.rowIndex, status: next });
+          if (out.status === "success") loadTokens();
+          else { statusBtn.disabled = false; alert(out.message || "Gagal mengubah status customer."); }
+        });
+        tdAct.appendChild(statusBtn);
+        if (isInactive) {
+          const del = document.createElement("button");
+          del.type = "button"; del.className = "btn-red"; del.textContent = "Hapus Permanen";
+          del.style.margin = "0 .25rem .25rem 0";
+          del.addEventListener("click", async () => {
+            if (!confirm(`Hapus permanen customer ${t.customerName}? Data order terkait tidak ikut dihapus.`)) return;
+            del.disabled = true;
+            const out = await apiCall("deleteDeactivatedCustomer", { rowIndex: t.rowIndex });
+            if (out.status === "success") loadTokens();
+            else { del.disabled = false; alert(out.message || "Customer tidak dapat dihapus. Pastikan backend mendukung penghapusan customer nonaktif."); }
+          });
+          tdAct.appendChild(del);
+        }
         if (t.paymentProofUrl) {
           const proofLink = document.createElement("a");
           proofLink.href = t.paymentProofUrl; proofLink.target = "_blank"; proofLink.rel = "noopener";
@@ -2877,7 +3047,10 @@ function escapeHtml(str) {
           });
           tdAct.appendChild(verifyBtn);
         } else {
-          tdAct.textContent = t.paymentStatus || "Akun customer";
+          const accountInfo = document.createElement("span");
+          accountInfo.textContent = t.paymentStatus || "Akun customer";
+          accountInfo.style.cssText = "display:block;color:#a1a1aa;font-size:.72rem;margin-top:.25rem";
+          tdAct.appendChild(accountInfo);
         }
         tr.appendChild(tdAct);
         tbody.appendChild(tr);
@@ -2894,13 +3067,15 @@ function escapeHtml(str) {
         phoneExt: document.getElementById("tExt").value.trim(),
         whatsapp: document.getElementById("tWa").value.trim(),
         country: document.getElementById("tCountry")?.value.trim() || "Indonesia",
-        jastipType: document.getElementById("tType").value,
-        flatFee: Number(document.getElementById("tFee").value) || 0,
+        jastipType: "Per Piece",
+        flatFee: 0,
+        feeValue: 0,
         currency: "IDR"
       });
       if (res.status === "success") {
         alert(`Customer berhasil dibuat. Username: ${document.getElementById("tUsername").value}`);
         document.getElementById("genTokenForm").reset();
+        closeAdminFormModal("customerFormModal");
         loadTokens();
       }
     });
@@ -2925,14 +3100,14 @@ function splitPhoneNumber(rawPhone) {
 // 1. Load Data Karyawan & Daftar Role dari Server
 async function loadStaffAndRoles() {
   const tbody = document.getElementById("staffTableBody");
-  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#a1a1aa;padding:1rem;">Memuat data karyawan...</td></tr>`;
+  if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#a1a1aa;padding:1rem;">Memuat data karyawan...</td></tr>`;
 
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "getStaffAndRoles",
-        sessionToken: adminSessionToken
+        sessionToken: sessionToken
       })
     });
     const data = await res.json();
@@ -2940,8 +3115,12 @@ async function loadStaffAndRoles() {
     if (data.status === "success") {
       staffList = data.users || [];
       availableRoles = data.roles || [];
+      allStaff = staffList;
+      allRolesData = availableRoles;
       populateStaffRoleDropdown();
       renderStaffTable();
+      populateAttendanceStaffDropdown();
+      renderRolesTable(availableRoles);
     } else {
       alert(data.message || "Gagal memuat data karyawan.");
     }
@@ -2969,7 +3148,8 @@ function populateStaffRoleDropdown() {
 // 3. Render Tabel Daftar Karyawan
 function renderStaffTable() {
   const tbody = document.getElementById("staffTableBody");
-  if (!staffList.length) {
+  if (!tbody) return;
+  if (!Array.isArray(staffList) || !staffList.length) {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#71717a;padding:1rem;">Belum ada data karyawan.</td></tr>`;
     return;
   }
@@ -3015,8 +3195,8 @@ function editStaff(rowIndex) {
   document.getElementById("sStatus").value = staff.status || "Active";
 
   const phoneParts = splitPhoneNumber(staff.phone);
-  const extEl = form.querySelector("#tExt");
-  const waEl = form.querySelector("#tWa");
+  const extEl = form.querySelector("#sExt");
+  const waEl = form.querySelector("#sWa");
   if (extEl) extEl.value = phoneParts.ext;
   if (waEl) waEl.value = phoneParts.number;
 
@@ -3044,8 +3224,8 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
   const roleName = document.getElementById("sRole").value;
   const status = document.getElementById("sStatus").value;
 
-  const ext = (form.querySelector("#tExt")?.value || "+62").trim();
-  const waNum = (form.querySelector("#tWa")?.value || "").trim().replace(/^0+/, "");
+  const ext = (form.querySelector("#sExt")?.value || "+62").trim();
+  const waNum = (form.querySelector("#sWa")?.value || "").trim().replace(/^0+/, "");
   const fullPhone = waNum ? `${ext} ${waNum}` : "";
 
   if (!rowIndex && !password) {
@@ -3060,7 +3240,7 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
       method: "POST",
       body: JSON.stringify({
         action: "saveStaff",
-        sessionToken: adminSessionToken,
+        sessionToken: sessionToken,
         rowIndex: rowIndex || null,
         fullName: fullName,
         username: username,
@@ -3075,6 +3255,7 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
     if (data.status === "success") {
       alert(rowIndex ? "Data karyawan berhasil diperbarui!" : "Karyawan baru berhasil ditambahkan!");
       resetStaffForm();
+      closeAdminFormModal("staffFormModal");
       await loadStaffAndRoles();
     } else {
       alert(data.message || "Gagal menyimpan data karyawan.");
@@ -3087,6 +3268,44 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
   }
 });
 
+// Absensi dicatat manual dari halaman Karyawan.
+function populateAttendanceStaffDropdown() {
+  const select = document.getElementById("attStaffId");
+  if (!select) return;
+  const previous = select.value;
+  select.innerHTML = `<option value="">Pilih karyawan</option>` + (staffList || []).filter(s => String(s.status || "Active").toLowerCase() === "active").map(s => `<option value="${s.userId || s.staffId || s.rowIndex}">${s.fullName || s.name}</option>`).join("");
+  if (previous) select.value = previous;
+  const dateEl = document.getElementById("attDate");
+  if (dateEl && !dateEl.value) dateEl.value = new Date().toLocaleDateString("en-CA");
+  const timeEl = document.getElementById("attClockIn");
+  if (timeEl && !timeEl.value) timeEl.value = new Date().toTimeString().slice(0,5);
+}
+document.getElementById("attendanceManualForm")?.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const btn = this.querySelector('button[type="submit"]');
+  btn.disabled = true; btn.textContent = "Menyimpan...";
+  try {
+    const result = await apiCall("saveAttendance", {
+      staffRef: document.getElementById("attStaffId").value,
+      date: document.getElementById("attDate").value,
+      clockIn: document.getElementById("attClockIn").value,
+      status: document.getElementById("attStatus").value,
+      note: document.getElementById("attNote").value.trim()
+    });
+    if (result.status !== "success") {
+      const serverMessage = result.message || "Gagal menyimpan absensi.";
+      if (/Action (tidak dikenali|belum didukung).*saveAttendance/i.test(serverMessage)) {
+        throw new Error("Backend Apps Script yang aktif belum memuat fitur saveAttendance. Perbarui Code.gs, simpan, lalu deploy versi baru Web App dan pastikan API_URL memakai URL deployment tersebut.");
+      }
+      throw new Error(serverMessage);
+    }
+    alert("Absensi berhasil disimpan.");
+    document.getElementById("attNote").value = "";
+    await loadDashboardData();
+  } catch (err) { alert("Gagal menyimpan absensi: " + err.message); }
+  finally { btn.disabled = false; btn.textContent = "Simpan Absensi"; }
+});
+
 // 7. Hapus Karyawan
 async function deleteStaff(rowIndex, staffName) {
   if (!confirm(`Yakin ingin menghapus akun karyawan "${staffName}"?`)) return;
@@ -3096,7 +3315,7 @@ async function deleteStaff(rowIndex, staffName) {
       method: "POST",
       body: JSON.stringify({
         action: "deleteStaff",
-        sessionToken: adminSessionToken,
+        sessionToken: sessionToken,
         rowIndex: rowIndex
       })
     });
@@ -3105,6 +3324,7 @@ async function deleteStaff(rowIndex, staffName) {
     if (data.status === "success") {
       alert("Akun karyawan berhasil dihapus.");
       if (document.getElementById("sId").value == rowIndex) resetStaffForm();
+      closeAdminFormModal("staffFormModal");
       await loadStaffAndRoles();
     } else {
       alert(data.message || "Gagal menghapus karyawan.");
@@ -3132,7 +3352,7 @@ async function deleteStaff(rowIndex, staffName) {
     };
 
     function renderRolesTable(roles = allRolesData) {
-      allRolesData = Array.isArray(roles) ? roles : [];
+      allRolesData = Array.isArray(roles) ? roles : (Array.isArray(availableRoles) ? availableRoles : []);
       const tbody = document.getElementById("rolesTableBody");
       if (!tbody) return;
 
@@ -3236,6 +3456,7 @@ async function deleteStaff(rowIndex, staffName) {
         const res = await apiCall("saveRole", payload);
         if (res.status === "success") {
           resetRoleForm();
+          closeAdminFormModal("roleFormModal");
           if (typeof loadStaffAndRoles === "function") await loadStaffAndRoles();
         } else {
           alert(res.message || "Gagal menyimpan role.");
@@ -3283,6 +3504,7 @@ async function deleteStaff(rowIndex, staffName) {
         const res = await apiCall("deleteRole", { rowIndex: Number(rowIndex) });
         if (res.status === "success") {
           resetRoleForm();
+          closeAdminFormModal("roleFormModal");
           if (typeof loadStaffAndRoles === "function") await loadStaffAndRoles();
         } else {
           alert(res.message || "Gagal menghapus role.");
@@ -3304,6 +3526,73 @@ async function deleteStaff(rowIndex, staffName) {
       }
       return td;
     }
+  </script>
+
+
+
+
+  <script>
+    // UI completion: move create/edit forms into reusable popup dialogs.
+    function toggleCatalogActionMenu(force) {
+      const el = document.getElementById('catalogActionDropdown');
+      const trigger = document.querySelector('.catalog-action-menu > button');
+      if (!el || !trigger) return;
+      const open = typeof force === 'boolean' ? force : el.classList.contains('hidden');
+      if (!open) { el.classList.add('hidden'); return; }
+      if (el.parentElement !== document.body) document.body.appendChild(el);
+      const r = trigger.getBoundingClientRect();
+      el.classList.remove('hidden');
+      el.style.cssText += ';position:fixed!important;z-index:2147483000!important;left:'+Math.max(8,Math.min(r.left,innerWidth-300))+'px;top:'+Math.min(r.bottom+6,innerHeight-12)+'px;min-width:'+Math.max(r.width,245)+'px;max-width:min(92vw,360px);max-height:70vh;overflow:auto;';
+    }
+    function openAdminFormModal(id, title) {
+      const modal = document.getElementById(id); if (!modal) return;
+      const heading = modal.querySelector('[data-modal-title]'); if (heading) heading.textContent = title || heading.textContent;
+      modal.classList.remove('hidden');
+    }
+    function closeAdminFormModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+    function buildAdminFormModal(formId, modalId, title, buttonLabel, editTitle) {
+      const form = document.getElementById(formId); if (!form || document.getElementById(modalId)) return;
+      const host = form.parentElement;
+      const modal = document.createElement('div'); modal.id = modalId; modal.className = 'modal-backdrop hidden';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto';
+      const panel = document.createElement('div'); panel.className='card'; panel.style.cssText='width:min(850px,100%);max-height:92vh;overflow:auto;position:relative';
+      const head = document.createElement('div'); head.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem';
+      const h = document.createElement('h3'); h.textContent=title; h.dataset.modalTitle='1';
+      const close = document.createElement('button'); close.type='button'; close.className='btn-dark'; close.textContent='Tutup ✕'; close.onclick=()=>closeAdminFormModal(modalId);
+      head.append(h,close); panel.append(head,form); modal.append(panel); modal.addEventListener('click',e=>{if(e.target===modal)closeAdminFormModal(modalId)}); document.body.append(modal);
+      const trigger=document.createElement('button'); trigger.type='button'; trigger.className='btn-gold'; trigger.textContent=buttonLabel; trigger.onclick=()=>{ if(formId==='eventForm')resetEventForm(); if(formId==='staffForm')resetStaffForm(); if(formId==='roleForm')resetRoleForm(); openAdminFormModal(modalId,title); };
+      const section=host.closest('section');
+      const sectionHead=section?.querySelector('.section-header');
+      if(sectionHead) sectionHead.append(trigger); else host.insertBefore(trigger,form);
+      form.addEventListener('submit',()=>{ /* submit handlers close on successful save below */ });
+      return {modal,trigger};
+    }
+    function enhanceAdminForms() {
+      // Payment configuration and transaction register get a dedicated navigation page.
+      const paymentForm=document.getElementById('paymentConfigForm');
+      const paymentCard=paymentForm?.closest('.card');
+      const mount=document.getElementById('paymentConfigMount');
+      if(paymentCard && mount && !mount.contains(paymentCard)) mount.appendChild(paymentCard);
+      const customerModal=document.getElementById('customerDetailModal'); if(customerModal && customerModal.parentElement!==document.body) document.body.appendChild(customerModal);
+      buildAdminFormModal('eventForm','eventFormModal','Tambah / Edit Event','＋ Tambah Event');
+      buildAdminFormModal('genTokenForm','customerFormModal','Tambah Customer','＋ Tambah Customer');
+      buildAdminFormModal('staffForm','staffFormModal','Tambah / Edit Karyawan','＋ Tambah Karyawan');
+      buildAdminFormModal('roleForm','roleFormModal','Tambah / Edit Role & Akses','＋ Tambah Role');
+      buildAdminFormModal('paymentConfigForm','paymentConfigFormModal','Edit Konfigurasi Pembayaran','＋ Edit Konfigurasi Pembayaran');
+      const qrisFile=document.getElementById('payQrisFile');
+      if(qrisFile && !document.getElementById('payQrisPreview')) { const img=document.createElement('img'); img.id='payQrisPreview'; img.alt='QR Pembayaran'; img.className='hidden'; img.style.cssText='max-width:220px;max-height:220px;object-fit:contain;border:1px solid #52525b;border-radius:.7rem;padding:.35rem;margin-top:.5rem;background:white'; qrisFile.parentElement.appendChild(img); }
+      qrisFile?.addEventListener('change',()=>{const f=qrisFile.files?.[0];const img=document.getElementById('payQrisPreview');if(f&&img){img.src=URL.createObjectURL(f);img.classList.remove('hidden');}});
+      // Existing inline edit handlers now open the matching popup after populating the form.
+      const oldEditStaff=window.editStaff; window.editStaff=function(row){if(typeof oldEditStaff==='function') oldEditStaff(row);openAdminFormModal('staffFormModal','Edit Karyawan');};
+      const oldEditRole=window.editRoleRow; window.editRoleRow=function(row){if(typeof oldEditRole==='function') oldEditRole(row);openAdminFormModal('roleFormModal','Edit Role & Akses');};
+      const oldResetEvent=window.resetEventForm; window.resetEventForm=function(){oldResetEvent();};
+      // Event edit action is added to each event row.
+      const oldRenderEvents=window.renderEventsTable;
+      if(oldRenderEvents && !window.__eventEditWrapped){ window.renderEventsTable=function(){oldRenderEvents(); document.querySelectorAll('#eventsTableBody tr').forEach((tr,i)=>{const ev=allEvents[i]; if(!ev)return; const cell=tr.lastElementChild; if(cell && !cell.querySelector('[data-edit-event]')){const b=document.createElement('button');b.type='button';b.className='btn-gold';b.textContent='Edit';b.dataset.editEvent='1';b.style.marginRight='.35rem';b.onclick=()=>{document.getElementById('evId').value=ev.eventId||'';document.getElementById('evId').dataset.rowIndex=ev.rowIndex;document.getElementById('evName').value=ev.eventName||'';document.getElementById('evCountry').value=ev.country||'';document.getElementById('evStart').value=ev.startDate||'';document.getElementById('evEnd').value=ev.endDate||'';document.getElementById('evStatus').value=ev.status||'Open PO';openAdminFormModal('eventFormModal','Edit Event');};cell.insertBefore(b,cell.firstChild);}});}; window.__eventEditWrapped=true; }
+      // Load transactions whenever the dedicated payment page is opened.
+      const originalSwitch=window.switchView; if(typeof originalSwitch==='function') window.switchView=function(v){originalSwitch(v);if(v==='payments'){if(typeof loadPaymentConfig==='function') loadPaymentConfig();if(typeof loadAdminTransactions==='function') loadAdminTransactions();}};
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enhanceAdminForms); else enhanceAdminForms();
   </script>
 
 </body>
