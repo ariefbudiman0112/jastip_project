@@ -1438,6 +1438,93 @@
       return c !== "IDR" && Number(o.fxRate) ? `${fxRaw(value, c)} (${fxRaw(orderIdr(o, value), "IDR")})` : fxFmt(value, c);
     }
 
+    // ===== Auto mata uang & info kurs saat edit / preview extract =====
+    const CURRENCIES = ["IDR","JPY","KRW","SGD","THB","MYR","USD","EUR","CNY","HKD","TWD","AUD","GBP","SAR","VND","PHP","INR","AED","NZD","CAD","TRY"];
+    const COUNTRY_CURRENCY = {
+      "Indonesia":"IDR","Jepang":"JPY","Japan":"JPY","Korea Selatan":"KRW","South Korea":"KRW","Korea":"KRW","Singapura":"SGD","Singapore":"SGD",
+      "Thailand":"THB","Malaysia":"MYR","China":"CNY","Taiwan":"TWD","Hong Kong":"HKD","Australia":"AUD","Amerika Serikat":"USD","United States":"USD","USA":"USD",
+      "Inggris":"GBP","United Kingdom":"GBP","Prancis":"EUR","France":"EUR","Belanda":"EUR","Netherlands":"EUR","Jerman":"EUR","Germany":"EUR",
+      "Italia":"EUR","Italy":"EUR","Spanyol":"EUR","Spain":"EUR","Arab Saudi":"SAR","Saudi Arabia":"SAR","Vietnam":"VND","Filipina":"PHP","Philippines":"PHP",
+      "India":"INR","Uni Emirat Arab":"AED","Selandia Baru":"NZD","Kanada":"CAD","Turki":"TRY"
+    };
+
+    // Mata uang: hasil deteksi AI dulu, kalau kosong ikut negara
+    function autoCurrency(detected, country) {
+      const c = String(detected || "").trim() ? fxCode(detected) : "";
+      return CURRENCIES.includes(c) ? c : (COUNTRY_CURRENCY[country] || "IDR");
+    }
+    // Negara default untuk hasil extract, diselaraskan dengan mata uangnya
+    function autoCountry(currency, detected) {
+      const list = [...document.getElementById("catCountry").options].map((o) => o.value);
+      if (list.includes(detected) && COUNTRY_CURRENCY[detected] === currency) return detected;
+      if (currency === "EUR") return "Jerman";
+      return list.find((n) => COUNTRY_CURRENCY[n] === currency) || "Indonesia";
+    }
+    function rateText(cur) {
+      const c = fxCode(cur);
+      if (c === "IDR") return "";
+      const rate = fxToIdr(1, c);
+      if (rate === null) return `Kurs ${c} belum tersedia`;
+      return `1 ${c} = Rp ${rate.toLocaleString("id-ID", { maximumFractionDigits: rate < 100 ? 4 : 2 })}`;
+    }
+
+    function updateFxInfo(prefix) {
+      const el = (id) => document.getElementById(prefix + id);
+      const box = el("FxInfo");
+      if (!box) return;
+      const c = fxCode(el("Currency").value), price = Number(el("Price").value) || 0;
+      box.classList.toggle("hidden", c === "IDR");
+      if (c === "IDR") return;
+      const rate = fxToIdr(1, c);
+      const margin = Number(FX.margin) || 0;
+      const meta = [margin ? `sudah termasuk margin ${margin}%` : "", FX.date ? `data ${FX.date}` : ""].filter(Boolean).join(", ");
+      box.querySelector("[data-rate]").textContent = `Kurs sekarang: ${rateText(c)}${meta && rate !== null ? ` (${meta})` : ""}`;
+      box.querySelector("[data-total]").textContent = rate === null || !price ? "" : `Harga ${fxRaw(price, c)} ≈ ${fxRaw(price * rate, "IDR")}`;
+      box.querySelector("button").classList.toggle("hidden", el("FeeType").value !== "Kurs" || rate === null);
+    }
+
+    let fxFetchedAt = 0;
+    async function refreshFx() {
+      if (Date.now() - fxFetchedAt < 600000) return;
+      try {
+        const res = await apiCall("getFx", {}, 12000);
+        if (res && res.status === "success" && res.fx) { FX = res.fx; fxFetchedAt = Date.now(); }
+      } catch (err) { console.warn("Gagal memperbarui kurs:", err); }
+    }
+
+    function initFxForms() {
+      ["cat", "editCat"].forEach((prefix) => {
+        const el = (id) => document.getElementById(prefix + id);
+        const select = el("Currency");
+        const current = select.value;
+        CURRENCIES.forEach((c) => { if (![...select.options].some((o) => o.value === c)) select.add(new Option(c, c)); });
+        select.value = current;
+
+        const box = document.createElement("div");
+        box.id = prefix + "FxInfo";
+        box.className = "hidden";
+        box.setAttribute("aria-live", "polite");
+        box.style.cssText = "border:1px solid var(--border-gold);border-radius:0.75rem;padding:0.6rem 0.8rem;font-size:0.8rem;background:rgba(212,175,55,0.06);";
+        box.innerHTML = '<div data-rate style="font-weight:700;"></div><div data-total></div><button type="button" class="btn-dark hidden" style="margin-top:0.4rem;font-size:0.72rem;">Pakai sebagai Fixed Kurs</button>';
+        select.closest(".grid-3").after(box);
+
+        box.querySelector("button").onclick = () => { el("Fee").value = Math.round(fxToIdr(1, select.value) * 10000) / 10000; };
+        ["Currency", "FeeType"].forEach((id) => el(id).addEventListener("change", () => updateFxInfo(prefix)));
+        el("Price").addEventListener("input", () => updateFxInfo(prefix));
+        el("Country").addEventListener("change", () => {
+          const c = COUNTRY_CURRENCY[el("Country").value];
+          if (c) select.value = c;
+          updateFxInfo(prefix);
+        });
+      });
+    }
+    initFxForms();
+
+    function showFxInForm(prefix) {
+      updateFxInfo(prefix);
+      refreshFx().then(() => updateFxInfo(prefix));
+    }
+
     async function apiCall(action, payload = {}, timeoutMs = 25000) {
       if (!API_URL || API_URL.includes("YOUR_DEPLOYED_WEB_APP_ID")) {
         throw new Error("API_URL Web App Apps Script belum diisi.");
@@ -2396,7 +2483,7 @@ function openEditCatalogModal(rowIndex) {
   document.getElementById("editCatName").value = item.itemName || "";
   setCountry_(document.getElementById("editCatCountry"), item.country || "Indonesia");
   document.getElementById("editCatEvent").value = item.eventName || "-";
-  document.getElementById("editCatCurrency").value = item.currency || "IDR";
+  setCountry_(document.getElementById("editCatCurrency"), fxCode(item.currency));
   document.getElementById("editCatPrice").value = item.price || 0;
   document.getElementById("editCatFeeType").value = item.jastipFeeType || "Fixed";
   document.getElementById("editCatFee").value = item.jastipFee || 0;
@@ -2410,6 +2497,7 @@ function openEditCatalogModal(rowIndex) {
   const modal = document.getElementById("editCatalogModal");
   modal.classList.remove("hidden");
   modal.style.display = "flex";
+  showFxInForm("editCat");
 }
 
 function closeEditCatalogModal() {
@@ -2519,6 +2607,7 @@ function escapeHtml(str) {
       document.getElementById("catImageBase64").value = "";
       document.getElementById("catImgPreview").classList.add("hidden");
       document.getElementById("catalogModal").classList.remove("hidden");
+      showFxInForm("cat");
     }
 
     function closeCatalogModal() {
@@ -2653,7 +2742,7 @@ function escapeHtml(str) {
             return;
           }
 
-          document.getElementById("bulkGeminiCountry").value = "Indonesia";
+          await refreshFx();
           geminiDraftItems = await Promise.all(
             rawItems.map(async (it) => {
               const validBox = Array.isArray(it.box2d) && it.box2d.length === 4 ? it.box2d : new Array(50, 50, 950, 950);
@@ -2664,15 +2753,16 @@ function escapeHtml(str) {
                 box2d: validBox,
                 croppedUrl: await cropBoxToDataUrl(compressedBase64, validBox),
                 itemName: it.itemName || "Produk Jastip",
-                country: "Indonesia",
+                country: autoCountry(autoCurrency(it.currency, it.country), it.country),
                 eventName: "",
                 jastipType: "Per Piece",
-                currency: "IDR",
+                currency: autoCurrency(it.currency, it.country),
                 price: Number(it.price) || 0
               };
             })
           );
 
+          syncBulkCountry();
           renderGeminiPreviewTable();
           document.getElementById("geminiPreviewModal").classList.remove("hidden");
         } catch (err) {
@@ -2731,10 +2821,10 @@ function escapeHtml(str) {
                   box2d: validBox,
                   croppedUrl: await cropBoxToDataUrl(pageDataUrl, validBox),
                   itemName: it.itemName || `Produk PDF Hal ${pageNum}`,
-                  country: "Indonesia",
+                  country: autoCountry(autoCurrency(it.currency, it.country), it.country),
                   eventName: "",
                   jastipType: "Per Piece",
-                  currency: "IDR",
+                  currency: autoCurrency(it.currency, it.country),
                   price: Number(it.price) || 0
                 };
               })
@@ -2748,8 +2838,9 @@ function escapeHtml(str) {
           return;
         }
 
-        document.getElementById("bulkGeminiCountry").value = "Indonesia";
         geminiDraftItems = extractedAllPages;
+        await refreshFx();
+        syncBulkCountry();
         renderGeminiPreviewTable();
         document.getElementById("geminiPreviewModal").classList.remove("hidden");
       } catch (err) {
@@ -2845,9 +2936,15 @@ function escapeHtml(str) {
       sel.value = val;
     }
 
+    // Isi "Default Negara" hanya bila semua hasil extract sama
+    function syncBulkCountry() {
+      const names = [...new Set(geminiDraftItems.map((i) => i.country))];
+      document.getElementById("bulkGeminiCountry").value = names.length === 1 ? names[0] : "";
+    }
+
     function applyBulkGeminiCountry() {
       const val = document.getElementById("bulkGeminiCountry").value.trim();
-      geminiDraftItems.forEach((it) => { it.country = val; });
+      geminiDraftItems.forEach((it) => { it.country = val; it.currency = COUNTRY_CURRENCY[val] || it.currency; });
       renderGeminiPreviewTable();
     }
 
@@ -2912,13 +3009,25 @@ function escapeHtml(str) {
         inpCategory.style.marginTop = "0.35rem"; inpCategory.style.minWidth = "150px"; tdName.appendChild(inpCategory);
         tr.appendChild(tdName);
 
+        function showRowFx() {
+          const c = fxCode(it.currency), idr = fxToIdr(it.price, c);
+          rowRate.textContent = rateText(c);
+          rowIdr.textContent = c === "IDR" || idr === null ? "" : "≈ " + fxRaw(idr, "IDR");
+        }
+
         const tdCountry = document.createElement("td");
         const inpCountry = document.createElement("select");
         inpCountry.className = "input";
         inpCountry.style.minWidth = "115px";
         inpCountry.innerHTML = document.getElementById("catCountry").innerHTML;
         setCountry_(inpCountry, it.country || "Indonesia");
-        inpCountry.onchange = () => { geminiDraftItems.at(idx).country = inpCountry.value; };
+        inpCountry.onchange = () => {
+          const item = geminiDraftItems.at(idx);
+          item.country = inpCountry.value;
+          item.currency = COUNTRY_CURRENCY[item.country] || item.currency;
+          setCountry_(inpCurr, item.currency);
+          showRowFx();
+        };
         tdCountry.appendChild(inpCountry);
         tr.appendChild(tdCountry);
 
@@ -2969,10 +3078,13 @@ function escapeHtml(str) {
         const inpCurr = document.createElement("select");
         inpCurr.className = "input";
         inpCurr.style.minWidth = "85px";
-        ["IDR","JPY","USD","SGD","MYR","KRW","THB","CNY","HKD","TWD","AUD","GBP","EUR"].forEach((c) => inpCurr.add(new Option(c, c)));
+        CURRENCIES.forEach((c) => inpCurr.add(new Option(c, c)));
         setCountry_(inpCurr, it.currency || "IDR");
-        inpCurr.onchange = () => { geminiDraftItems.at(idx).currency = inpCurr.value; };
+        inpCurr.onchange = () => { geminiDraftItems.at(idx).currency = inpCurr.value; showRowFx(); };
         tdCurr.appendChild(inpCurr);
+        const rowRate = document.createElement("div");
+        rowRate.style.cssText = "font-size:0.7rem;margin-top:0.25rem;white-space:nowrap;";
+        tdCurr.appendChild(rowRate);
         tr.appendChild(tdCurr);
 
         const tdPrice = document.createElement("td");
@@ -2981,8 +3093,11 @@ function escapeHtml(str) {
         inpPrice.className = "input";
         inpPrice.style.width = "105px";
         inpPrice.value = it.price;
-        inpPrice.onchange = () => { geminiDraftItems.at(idx).price = Number(inpPrice.value); };
+        inpPrice.oninput = () => { geminiDraftItems.at(idx).price = Number(inpPrice.value); showRowFx(); };
         tdPrice.appendChild(inpPrice);
+        const rowIdr = document.createElement("div");
+        rowIdr.style.cssText = "font-size:0.7rem;margin-top:0.25rem;white-space:nowrap;";
+        tdPrice.appendChild(rowIdr);
         tr.appendChild(tdPrice);
 
         const tdStatus = document.createElement("td");
@@ -3009,6 +3124,7 @@ function escapeHtml(str) {
         tr.appendChild(tdDel);
 
         tbody.appendChild(tr);
+        showRowFx();
       });
     }
 
