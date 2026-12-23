@@ -830,7 +830,7 @@
               <th>Nama Barang</th>
               <th>Kategori</th>
               <th>Negara &amp; Event</th>
-              <th>Tipe Jastip</th>
+              <th>Tipe Jastip Fee</th>
               <th>Harga Barang</th>
               <th>Jastip Fee</th>
               <th>Jumlah Terjual</th>
@@ -1163,13 +1163,6 @@
         </div>
         <div class="grid-3">
           <div>
-            <label>Tipe Jastip</label>
-            <select id="catType" class="input">
-              <option value="Per Piece">Per Piece</option>
-              <option value="Per Percentage">Per Percentage (%)</option>
-            </select>
-          </div>
-          <div>
             <label>Mata Uang</label>
             <select id="catCurrency" class="input">
               <option value="IDR" selected>IDR (Rp)</option>
@@ -1187,7 +1180,7 @@
             <input type="number" id="catPrice" required step="any" placeholder="150000" class="input">
           </div>
           <div>
-            <label>Jastip Fee Type</label>
+            <label>Tipe Jastip Fee</label>
             <select id="catFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option></select>
           </div>
           <div>
@@ -1229,10 +1222,10 @@
         </select>
         <label style="margin:0;color:var(--gold-light);">Default Negara:</label>
         <select id="bulkGeminiCountry" class="input" onchange="applyBulkGeminiCountry()" style="width:145px;"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
-        <label style="margin:0;color:var(--gold-light);">Tipe Jastip:</label>
+        <label style="margin:0;color:var(--gold-light);">Tipe Jastip Fee:</label>
         <select id="bulkGeminiType" onchange="applyBulkGeminiType()" class="input" style="width:auto;">
-          <option value="Per Piece">Per Piece</option>
-          <option value="Per Percentage">Per Percentage</option>
+          <option value="Fixed">Fixed</option>
+          <option value="Percent">Persen (%)</option>
         </select>
       </div>
 
@@ -1246,7 +1239,8 @@
               <th>Kategori</th>
               <th>Negara</th>
               <th>Event</th>
-              <th>Tipe Jastip</th>
+              <th>Tipe Jastip Fee</th>
+              <th>Jastip Fee</th>
               <th>Mata Uang</th>
               <th>Harga</th>
               <th>Status</th>
@@ -1323,19 +1317,12 @@
             <input type="number" id="editCatPrice" min="0" step="any" required class="input">
           </div>
           <div>
-            <label>Jastip Fee Type</label>
+            <label>Tipe Jastip Fee</label>
             <select id="editCatFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option></select>
           </div>
           <div>
             <label>Jastip Fee *</label>
             <input type="number" id="editCatFee" min="0" step="any" value="0" required class="input">
-          </div>
-          <div>
-            <label>Tipe Jastip</label>
-            <select id="editCatType" class="input">
-              <option value="Per Piece">Per Piece</option>
-              <option value="Per Percentage">Per Percentage (%)</option>
-            </select>
           </div>
         </div>
 
@@ -1680,6 +1667,17 @@
     function jastipFeeAmount_(o) {
       const qty = Math.max(0.01, Number(o.qty) || 1);
       return Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.itemPrice) || 0) * qty);
+    }
+
+    // Teks fee admin; order persen: "30% × harga = nilai fee" (kurs asing dan rupiah)
+    function adminFeeText_(o) {
+      const fee = jastipFeeAmount_(o);
+      const qty = Math.max(0.01, Number(o.qty) || 1);
+      const base = (Number(o.itemPrice) || 0) * qty;
+      const rate = Number(o.flatFee) || 0;
+      const percent = /percent|persen/i.test(String(o.jastipType)) ||
+        (base > 0 && rate > 0 && Math.abs(fee - base * rate / 100) < 0.01 && Math.abs(fee - rate * qty) > 0.01);
+      return percent ? `${rate}% × ${orderMoney(o, base)} = ${orderMoney(o, fee)}` : orderMoney(o, fee);
     }
 
     function renderDashboardCharts() {
@@ -2066,7 +2064,7 @@
         tr.appendChild(makeCell(String(o.qty || 1), false));
         const orderItemPrice = Number(o.catalogPrice ?? o.itemPrice ?? 0);
         tr.appendChild(makeCell(orderMoney(o, orderItemPrice), false));
-        const tdFee = makeCell(orderMoney(o, jastipFeeAmount_(o)), false);
+        const tdFee = makeCell(adminFeeText_(o), false);
         tr.appendChild(tdFee);
 
         const tdTotal = makeCell(orderMoney(o, o.totalPrice), true);
@@ -2303,12 +2301,12 @@ function renderCatalogTable(resetPage = false) {
           <div style="color:#f6e29f;font-weight:600;">${escapeHtml(item.country || "Indonesia")}</div>
           <div style="font-size:0.72rem;color:#94a3b8;">${escapeHtml(item.eventName || "-")}</div>
         </td>
-        <td>${escapeHtml(item.jastipType || "Per Piece")}</td>
+        <td>${String(item.jastipFeeType).toLowerCase() === "percent" ? "Persen" : "Fixed"}</td>
         <td style="font-weight:700;color:#6ee7b7;">
           ${escapeHtml(fxFmt(item.price, item.currency))}
         </td>
         <td style="font-weight:700;color:#f6e29f;">
-          ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? Number(item.jastipFee || 0) + " %" : escapeHtml(fxFmt(item.jastipFee, item.currency))}
+          ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? escapeHtml(`${Number(item.jastipFee || 0)}% × ${fxFmt(item.price, item.currency)} = ${fxFmt(Number(item.price || 0) * Number(item.jastipFee || 0) / 100, item.currency)}`) : escapeHtml(fxFmt(item.jastipFee, item.currency))}
         </td>
         <td>
           <span style="background:rgba(212,175,55,0.12);color:#f6e29f;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.74rem;font-weight:700;">
@@ -2400,7 +2398,6 @@ function openEditCatalogModal(rowIndex) {
   document.getElementById("editCatPrice").value = item.price || 0;
   document.getElementById("editCatFeeType").value = item.jastipFeeType || "Fixed";
   document.getElementById("editCatFee").value = item.jastipFee || 0;
-  document.getElementById("editCatType").value = item.jastipType || "Per Piece";
   document.getElementById("editCatFileInput").value = "";
   document.getElementById("editCatStatus").value = item.status || "Active";
 
@@ -2448,7 +2445,7 @@ async function submitEditCatalog(e) {
       price: Number(document.getElementById("editCatPrice").value) || 0,
       jastipFeeType: document.getElementById("editCatFeeType").value,
       jastipFee: Number(document.getElementById("editCatFee").value) || 0,
-      jastipType: document.getElementById("editCatType").value,
+      jastipType: "Per Piece",
       status: document.getElementById("editCatStatus").value,
       existingPhotoUrl: document.getElementById("editCatExistingPhoto").value,
       imageBase64: editCatalogNewBase64 || ""
@@ -2553,7 +2550,7 @@ function escapeHtml(str) {
           category: document.getElementById("catCategory").value,
                     country: document.getElementById("catCountry").value.trim() || "Indonesia",
           eventName: document.getElementById("catEvent").value || "-",
-          jastipType: document.getElementById("catType").value,
+          jastipType: "Per Piece",
           status: document.getElementById("catStatus").value,
           currency: document.getElementById("catCurrency").value,
           price: Number(document.getElementById("catPrice").value) || 0,
@@ -2854,7 +2851,7 @@ function escapeHtml(str) {
 
     function applyBulkGeminiType() {
       const val = document.getElementById("bulkGeminiType").value;
-      geminiDraftItems.forEach((it) => { it.jastipType = val; });
+      geminiDraftItems.forEach((it) => { it.jastipFeeType = val; });
       renderGeminiPreviewTable();
     }
 
@@ -2946,16 +2943,24 @@ function escapeHtml(str) {
         const selType = document.createElement("select");
         selType.className = "input";
         selType.style.minWidth = "110px";
-        Array.of("Per Piece", "Per Percentage").forEach((t) => {
-          const opt = document.createElement("option");
-          opt.value = t;
-          opt.textContent = t;
-          if (it.jastipType === t) opt.selected = true;
-          selType.appendChild(opt);
-        });
-        selType.onchange = () => { geminiDraftItems.at(idx).jastipType = selType.value; };
+        selType.add(new Option("Fixed", "Fixed"));
+        selType.add(new Option("Persen (%)", "Percent"));
+        selType.value = it.jastipFeeType || "Fixed";
+        selType.onchange = () => { geminiDraftItems.at(idx).jastipFeeType = selType.value; };
         tdType.appendChild(selType);
         tr.appendChild(tdType);
+
+        const tdFeeVal = document.createElement("td");
+        const inpFee = document.createElement("input");
+        inpFee.type = "number";
+        inpFee.min = "0";
+        inpFee.step = "any";
+        inpFee.className = "input";
+        inpFee.style.width = "90px";
+        inpFee.value = it.jastipFee || 0;
+        inpFee.onchange = () => { geminiDraftItems.at(idx).jastipFee = Number(inpFee.value); };
+        tdFeeVal.appendChild(inpFee);
+        tr.appendChild(tdFeeVal);
 
         const tdCurr = document.createElement("td");
         const inpCurr = document.createElement("select");
@@ -3011,7 +3016,9 @@ function escapeHtml(str) {
         category: i.category || "Other",
         country: i.country || "Indonesia",
         eventName: i.eventName || "-",
-        jastipType: i.jastipType,
+        jastipType: "Per Piece",
+        jastipFeeType: i.jastipFeeType || "Fixed",
+        jastipFee: Number(i.jastipFee) || 0,
         currency: i.currency,
         price: Number(i.price) || 0,
         status: i.status || "Active",
