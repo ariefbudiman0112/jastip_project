@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anna Arief Global Jastip - Customer Portal</title>
@@ -218,12 +219,18 @@
       <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1rem;">Login atau buat akun baru untuk mengelola profil dan pesanan jastip.</p>
       <div style="display:flex;gap:.5rem;margin-bottom:1rem;"><button type="button" id="showLoginBtn" class="btn-gold" onclick="switchAuthForm('login')">Login</button><button type="button" id="showSignupBtn" class="btn-dark" onclick="switchAuthForm('signup')">Sign Up</button></div>
       <form id="TokenLoginForm" class="space-y" style="text-align:left;">
-        <div><label>Username *</label><input type="text" id="inputUsername" required autocomplete="username" class="input"></div>
+        <div id="loginPhoneBox"><label>Nomor HP (WhatsApp) *</label><input type="tel" id="inputUsername" required autocomplete="tel-national" inputmode="numeric" class="input" placeholder="0897477573"></div>
+        <div id="signupNameBox" class="hidden"><label>Nama Lengkap *</label><input type="text" id="signupName" class="input"></div>
         <div><label>Password *</label><input type="password" id="inputPassword" required autocomplete="current-password" class="input"></div>
         <div id="signupFields" class="hidden space-y">
-          <div><label>Nama Lengkap *</label><input type="text" id="signupName" class="input"></div>
-          <div><label>Negara</label><input type="text" id="signupCountry" value="Indonesia" class="input"></div>
-          <div><label>Telepon *</label><div style="display:grid;grid-template-columns:100px 1fr;gap:.4rem;"><select id="signupPhoneExt" class="input"><option>+62</option><option>+1</option><option>+44</option><option>+81</option><option>+82</option><option>+65</option><option>+60</option><option>+66</option><option>+84</option><option>+63</option><option>+61</option><option>+86</option><option>+91</option><option>+971</option><option>+49</option><option>+33</option><option>+39</option><option>+34</option><option>+31</option><option>+55</option><option>+64</option></select><input type="tel" id="signupPhone" class="input"></div></div>
+          <div><label>Negara</label><select id="signupCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select></div>
+          <div><label>Nomor HP WhatsApp *</label>
+            <select id="signupPhoneExt" class="input" aria-label="Kode negara" style="margin-bottom:.4rem;"><option value="+62">Indonesia (+62)</option><option value="+60">Malaysia (+60)</option><option value="+65">Singapura (+65)</option><option value="+81">Jepang (+81)</option><option value="+82">Korea Selatan (+82)</option><option value="+66">Thailand (+66)</option><option value="+84">Vietnam (+84)</option><option value="+63">Filipina (+63)</option><option value="+86">China (+86)</option><option value="+852">Hong Kong (+852)</option><option value="+886">Taiwan (+886)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">Selandia Baru (+64)</option><option value="+1">Amerika Serikat / Kanada (+1)</option><option value="+44">Inggris (+44)</option><option value="+49">Jerman (+49)</option><option value="+33">Prancis (+33)</option><option value="+39">Italia (+39)</option><option value="+34">Spanyol (+34)</option><option value="+31">Belanda (+31)</option><option value="+90">Turki (+90)</option><option value="+966">Arab Saudi (+966)</option><option value="+971">Uni Emirat Arab (+971)</option><option value="+55">Brasil (+55)</option></select>
+            <input type="tel" id="signupPhone" class="input" inputmode="numeric" placeholder="Nomor tanpa kode negara">
+            <button type="button" id="btnSendOtp" class="btn-dark" style="margin-top:.4rem;" onclick="sendSignupOtp()">Kirim OTP WhatsApp</button>
+            <div style="display:flex;gap:.4rem;margin-top:.4rem;"><input type="text" id="signupOtp" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Kode OTP"><button type="button" id="btnCheckOtp" class="btn-gold" onclick="verifySignupOtp()">Verifikasi OTP</button></div>
+            <p id="signupOtpStatus" role="status" style="font-size:.75rem;color:#a1a1aa;margin-top:.3rem;">Nomor belum diverifikasi.</p>
+          </div>
           <div><label>Alamat Pengiriman *</label><textarea id="signupAddress" class="input" rows="3"></textarea></div>
           <p style="font-size:.7rem;color:#a1a1aa;">Password minimal 8 karakter.</p>
         </div>
@@ -256,6 +263,11 @@
             <button type="button" onclick="loadCustomerOrders()" class="btn-dark">↻ Refresh</button>
           </div>
         </div>
+      </div>
+
+      <div id="memberEventCard" class="card space-y">
+        <h2 style="font-size:1.05rem;color:#fbbf24;">🎪 Event &amp; Jadwal Open PO</h2>
+        <div id="memberEventGrid" class="catalog-grid"></div>
       </div>
 
       <!-- 4-PAGE CUSTOMER NAVIGATION TABS -->
@@ -411,7 +423,7 @@
           <div class="pay-box gold">
             <div class="pay-label">Harus Dibayar (Approved)</div>
             <div class="pay-val" id="totalApprovedDisplay">Rp 0</div>
-            <div class="pay-sub">Total tagihan disetujui</div>
+            <div class="pay-sub">Tagihan yang belum dibayar</div>
           </div>
           <div class="pay-box paid">
             <div class="pay-label">Sudah Dibayar</div>
@@ -434,7 +446,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:1rem;"><h3 style="color:#fbbf24;">Pembayaran Pesanan Approved</h3><button type="button" class="btn-dark" onclick="closeCustomerPaymentModal()">Tutup ✕</button></div>
             <div id="paymentEligibleOrders" class="space-y" style="margin-bottom:1rem;"></div>
             <div class="space-y"><div><label>Metode Pembayaran *</label><select id="paymentMethodSelect" class="input" required onchange="showSelectedPaymentMethod()"></select></div>
-              <div><label>Total Pembayaran *</label><input type="number" id="paymentAmount" class="input" min="1" step="1" readonly required></div>
+              <div><label>Total Pembayaran (IDR) *</label><input type="number" id="paymentAmount" class="input" min="1" step="1" readonly required></div>
               <div id="paymentMethodDetails" class="card" style="padding:.75rem;"></div>
               <form id="paymentReceiptForm" class="space-y"><div><label>Upload Bukti Pembayaran *</label><input type="file" id="paymentReceiptFile" accept="image/*" class="input" required><p style="font-size:.68rem;color:#a1a1aa;">Admin akan memeriksa bukti pembayaran sebelum status menjadi Paid.</p></div><button type="submit" class="btn-gold" id="btnUploadReceipt">UPLOAD BUKTI PEMBAYARAN</button></form>
             </div>
@@ -446,7 +458,7 @@
           <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
             <label style="display:inline-flex;align-items:center;gap:0.35rem;margin:0;cursor:pointer;color:#e4e4e7;">
               <input type="checkbox" id="selectAllRequesting" class="order-checkbox" onchange="toggleSelectAllOrders(this.checked)">
-              Pilih Semua (Requesting)
+              Pilih Semua
             </label>
             <button type="button" id="btnBulkDelete" onclick="bulkDeleteSelectedOrders()" class="btn-red" disabled>
               🗑 Hapus Terpilih (<span id="selectedCount">0</span>)
@@ -489,15 +501,8 @@
               </div>
               <div>
                 <label>Nomor WhatsApp Aktif *</label>
-                <div style="display:grid;grid-template-columns:90px 1fr;gap:0.35rem;">
-                  <select id="profPhoneExt" class="input">
-                    <option value="+62">🇮🇩 +62</option>
-                    <option value="+81">🇯🇵 +81</option>
-                    <option value="+65">🇸🇬 +65</option>
-                    <option value="+60">🇲🇾 +60</option>
-                    <option value="+61">🇦🇺 +61</option>
-                    <option value="+1">🇺🇸 +1</option>
-                  </select>
+                <div style="display:grid;grid-template-columns:110px 1fr;gap:0.35rem;">
+                  <select id="profPhoneExt" class="input"><option value="+62">ID +62</option><option value="+60">MY +60</option><option value="+65">SG +65</option><option value="+81">JP +81</option><option value="+82">KR +82</option><option value="+66">TH +66</option><option value="+84">VN +84</option><option value="+63">PH +63</option><option value="+86">CN +86</option><option value="+852">HK +852</option><option value="+886">TW +886</option><option value="+91">IN +91</option><option value="+61">AU +61</option><option value="+64">NZ +64</option><option value="+1">US +1</option><option value="+44">GB +44</option><option value="+49">DE +49</option><option value="+33">FR +33</option><option value="+39">IT +39</option><option value="+34">ES +34</option><option value="+31">NL +31</option><option value="+90">TR +90</option><option value="+966">SA +966</option><option value="+971">AE +971</option><option value="+55">BR +55</option></select>
                   <input type="tel" id="profPhone" required placeholder="8123456789" class="input">
                 </div>
               </div>
@@ -532,18 +537,44 @@
     let activePaymentConfig = {};
     let currentOrders = [];
     let catalogItems = [];
+    let publicItems = []; // halaman depan, tidak ditimpa data login
     let selectedOrderRows = new Set();
+    let customerOrdersPage = 1;
+    const customerOrdersPageSize = 12;
     let selectedPaymentOrderIds = new Set();
 
     // Setup default WhatsApp links
 
 
+    // ===== Konversi mata uang (kurs Frankfurter dari server) =====
+    let FX = { idrPer: { IDR: 1 }, margin: 0, date: "" };
+    function fxCode(c) { const x = String(c || "IDR").trim().toUpperCase(); return x === "RP" ? "IDR" : (x === "YEN" || x === "¥" ? "JPY" : (x === "EURO" ? "EUR" : x)); }
+    // Nilai rupiah dari mata uang asal (margin admin ikut dihitung); null bila kurs belum ada
+    function fxToIdr(amount, cur) {
+      const c = fxCode(cur), n = Number(amount) || 0;
+      if (c === "IDR") return n;
+      return FX.idrPer[c] ? n * FX.idrPer[c] * (1 + (Number(FX.margin) || 0) / 100) : null;
+    }
+    function fxRaw(n, c) {
+      const v = Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: c === "IDR" ? 0 : 2 });
+      return c === "IDR" ? "Rp " + v : v + " " + (c === "EUR" ? "EURO" : c);
+    }
+    // Selain rupiah, tampilkan konversinya di sebelah: 50 EURO (Rp 1.000.000)
+    function fxFmt(amount, cur) {
+      const c = fxCode(cur);
+      if (c === "IDR") return fxRaw(amount, c);
+      const idr = fxToIdr(amount, c);
+      return idr === null ? fxRaw(amount, c) : `${fxRaw(amount, c)} (${fxRaw(idr, "IDR")})`;
+    }
+    // Nilai order memakai kurs order (terkunci sejak Approved)
+    function orderIdr(o, value) { return (Number(value) || 0) * (Number(o.fxRate) || 0); }
+    function orderMoney(o, value) {
+      const c = fxCode(o.currency);
+      return c !== "IDR" && Number(o.fxRate) ? `${fxRaw(value, c)} (${fxRaw(orderIdr(o, value), "IDR")})` : fxFmt(value, c);
+    }
+
     function formatMoney(amount, currencyOverride) {
-      const curr = (currencyOverride || (sessionToken && sessionToken.currency) || "IDR").toUpperCase();
-      const num = Number(amount || 0);
-      if (curr === "IDR" || curr === "RP") return "Rp " + num.toLocaleString("id-ID");
-      if (curr === "JPY" || curr === "YEN" || curr === "¥") return "¥" + num.toLocaleString("ja-JP");
-      return `${curr} ${num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+      return fxFmt(amount, currencyOverride || (sessionToken && sessionToken.currency) || "IDR");
     }
 
     function getDrivePreviewUrl(url) {
@@ -551,7 +582,7 @@
       const raw = String(url).trim();
       if (!raw || raw.includes("{file.getid()}")) return "";
       const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      if (match && match[1]) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
       return /^https?:\/\//i.test(raw) ? raw : "";
     }
 
@@ -621,6 +652,20 @@
       document.getElementById("btnBackToShowcase")?.classList.remove("hidden");
     }
 
+    function renderMemberEvents(events) {
+      const grid = document.getElementById("memberEventGrid");
+      const esc = v => String(v || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+      grid.innerHTML = (events || []).length ? events.map(ev => {
+        const img = ev.photoUrl ? getDrivePreviewUrl(ev.photoUrl) : "";
+        const period = [ev.startDate, ev.endDate].filter(Boolean).join(" s/d ");
+        return `<div class="card">${img ? `<img src="${esc(img)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:.5rem;">` : ""}
+          <span class="badge badge-event">${esc(ev.jastipType)}</span>
+          <h4 style="font-size:.9rem;color:#fff;margin:.35rem 0;">${esc(ev.eventName)}</h4>
+          <div style="font-size:.74rem;color:#d4d4d8;">${esc(ev.country)}${period ? "<br>📅 " + esc(period) : ""}</div>
+          <p style="font-size:.74rem;color:#a1a1aa;">${esc(ev.description)}</p></div>`;
+      }).join("") : `<div style="grid-column:1/-1;color:#71717a;font-size:.8rem;">Belum ada event atau jadwal Open PO.</div>`;
+    }
+
     function showCustomerWorkspace() {
       document.getElementById("sessionLoader")?.classList.add("hidden");
       document.getElementById("publicShowcase")?.classList.add("hidden");
@@ -657,6 +702,7 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (data.fx) FX = data.fx;
         if (data.status === "success" && Array.isArray(data.catalog)) {
           const productRows = data.catalog || [];
           const eventRows = (Array.isArray(data.events) ? data.events : []).map(ev => ({
@@ -669,7 +715,7 @@
             currency: ev.currency || "IDR",
             isEvent: true
           }));
-          catalogItems = productRows.concat(eventRows);
+          publicItems = productRows.concat(eventRows);
         } else if (data.status === "error") {
           console.warn("Showcase API:", data.message || "Gagal memuat katalog.");
         }
@@ -714,12 +760,12 @@
         }
       }
 
-      const categories = [...new Set(catalogItems.map(c => c.category).filter(Boolean))];
+      const categories = [...new Set(publicItems.map(c => c.category).filter(Boolean))];
       const catSel = document.getElementById("pubFilterCategory");
       catSel.innerHTML = `<option value="ALL">Semua Kategori</option>` +
         categories.map(c => `<option value="${c}">${c}</option>`).join("");
 
-      const years = [...new Set(catalogItems.map(c => parseDateParts(c.startDate).year).filter(Boolean))].sort();
+      const years = [...new Set(publicItems.map(c => parseDateParts(c.startDate).year).filter(Boolean))].sort();
       const yearSel = document.getElementById("pubFilterYear");
       const currentYear = String(new Date().getFullYear());
       if (!years.includes(currentYear)) years.push(currentYear);
@@ -807,14 +853,14 @@
           </div>
           <div style="border-top:1px solid #27272a;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
             <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;">${priceText}</div>
-            ${isEvent ? `<span style="font-size:.72rem;color:#a1a1aa;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#d4d4d8;">Harga barang: ${priceText}<br>Fee jastip: ${Number(c.jastipFee || 0).toLocaleString("id-ID")}${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? "%" : " " + (c.currency || "IDR")}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
+            ${isEvent ? `<span style="font-size:.72rem;color:#a1a1aa;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#d4d4d8;">Harga barang: ${priceText}<br>Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
           </div>
         </div>
       `;
     }
 
     function renderPublicShowcase() {
-      const filtered = filterShowcaseItems(catalogItems);
+      const filtered = filterShowcaseItems(publicItems);
 
       // 1. Section Event
       const events = filtered.filter(c =>
@@ -929,12 +975,13 @@
       const catalogId = document.getElementById("selectedCatalogId")?.value || "";
       const selectedPrice = Number(document.getElementById("requestItemPrice")?.value || 0);
       if (catalogId) {
+        const itemCurr = (catalogItems.find(i => String(i.catalogId) === catalogId) || {}).currency || curr;
         const fee = Number(document.getElementById("selectedCatalogFee")?.value || 0);
         const mode = String(document.getElementById("selectedCatalogFeeType")?.value || "Fixed").toLowerCase();
         const feeTotal = mode.includes("percent") ? selectedPrice * q * fee / 100 : fee * q;
         document.getElementById("estFlatFee").value = mode.includes("percent")
-          ? `${fee}% (${formatMoney(feeTotal, curr)})`
-          : formatMoney(feeTotal, curr);
+          ? `${fee}% (${formatMoney(feeTotal, itemCurr)})`
+          : formatMoney(feeTotal, itemCurr);
         return;
       }
 
@@ -1007,7 +1054,7 @@
         const match = savedPhone.match(/^\+(\d{1,4})\s*(.*)$/);
         if (match) { savedExt = "+" + match[1]; savedPhone = match[2]; }
       }
-      savedExt = savedExt || "+62";
+      savedExt = "+" + (savedExt.replace(/\D/g, "") || "62");
       if (![...extSelect.options].some(o => o.value === savedExt)) { const option=document.createElement("option"); option.value=savedExt; option.textContent=savedExt; extSelect.add(option); }
       extSelect.value = savedExt;
       document.getElementById("profPhone").value = savedPhone;
@@ -1019,31 +1066,65 @@
     let authMode = "login";
     function switchAuthForm(mode) {
       authMode = mode;
-      document.getElementById("signupFields")?.classList.toggle("hidden", mode !== "signup");
-      document.getElementById("signupName").required = mode === "signup";
+      document.getElementById("loginPhoneBox").classList.toggle("hidden", mode === "signup");
+      document.getElementById("inputUsername").required = mode === "login";
       document.getElementById("signupPhone").required = mode === "signup";
+      document.getElementById("signupFields")?.classList.toggle("hidden", mode !== "signup");
+      document.getElementById("signupNameBox").classList.toggle("hidden", mode !== "signup");
+      document.getElementById("signupName").required = mode === "signup";
       document.getElementById("signupAddress").required = mode === "signup";
       document.getElementById("btnVerifyToken").textContent = mode === "signup" ? "BUAT AKUN" : "LOGIN";
       document.getElementById("showLoginBtn").className = mode === "login" ? "btn-gold" : "btn-dark";
       document.getElementById("showSignupBtn").className = mode === "signup" ? "btn-gold" : "btn-dark";
     }
-    async function authenticateCustomer(username, password, isAutoRestore = false) {
+    async function requestEmailOtp(inputId, purpose) {
+      const email = (document.getElementById(inputId)?.value || "").trim().toLowerCase();
+      if (!email) return alert("Masukkan email terlebih dahulu.");
+      try {
+        const res = await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"sendEmailOtp",email,purpose})});
+        const data = await res.json(); alert(data.message || (data.status === "success" ? "OTP terkirim." : "Gagal mengirim OTP."));
+      } catch(e) { alert("Gagal mengirim OTP: " + e.message); }
+    }
+    let signupVerifyToken = "";
+    function resetSignupOtp() { signupVerifyToken = ""; document.getElementById("signupOtpStatus").textContent = "Nomor belum diverifikasi."; document.getElementById("signupOtp").value = ""; }
+    ["signupPhoneExt","signupPhone"].forEach(id => document.getElementById(id).addEventListener("input", resetSignupOtp));
+    // Kode negara mengikuti pilihan Negara, tetap bisa diganti manual
+    document.getElementById("signupCountry").addEventListener("change", (e) => {
+      const opt = [...document.getElementById("signupPhoneExt").options].find(o => o.text.startsWith(e.target.value));
+      if (opt) { document.getElementById("signupPhoneExt").value = opt.value; resetSignupOtp(); }
+    });
+    async function signupOtpRequest(action, buttonId, extra) {
+      const phoneExt = document.getElementById("signupPhoneExt").value, phone = document.getElementById("signupPhone").value.trim();
+      if (!phone) return alert("Masukkan nomor HP terlebih dahulu.");
+      const btn = document.getElementById(buttonId); btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action, phoneExt, phone}, extra))});
+        const data = await res.json();
+        if (data.verifyToken && phone === document.getElementById("signupPhone").value.trim() && phoneExt === document.getElementById("signupPhoneExt").value) { signupVerifyToken = data.verifyToken; document.getElementById("signupOtpStatus").textContent = "✓ Nomor terverifikasi."; }
+        else alert(data.message || "Gagal.");
+      } catch (err) { alert("Error: " + err.message); }
+      finally { btn.disabled = false; }
+    }
+    function sendSignupOtp() { resetSignupOtp(); signupOtpRequest("sendSignupOtp", "btnSendOtp"); }
+    function verifySignupOtp() { signupOtpRequest("verifySignupOtp", "btnCheckOtp", {otp: document.getElementById("signupOtp").value.trim()}); }
+    async function authenticateCustomer(phone, password, isAutoRestore = false) {
       const loader = document.getElementById("sessionLoader");
       const gate = document.getElementById("TokenGate");
       const showcase = document.getElementById("publicShowcase");
       if (isAutoRestore) { showcase.classList.add("hidden"); gate.classList.add("hidden"); loader.classList.remove("hidden"); }
       else { document.getElementById("btnVerifyToken").disabled = true; document.getElementById("btnVerifyToken").textContent = "MEMERIKSA AKUN..."; }
       try {
-        const res = await fetch(SCRIPT_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"customerLogin", username, password})});
+        const res = await fetch(SCRIPT_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"customerLogin", phone, password})});
         const data = await res.json();
+        if (data.fx) FX = data.fx;
         if (data.status === "success") {
           sessionToken = data.Token;
           sessionToken.customerSessionToken = data.customerSessionToken || "";
           activePaymentConfig = data.paymentConfig || {};
           if (Array.isArray(data.catalog)) catalogItems = data.catalog;
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({username, customerSessionToken: sessionToken.customerSessionToken}));
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({phone, customerSessionToken: sessionToken.customerSessionToken}));
           document.getElementById("activeTokenDisplay").textContent = "Customer Account";
-          applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders); renderCustomerTransactions(data.transactions || []); initCustomerCatalogFilters(); renderCustomerCatalog(); showCustomerWorkspace();
+          renderMemberEvents(data.events); applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders); renderCustomerTransactions(data.transactions || []); initCustomerCatalogFilters(); showCustomerWorkspace();
           switchCustomerTab(isProfileComplete() ? "request" : "profile");
         } else { localStorage.removeItem(SESSION_STORAGE_KEY); loader.classList.add("hidden"); gate.classList.remove("hidden"); if(isAutoRestore) showPublicShowcase(); else alert(data.message || "Login gagal."); }
       } catch(err) { loader.classList.add("hidden"); gate.classList.remove("hidden"); if(isAutoRestore) showPublicShowcase(); else alert("Error: " + err.message); }
@@ -1060,23 +1141,25 @@
           try {
             const res = await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"restoreCustomerSession",customerSessionToken:savedSession.customerSessionToken})});
             const data = await res.json();
+            if (data.fx) FX = data.fx;
             if (data.status === "success") {
               sessionToken = Object.assign({},data.Token,{customerSessionToken:data.customerSessionToken || savedSession.customerSessionToken});
               activePaymentConfig=data.paymentConfig||{}; if(Array.isArray(data.catalog)) catalogItems=data.catalog;
-              applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders||[]); renderCustomerTransactions(data.transactions||[]); initCustomerCatalogFilters(); renderCustomerCatalog(); showCustomerWorkspace();
+              renderMemberEvents(data.events); applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders||[]); renderCustomerTransactions(data.transactions||[]); initCustomerCatalogFilters(); renderCustomerCatalog(); showCustomerWorkspace();
             } else { localStorage.removeItem(SESSION_STORAGE_KEY); document.getElementById("sessionLoader")?.classList.add("hidden"); showPublicShowcase(); }
           } catch(err) { document.getElementById("sessionLoader")?.classList.add("hidden"); showPublicShowcase(); }
-        } else { showTokenGate(); document.getElementById("inputUsername").value=savedSession.username||""; switchAuthForm("login"); }
+        } else { showTokenGate(); document.getElementById("inputUsername").value=savedSession.phone||""; switchAuthForm("login"); }
       } else showPublicShowcase();
     });
     document.getElementById("TokenLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username=document.getElementById("inputUsername").value.trim();
+      const phone=document.getElementById("inputUsername").value.trim();
       const password=document.getElementById("inputPassword").value;
       if(authMode === "signup") {
-        const payload={action:"customerSignup", fullName:document.getElementById("signupName").value.trim(), username, password, phoneExt:document.getElementById("signupPhoneExt").value, phone:document.getElementById("signupPhone").value.trim(), address:document.getElementById("signupAddress").value.trim(), country:document.getElementById("signupCountry").value.trim()};
-        try { const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}); const data=await res.json(); if(data.status==="success"){alert("Akun berhasil dibuat. Silakan login.");switchAuthForm("login");document.getElementById("inputPassword").value="";} else alert(data.message||"Signup gagal."); } catch(err){alert("Error: "+err.message);}
-      } else await authenticateCustomer(username,password,false);
+        if (!signupVerifyToken) return alert("Verifikasi OTP WhatsApp terlebih dahulu.");
+        const payload={action:"customerSignup", fullName:document.getElementById("signupName").value.trim(), password, phoneExt:document.getElementById("signupPhoneExt").value, phone:document.getElementById("signupPhone").value.trim(), verifyToken:signupVerifyToken, address:document.getElementById("signupAddress").value.trim(), country:document.getElementById("signupCountry").value.trim()};
+        try { const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}); const data=await res.json(); if(data.status==="success"){alert("Akun berhasil dibuat. Silakan login.");document.getElementById("inputUsername").value=payload.phone;resetSignupOtp();switchAuthForm("login");document.getElementById("inputPassword").value="";} else alert(data.message||"Signup gagal."); } catch(err){alert("Error: "+err.message);}
+      } else await authenticateCustomer(phone,password,false);
     });
 
     // ==================== SAVE PROFILE ====================
@@ -1090,6 +1173,7 @@
 
       const payload = {
         action: "updateUserDetail",
+        customerSessionToken: sessionToken.customerSessionToken || "",
         TokenCode: sessionToken.TokenCode,
         customerName: document.getElementById("profName").value.trim(),
         phoneExt: document.getElementById("profPhoneExt").value,
@@ -1124,27 +1208,53 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "TokenLogin", TokenCode: sessionToken.TokenCode, customerSessionToken: sessionToken.customerSessionToken })
+          body: JSON.stringify({ action: "restoreCustomerSession", customerSessionToken: sessionToken.customerSessionToken })
         });
         const data = await res.json();
+        if (data.fx) FX = data.fx;
         if (data.status === "success") {
           sessionToken = Object.assign({}, data.Token, { customerSessionToken: sessionToken.customerSessionToken || "" });
           activePaymentConfig = data.paymentConfig || activePaymentConfig;
           if (Array.isArray(data.catalog)) {
-            const eventRows = (Array.isArray(data.events) ? data.events : []).map(ev => ({ ...ev, itemName: ev.eventName || "Event Jastip", category: "Event", jastipType: "Event", photoUrl: ev.posterUrl || ev.photoUrl || "", price: 0, isEvent: true }));
-            catalogItems = data.catalog.concat(eventRows);
+            catalogItems = data.catalog;
           }
+          renderMemberEvents(data.events);
           applyTokenStateUI();
           syncUserDetailUI();
           renderCustomerOrders(data.orders);
           renderCustomerTransactions(data.transactions || []);
-          initCustomerCatalogFilters();
-          renderCustomerCatalog();
+          // Katalog dirender saat tab Katalog pertama kali dibuka (lazy loading).
         }
       } finally { overlay?.classList.add("hidden"); }
     }
 
+    let currentTransactions = [];
+
+    // Tagihan berkurang begitu bukti bayar dikirim; transaksi yang ditolak dihitung lagi.
+    function updatePaymentSummary() {
+      const covered = new Set();
+      let waiting = 0;
+      currentTransactions.forEach(t => {
+        const st = String(t.paymentStatus || "").toLowerCase();
+        if (st === "rejected") return;
+        String(t.orderIds || "").split(",").forEach(id => covered.add(id.trim()));
+        if (st !== "paid") waiting += fxToIdr(t.amount, t.currency) || 0;
+      });
+      const due = currentOrders.reduce((sum, o) =>
+        ["approved", "purchased", "finished"].includes(String(o.status || "").toLowerCase()) && !covered.has(String(o.orderId))
+          ? sum + orderIdr(o, o.totalPrice) : sum, 0);
+      document.getElementById("totalApprovedDisplay").innerText = formatMoney(due, "IDR");
+      document.getElementById("totalUnpaidDisplay").innerText = formatMoney(due, "IDR");
+      document.getElementById("miniUnpaidVal").innerText = formatMoney(due, "IDR");
+      document.getElementById("totalPaidDisplay").innerText = formatMoney(Number(sessionToken?.totalPaid || 0), "IDR");
+      document.getElementById("paymentMethodDisplay").innerText = waiting > 0
+        ? `Menunggu verifikasi: ${formatMoney(waiting, "IDR")}`
+        : `Metode: ${sessionToken?.paymentMethod || "-"}`;
+    }
+
     function renderCustomerTransactions(rows) {
+      currentTransactions = Array.isArray(rows) ? rows : [];
+      updatePaymentSummary();
       const el = document.getElementById("transactionRows"); if (!el) return;
       if (!rows || !rows.length) { el.innerHTML = "Belum ada transaksi pembayaran."; return; }
       el.innerHTML = rows.slice().reverse().map(t => `<div style="display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #27272a;flex-wrap:wrap"><div><strong>${escapeHtml(t.transactionId || "")}</strong><div style="font-size:.72rem;color:#a1a1aa">${escapeHtml(t.timestamp || "")} • ${escapeHtml(t.paymentMethod || "")} • ${escapeHtml(t.orderIds || "-")}</div><div style="font-size:.78rem">${formatMoney(t.amount,t.currency)} — ${escapeHtml(t.paymentStatus || "")}</div></div>${t.paymentProofUrl ? `<a class="btn-dark" target="_blank" href="${getDrivePreviewUrl(t.paymentProofUrl)}">Lihat Bukti</a>` : ""}</div>`).join("");
@@ -1188,11 +1298,7 @@
     function toggleSelectAllOrders(checked) {
       selectedOrderRows.clear();
       if (checked && !isTokenCompleted()) {
-        currentOrders.forEach(o => {
-          if (String(o.status || "").toLowerCase() === "requesting") {
-            selectedOrderRows.add(Number(o.rowIndex));
-          }
-        });
+        currentOrders.filter(o => String(o.status || "").toLowerCase() === "requesting").forEach(o => selectedOrderRows.add(Number(o.rowIndex)));
       }
       renderCustomerOrders(currentOrders);
     }
@@ -1202,45 +1308,30 @@
       const curr = sessionToken.currency || "IDR";
       const TokenLocked = isTokenCompleted();
 
-      const validRequestingRows = new Set(
-        currentOrders
-          .filter(o => String(o.status || "").toLowerCase() === "requesting")
-          .map(o => Number(o.rowIndex))
-      );
+      const validRequestingRows = new Set(currentOrders.map(o => Number(o.rowIndex)));
       selectedOrderRows.forEach(r => {
         if (!validRequestingRows.has(r)) selectedOrderRows.delete(r);
       });
 
       let totalAll = 0;
-      let totalApproved = 0;
       let activeItemCount = 0;
       let totalQtyOrKg = 0;
 
       currentOrders.forEach(o => {
         const st = String(o.status || "").toLowerCase();
-        const price = Number(o.totalPrice || 0);
+        const price = orderIdr(o, o.totalPrice);
         const qtyVal = Number(o.qty || 0);
         if (st !== "cancelled" && st !== "rejected") {
           totalAll += price;
           activeItemCount += 1;
           totalQtyOrKg += qtyVal;
         }
-        if (["approved", "purchased", "finished"].includes(st)) {
-          totalApproved += price;
-        }
       });
 
-      const totalPaid = Number(sessionToken.totalPaid || 0);
-      const baseBill = totalApproved > 0 ? totalApproved : totalAll;
-      const totalUnpaid = Math.max(0, baseBill - totalPaid);
-
       // Update Tab C Payment Summary
-      document.getElementById("totalAllDisplay").innerText = formatMoney(totalAll, curr);
+      document.getElementById("totalAllDisplay").innerText = formatMoney(totalAll, "IDR");
       document.getElementById("totalOrderItemsSub").innerText = `${activeItemCount} item (${totalQtyOrKg} ${isPerKgScheme() ? "Kg" : "pcs"})`;
-      document.getElementById("totalApprovedDisplay").innerText = formatMoney(totalApproved, curr);
-      document.getElementById("totalPaidDisplay").innerText = formatMoney(totalPaid, curr);
-      document.getElementById("paymentMethodDisplay").innerText = `Metode: ${sessionToken.paymentMethod || "-"}`;
-      document.getElementById("totalUnpaidDisplay").innerText = formatMoney(totalUnpaid, curr);
+      updatePaymentSummary();
 
       // Update Tab A Mini Summary
       document.getElementById("tabOrderBadge").innerText = currentOrders.length;
@@ -1248,8 +1339,7 @@
       document.getElementById("miniTotalQtyVal").innerText = isPerKgScheme()
         ? `${totalQtyOrKg} Kg (${activeItemCount} Item)`
         : `${activeItemCount} Produk (${totalQtyOrKg} Pcs)`;
-      document.getElementById("miniTotalPriceVal").innerText = formatMoney(totalAll, curr);
-      document.getElementById("miniUnpaidVal").innerText = formatMoney(totalUnpaid, curr);
+      document.getElementById("miniTotalPriceVal").innerText = formatMoney(totalAll, "IDR");
 
       const recentEl = document.getElementById("miniRecentOrdersList");
       if (currentOrders.length === 0) {
@@ -1292,14 +1382,18 @@
         return;
       }
 
-      container.innerHTML = filteredOrders.slice().reverse().map(o => {
+      const newestFirst = filteredOrders.slice().reverse();
+      const pageCount = Math.max(1, Math.ceil(newestFirst.length / customerOrdersPageSize));
+      customerOrdersPage = Math.min(Math.max(1, customerOrdersPage), pageCount);
+      const pageOrders = newestFirst.slice((customerOrdersPage - 1) * customerOrdersPageSize, customerOrdersPage * customerOrdersPageSize);
+      container.innerHTML = pageOrders.map(o => {
         const stLower = String(o.status || "").toLowerCase();
         let badgeCls = "badge-req";
         if (stLower === "finished" || stLower === "purchased") badgeCls = "badge-fin";
         else if (stLower.includes("approved")) badgeCls = "badge-app";
         else if (stLower === "rejected" || stLower === "cancelled") badgeCls = "badge-rej";
 
-        const canModify = (stLower === "requesting") && !TokenLocked;
+        const canModify = !TokenLocked;
         const isChecked = selectedOrderRows.has(Number(o.rowIndex));
         const userImg = getDrivePreviewUrl(o.customerPhotoUrl || o.photoUrl || o.catalogPhotoUrl);
         const jastiperImg = ""; // Satu foto utama: upload customer atau foto katalog.
@@ -1312,23 +1406,23 @@
           <div class="compact-order">
             <div class="order-top-row">
               <div style="display:flex;gap:0.6rem;align-items:flex-start;">
-                ${canModify ? `<input type="checkbox" class="order-checkbox" ${isChecked ? "checked" : ""} onchange="toggleOrderCheckbox(${o.rowIndex}, this.checked)" title="Pilih untuk hapus/edit">` : (stLower === "approved" ? `<input type="checkbox" class="order-checkbox" ${selectedPaymentOrderIds.has(String(o.orderId)) ? "checked" : ""} onchange="togglePaymentOrder('${String(o.orderId).replace(/'/g, "\\'")}', this.checked)" title="Pilih untuk dibayar">` : "")}
+                ${stLower === "approved" && !TokenLocked ? `<input type="checkbox" class="order-checkbox" ${selectedPaymentOrderIds.has(String(o.orderId)) ? "checked" : ""} onchange="togglePaymentOrder('${String(o.orderId).replace(/'/g, "\\'")}', this.checked)" title="Pilih untuk dibayar">` : (canModify && stLower === "requesting" ? `<input type="checkbox" class="order-checkbox" ${isChecked ? "checked" : ""} onchange="toggleOrderCheckbox(${o.rowIndex}, this.checked)" title="Pilih untuk hapus/edit">`  : "")}
                 <div>
                   <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
                     <span style="font-family:monospace;font-size:0.72rem;color:#a1a1aa;">${o.orderId}</span>
                     <span class="badge ${badgeCls}">${o.status}</span>
                   </div>
-                  <h4 style="font-size:0.94rem;margin-top:0.25rem;color:#fff;">${o.itemName} <span style="color:#fbbf24;">(x${o.qty}${isPerKgScheme(o.jastipType) ? " Kg" : ""})</span></h4>
-                  ${o.notes && o.notes !== "-" ? `<div style="font-size:0.72rem;color:#a1a1aa;margin-top:0.15rem;">Catatan: ${o.notes}</div>` : ""}
+                  <h4 style="font-size:0.94rem;margin-top:0.25rem;color:#fff;">${escapeHtml(o.itemName)} <span style="color:#fbbf24;">(x${o.qty}${isPerKgScheme(o.jastipType) ? " Kg" : ""})</span></h4>
+                  ${o.notes && o.notes !== "-" ? `<div style="font-size:0.72rem;color:#a1a1aa;margin-top:0.15rem;">Catatan: ${escapeHtml(o.notes)}</div>` : ""}
                   <div style="font-size:0.72rem;color:#38bdf8;margin-top:0.25rem;">
-                    🚚 Status: <strong>${o.trackingStatus || "Menunggu konfirmasi"}</strong>
-                    ${resiText ? ` • 📦 No. Resi: <strong style="color:#fbbf24;font-family:monospace;">${resiText}</strong>` : ` • <span style="color:#71717a;">Resi belum tersedia</span>`}
+                    🚚 Status: <strong>${escapeHtml(o.trackingStatus || "Menunggu konfirmasi")}</strong>
+                    ${resiText ? ` • 📦 No. Resi: <strong style="color:#fbbf24;font-family:monospace;">${escapeHtml(resiText)}</strong>` : ` • <span style="color:#71717a;">Resi belum tersedia</span>`}
                   </div>
                 </div>
               </div>
 
               <div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
-                ${o.productLink && o.productLink !== "-" ? `<a href="${o.productLink}" target="_blank" class="btn-dark" style="padding:0.28rem 0.55rem;">🔗 Link</a>` : ""}
+                ${/^https?:\/\//i.test(o.productLink || "") ? `<a href="${escapeHtml(o.productLink)}" target="_blank" class="btn-dark" style="padding:0.28rem 0.55rem;">🔗 Link</a>` : ""}
                 ${canModify ? `
                   <button type="button" onclick="startEditOrder(${o.rowIndex})" class="btn-dark" style="padding:0.28rem 0.55rem;">✎ Edit Detail</button>
                   <button type="button" onclick="deleteCustomerOrder(${o.rowIndex})" class="btn-red" style="padding:0.28rem 0.55rem;">🗑</button>
@@ -1340,7 +1434,7 @@
               <div class="photo-pair">
                 ${userImg ? `
                   <a href="${userImg}" target="_blank" class="photo-box" style="text-decoration:none;">
-                    <img src="${userImg}" alt="Foto Produk" class="item-thumb" onerror="this.parentElement.style.display='none'">
+                    <img loading="lazy" decoding="async" src="${userImg}" alt="Foto Produk" class="item-thumb" onerror="this.parentElement.style.display='none'">
                     <div class="photo-caption">Foto Produk</div>
                   </a>
                 ` : `<span style="font-size:0.68rem;color:#71717a;">Tanpa foto produk</span>`}
@@ -1361,17 +1455,22 @@
               </div>
 
               <div style="text-align:right;margin-left:auto;">
-                ${Number(o.catalogPrice ?? o.itemPrice) > 0 ? `<div style="color:#a1a1aa;">Harga Barang Katalog: <strong style="color:#fff;">${formatMoney(o.catalogPrice ?? o.itemPrice, orderCurr)}</strong></div>` : ""}
-                <div style="color:#a1a1aa;">Fee Jastip Katalog: <strong style="color:#fff;">${String(o.catalogFeeType || o.jastipType || "").toLowerCase().includes("percent") ? `${Number(o.catalogFee ?? o.flatFee ?? 0)}%` : formatMoney(o.catalogFee ?? o.flatFee ?? 0, orderCurr)}</strong></div>
-                <div style="font-size:0.9rem;font-weight:800;color:#fbbf24;margin-top:0.15rem;">Subtotal: ${formatMoney(o.totalPrice, orderCurr)}</div>
+                ${Number(o.catalogPrice ?? o.itemPrice) > 0 ? `<div style="color:#a1a1aa;">Harga Barang Katalog: <strong style="color:#fff;">${orderMoney(o, o.catalogPrice ?? o.itemPrice)}</strong></div>` : ""}
+                <div style="color:#a1a1aa;">Fee Jastip Katalog: <strong style="color:#fff;">${String(o.catalogFeeType || o.jastipType || "").toLowerCase().includes("percent") ? `${Number(o.catalogFee ?? o.flatFee ?? 0)}%` : orderMoney(o, o.catalogFee ?? o.flatFee ?? 0)}</strong></div>
+                <div style="font-size:0.9rem;font-weight:800;color:#fbbf24;margin-top:0.15rem;">Subtotal: ${orderMoney(o, o.totalPrice)}</div>
               </div>
             </div>
           </div>
         `;
       }).join("");
+      container.insertAdjacentHTML("beforeend", `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.75rem;flex-wrap:wrap;"><span style="font-size:.72rem;color:#a1a1aa;">Halaman ${customerOrdersPage} / ${pageCount} • ${newestFirst.length} order</span><div style="display:flex;gap:.4rem;"><button class="btn-dark" ${customerOrdersPage<=1?"disabled":""} onclick="changeCustomerOrdersPage(-1)">Sebelumnya</button><button class="btn-dark" ${customerOrdersPage>=pageCount?"disabled":""} onclick="changeCustomerOrdersPage(1)">Berikutnya</button></div></div>`);
 
       updateBulkDeleteUI();
       updateCustomerPayBar();
+    }
+    function changeCustomerOrdersPage(delta) {
+      customerOrdersPage += Number(delta || 0);
+      renderCustomerOrders(currentOrders);
     }
 
     // ==================== MEMBER CATALOG (PER PIECE & PER PERCENTAGE ONLY) ====================
@@ -1427,7 +1526,7 @@
             </div>
             <div style="border-top:1px solid #27272a;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
-              <div style="font-size:.72rem;color:#d4d4d8">Fee jastip: ${Number(c.jastipFee || 0).toLocaleString("id-ID")}${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? "%" : " " + (c.currency || "IDR")}</div>
+              <div style="font-size:.72rem;color:#d4d4d8">Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div>
               <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
             </div>
           </div>
@@ -1436,14 +1535,8 @@
     }
 
     function getPayableOrders() { return currentOrders.filter(o => String(o.status || "").toLowerCase() === "approved"); }
-    function paymentAmountForOrder(o) {
-      const saved = Number(o.totalPrice);
-      if (Number.isFinite(saved) && saved > 0) return saved;
-      const qty = Number(o.qty || 0);
-      const price = Number(o.catalogPrice || o.estItemPrice || o.itemPrice || 0);
-      const fee = Number(o.flatFee || 0);
-      return Math.max(0, price * qty + fee);
-    }
+    // Pembayaran selalu dalam rupiah
+    function paymentAmountForOrder(o) { return Math.round(orderIdr(o, o.totalPrice)); }
     function updateCustomerPayBar() {
       const eligible = getPayableOrders();
       const bar = document.getElementById("customerPayBottomBar");
@@ -1456,10 +1549,10 @@
       bar.style.setProperty("display", eligible.length ? "flex" : "none", "important");
       const summary = document.getElementById("customerPayBottomSummary");
       if (summary) summary.textContent = selected.length
-        ? `${selected.length} pesanan dipilih • ${formatMoney(total, sessionToken?.currency || "IDR")}`
-        : `${eligible.length} pesanan Approved tersedia. Klik bayar untuk memilih pesanan.`;
+        ? `${selected.length} pesanan dipilih • ${formatMoney(total, "IDR")}`
+        : `${eligible.length} pesanan Approved tersedia. Centang pesanan yang mau dibayar.`;
       const payButton = document.getElementById("btnPayApprovedOrders");
-      if (payButton) { payButton.disabled = eligible.length === 0; payButton.style.pointerEvents = "auto"; }
+      if (payButton) { payButton.disabled = selected.length === 0; payButton.style.pointerEvents = "auto"; }
     }
     function togglePaymentOrder(orderId, checked) {
       if (checked) selectedPaymentOrderIds.add(String(orderId));
@@ -1470,12 +1563,7 @@
     function openCustomerPaymentModal(event) {
       if (event) { event.preventDefault(); event.stopPropagation(); }
       let selected = getPayableOrders().filter(o => selectedPaymentOrderIds.has(String(o.orderId)));
-      // UX fallback: jika belum mencentang item, pilih semua order Approved supaya tombol tidak tampak mati.
-      if (!selected.length) {
-        selected = getPayableOrders();
-        selected.forEach(o => selectedPaymentOrderIds.add(String(o.orderId)));
-      }
-      if (!selected.length) return alert("Belum ada pesanan berstatus Approved yang dapat dibayar.");
+      if (!selected.length) return alert("Centang pesanan berstatus Approved yang mau dibayar.");
       const c = activePaymentConfig || {}, methods = [];
       const enabled = v => !(v === false || String(v).toLowerCase() === "false" || String(v) === "0");
       if (enabled(c.qrisEnabled) && c.qrisImageUrl) methods.push(["QRIS", "QR Pembayaran"]);
@@ -1485,7 +1573,7 @@
       select.innerHTML = methods.map(([v,l]) => `<option value="${v}">${l}</option>`).join("");
       const total = selected.reduce((sum,o) => sum + paymentAmountForOrder(o), 0);
       document.getElementById("paymentAmount").value = total;
-      document.getElementById("paymentEligibleOrders").innerHTML = `<strong>Daftar request yang akan dibayar</strong>` + selected.map(o => `<div style="display:flex;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid #3f3f46"><span>${escapeHtml(o.itemName || o.orderId)} <small style="color:#a1a1aa">(${escapeHtml(o.orderId)})</small></span><strong>${formatMoney(paymentAmountForOrder(o), o.currency || sessionToken?.currency || "IDR")}</strong></div>`).join("") + `<div style="display:flex;justify-content:space-between;padding:.65rem 0;color:#fbbf24"><strong>Total</strong><strong>${formatMoney(total,sessionToken?.currency||"IDR")}</strong></div>`;
+      document.getElementById("paymentEligibleOrders").innerHTML = `<strong>Daftar request yang akan dibayar</strong>` + selected.map(o => `<div style="display:flex;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid #3f3f46"><span>${escapeHtml(o.itemName || o.orderId)} <small style="color:#a1a1aa">(${escapeHtml(o.orderId)})</small></span><strong>${orderMoney(o, o.totalPrice)}</strong></div>`).join("") + `<div style="display:flex;justify-content:space-between;padding:.65rem 0;color:#fbbf24"><strong>Total</strong><strong>${formatMoney(total,"IDR")}</strong></div>`;
       document.getElementById("paymentReceiptForm")?.classList.toggle("hidden", !methods.length);
       document.getElementById("paymentMethodDetails").textContent = methods.length ? "Pilih metode pembayaran untuk melihat detail rekening atau QR." : "Admin belum mengaktifkan metode pembayaran. Silakan hubungi admin.";
       const uploadBtn = document.getElementById("btnUploadReceipt"); if (uploadBtn) uploadBtn.disabled = !methods.length;
@@ -1677,7 +1765,7 @@
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           body: JSON.stringify({
-            action: "deleteOrder",
+            action: "deleteOrder", customerSessionToken: sessionToken.customerSessionToken || "",
             TokenCode: sessionToken.TokenCode,
             rowIndex: rowIndex
           })
@@ -1718,7 +1806,7 @@
           await fetch(SCRIPT_URL, {
             method: "POST",
             body: JSON.stringify({
-              action: "deleteOrder",
+              action: "deleteOrder", customerSessionToken: sessionToken.customerSessionToken || "",
               TokenCode: sessionToken.TokenCode,
               rowIndex: r
             })
