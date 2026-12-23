@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Enterprise Admin Portal - Anna Arief Global Jastip</title>
@@ -598,6 +599,17 @@
       </form>
     </section>
 
+    <div id="clockBar" class="card hidden" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+      <div>
+        <h3 class="section-title">Absensi saya</h3>
+        <p id="clockStatus" class="section-sub">Memuat...</p>
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <button type="button" id="btnClockIn" class="btn-green" onclick="doClock('clockIn')" disabled>Clock In</button>
+        <button type="button" id="btnClockOut" class="btn-red" onclick="doClock('clockOut')" disabled>Clock Out</button>
+      </div>
+    </div>
+
     <!-- 2. DASHBOARD ANALITIK -->
     <section id="view-dashboard" class="hidden" style="display:flex;flex-direction:column;gap:1.25rem;">
       <div class="grid-2">
@@ -624,8 +636,8 @@
         <div class="card">
           <div class="section-header">
             <div>
-              <h3 class="section-title" style="color:#6ee7b7;">💰 Total Profit (Fee Jastip)</h3>
-              <p class="section-sub">Akumulasi margin keuntungan bersih</p>
+              <h3 class="section-title" style="color:#6ee7b7;">💰 Fee Jastip (Order Finished)</h3>
+              <p class="section-sub">Order berstatus Finished, dalam rupiah</p>
             </div>
             <div style="display:flex;gap:0.4rem;align-items:center;">
               <select id="periodProfit" onchange="renderDashboardCharts()" class="input" style="padding:0.35rem 0.65rem;font-size:0.74rem;width:auto;">
@@ -647,20 +659,15 @@
           <div class="section-header">
             <div>
               <h3 class="section-title" style="color:#f6e29f;">🕒 Absensi Karyawan</h3>
-              <p class="section-sub">Log kehadiran &amp; aktivitas tim operasional</p>
+              <p class="section-sub">Status seluruh karyawan hari ini</p>
             </div>
             <div style="display:flex;gap:0.4rem;align-items:center;">
-              <select id="periodAtt" onchange="renderDashboardTables()" class="input" style="padding:0.35rem 0.65rem;font-size:0.74rem;width:auto;">
-                <option value="day">Hari Ini</option>
-                <option value="week">Minggu Ini</option>
-                <option value="month" selected>Bulan Ini</option>
-              </select>
               <button onclick="downloadSectionCSV('attendance')" class="btn-dark" style="padding:0.38rem 0.65rem;">⬇ CSV</button>
             </div>
           </div>
           <div class="table-wrap" style="max-height:260px;">
             <table>
-              <thead><tr><th>Tanggal</th><th>Nama</th><th>Role</th><th>Jam Masuk</th><th>Status</th></tr></thead>
+              <thead><tr><th>Tanggal</th><th>Nama</th><th>Role</th><th>Jam Masuk</th><th>Jam Keluar</th><th>Status</th><th>Lokasi</th></tr></thead>
               <tbody id="dashAttBody"></tbody>
             </table>
           </div>
@@ -762,9 +769,9 @@
             <div class="catalog-action-menu" style="position:relative;display:inline-block;z-index:500;">
               <button type="button" class="btn-gold" onclick="toggleCatalogActionMenu()">＋ Tambah / Extract Katalog ▾</button>
               <div id="catalogActionDropdown" class="hidden" style="position:absolute;z-index:9999;top:calc(100% + 6px);left:0;min-width:245px;padding:.45rem;background:#171717;border:1px solid #57534e;border-radius:.7rem;box-shadow:0 12px 30px #0009;">
-                <button type="button" class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0" onclick="openCatalogModal();toggleCatalogActionMenu(false)">＋ Tambah Produk Manual</button>
-                <label class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0;display:block;cursor:pointer">🖼️ Extract Foto + Crop AI<input type="file" id="geminiCatalogInput" accept="image/*" onchange="handleGeminiCatalogUpload(event)" class="hidden"></label>
-                <label class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0;display:block;cursor:pointer">📄 Extract PDF + Crop AI<input type="file" id="geminiPdfInput" accept="application/pdf" onchange="handlePdfCatalogUpload(event)" class="hidden"></label>
+                <button type="button" class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0" onclick="toggleCatalogActionMenu(false);openCatalogModal()">＋ Tambah Produk Manual</button>
+                <label class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0;display:block;cursor:pointer">🖼️ Extract Foto + Crop AI<input type="file" id="geminiCatalogInput" onclick="setTimeout(()=>toggleCatalogActionMenu(false),0)" accept="image/*" onchange="handleGeminiCatalogUpload(event)" class="hidden"></label>
+                <label class="btn-dark" style="width:100%;text-align:left;margin:.15rem 0;display:block;cursor:pointer">📄 Extract PDF + Crop AI<input type="file" id="geminiPdfInput" onclick="setTimeout(()=>toggleCatalogActionMenu(false),0)" accept="application/pdf" onchange="handlePdfCatalogUpload(event)" class="hidden"></label>
               </div>
             </div>
             <span id="geminiScanStatus" style="font-size:0.76rem;color:#f6e29f;font-weight:600;"></span>
@@ -796,6 +803,7 @@
               <th>Harga Barang</th>
               <th>Jastip Fee</th>
               <th>Jumlah Terjual</th>
+              <th>Status</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -823,7 +831,7 @@
           </div>
           <div>
             <label>Negara Jastip *</label>
-            <input type="text" id="evCountry" list="countryOptions" required value="Indonesia" class="input">
+            <select id="evCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
           </div>
           <div>
             <label>Tanggal Mulai *</label>
@@ -877,21 +885,20 @@
             <label>Nama Customer *</label>
             <input type="text" id="tName" required placeholder="Nama Customer" class="input">
           </div>
-          <div><label>Username Login *</label><input type="text" id="tUsername" required class="input" autocomplete="username"></div>
           <div><label>Password Awal (min. 8 karakter) *</label><input type="password" id="tPassword" required minlength="8" class="input" autocomplete="new-password"></div>
           <div><label>Alamat Customer *</label><input type="text" id="tAddress" required class="input" placeholder="Alamat pengiriman lengkap"></div>
           <div>
           </div>
           <div>
             <label>No. WhatsApp *</label>
-            <div style="display:grid;grid-template-columns:72px 1fr;gap:0.35rem;">
-              <select id="tExt" class="input" style="text-align:center;"><option>+62</option><option>+1</option><option>+44</option><option>+81</option><option>+82</option><option>+65</option><option>+60</option><option>+66</option><option>+84</option><option>+63</option><option>+61</option><option>+86</option><option>+91</option><option>+971</option><option>+49</option><option>+33</option><option>+39</option><option>+34</option><option>+31</option><option>+55</option><option>+64</option></select>
-              <input type="tel" id="tWa" required placeholder="812345678" class="input">
+            <div style="display:grid;grid-template-columns:110px 1fr;gap:0.35rem;">
+              <select id="tExt" class="input" style="text-align:center;"><option value="+62">Indonesia (+62)</option><option value="+60">Malaysia (+60)</option><option value="+65">Singapura (+65)</option><option value="+81">Jepang (+81)</option><option value="+82">Korea Selatan (+82)</option><option value="+66">Thailand (+66)</option><option value="+84">Vietnam (+84)</option><option value="+63">Filipina (+63)</option><option value="+86">China (+86)</option><option value="+852">Hong Kong (+852)</option><option value="+886">Taiwan (+886)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">Selandia Baru (+64)</option><option value="+1">Amerika Serikat / Kanada (+1)</option><option value="+44">Inggris (+44)</option><option value="+49">Jerman (+49)</option><option value="+33">Prancis (+33)</option><option value="+39">Italia (+39)</option><option value="+34">Spanyol (+34)</option><option value="+31">Belanda (+31)</option><option value="+90">Turki (+90)</option><option value="+966">Arab Saudi (+966)</option><option value="+971">Uni Emirat Arab (+971)</option><option value="+55">Brasil (+55)</option></select>
+              <input type="tel" id="tWa" required placeholder="0897477573" class="input">
             </div>
           </div>
           <div>
             <label>Negara Jastip</label>
-            <input type="text" id="tCountry" list="countryOptions" value="Indonesia" class="input">
+            <select id="tCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
           </div>
           <div style="grid-column:1/-1;color:#a1a1aa;font-size:.8rem;">Fee jastip tidak diatur pada customer. Semua fee mengikuti konfigurasi masing-masing produk katalog.</div>
           <div>
@@ -912,6 +919,7 @@
           <div><label>Nama Pemilik Rekening</label><input id="payAccountName" class="input"></div>
           <div><label>Nomor Rekening</label><input id="payAccountNumber" class="input"></div>
           <div><label>IBAN (Opsional)</label><input id="payIban" class="input"></div>
+          <div><label>Margin Kurs (%)</label><input id="payFxMargin" type="number" min="0" max="20" step="0.1" class="input" placeholder="0"></div>
           <div><label><input id="payQrisEnabled" type="checkbox" checked> Aktifkan QRIS</label></div>
           <div><label><input id="payBankEnabled" type="checkbox" checked> Aktifkan Transfer Bank</label></div>
           <div><button type="submit" class="btn-gold" style="width:100%;">Simpan Konfigurasi</button></div>
@@ -1004,6 +1012,7 @@
           <div><label>Karyawan *</label><select id="attStaffId" class="input" required><option value="">Pilih karyawan</option></select></div>
           <div><label>Tanggal *</label><input id="attDate" type="date" class="input" required></div>
           <div><label>Jam Masuk *</label><input id="attClockIn" type="time" class="input" required></div>
+          <div><label>Jam Keluar</label><input id="attClockOut" type="time" class="input"></div>
           <div><label>Status *</label><select id="attStatus" class="input"><option value="Hadir">Hadir</option><option value="Terlambat">Terlambat</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Alpha">Alpha</option></select></div>
           <div><label>Catatan (opsional)</label><input id="attNote" type="text" class="input" placeholder="Catatan absensi"></div>
           <button type="submit" class="btn-gold">Simpan Absensi</button>
@@ -1104,6 +1113,10 @@
       <form id="catalogForm" style="display:flex;flex-direction:column;gap:0.9rem;">
         <input type="hidden" id="catId">
         <div>
+          <label>Status Produk</label>
+          <select id="catStatus" class="input"><option value="Active" selected>Active</option><option value="Inactive">Non Active</option></select>
+        </div>
+        <div>
           <label>Nama Produk *</label>
           <input type="text" id="catName" required placeholder="Nama barang &amp; varian" class="input">
         </div>
@@ -1111,7 +1124,7 @@
         <div class="grid-2">
           <div>
             <label>Negara Jastip *</label>
-            <input type="text" id="catCountry" list="countryOptions" value="Indonesia" required class="input">
+            <select id="catCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
           </div>
           <div>
             <label>Event Jastip</label>
@@ -1188,7 +1201,7 @@
           <option value="">-- Tanpa Event --</option>
         </select>
         <label style="margin:0;color:var(--gold-light);">Default Negara:</label>
-        <input type="text" id="bulkGeminiCountry" list="countryOptions" value="Indonesia" onchange="applyBulkGeminiCountry()" class="input" style="width:145px;">
+        <select id="bulkGeminiCountry" class="input" onchange="applyBulkGeminiCountry()" style="width:145px;"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
         <label style="margin:0;color:var(--gold-light);">Tipe Jastip:</label>
         <select id="bulkGeminiType" onchange="applyBulkGeminiType()" class="input" style="width:auto;">
           <option value="Per Piece">Per Piece</option>
@@ -1210,6 +1223,7 @@
               <th>Tipe Jastip</th>
               <th>Mata Uang</th>
               <th>Harga</th>
+              <th>Status</th>
               <th>Hapus</th>
             </tr>
           </thead>
@@ -1244,6 +1258,11 @@
         <input type="hidden" id="editCatExistingPhoto">
 
         <div>
+          <label>Status Produk</label>
+          <select id="editCatStatus" class="input"><option value="Active" selected>Active</option><option value="Inactive">Non Active</option></select>
+        </div>
+
+        <div>
           <label>Nama Barang *</label>
           <input type="text" id="editCatName" required placeholder="Nama barang &amp; varian" class="input">
         </div>
@@ -1251,7 +1270,7 @@
         <div class="grid-2">
           <div>
             <label>Negara Jastip *</label>
-            <input type="text" id="editCatCountry" list="countryOptions" value="Indonesia" required class="input">
+            <select id="editCatCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
           </div>
           <div>
             <label>Event Jastip</label>
@@ -1379,6 +1398,33 @@
     // =========================================================================
     // HELPER API CALL DENGAN TIMEOUT
     // =========================================================================
+    // ===== Konversi mata uang (kurs Frankfurter dari server) =====
+    let FX = { idrPer: { IDR: 1 }, margin: 0, date: "" };
+    function fxCode(c) { const x = String(c || "IDR").trim().toUpperCase(); return x === "RP" ? "IDR" : (x === "YEN" || x === "¥" ? "JPY" : (x === "EURO" ? "EUR" : x)); }
+    // Nilai rupiah dari mata uang asal (margin admin ikut dihitung); null bila kurs belum ada
+    function fxToIdr(amount, cur) {
+      const c = fxCode(cur), n = Number(amount) || 0;
+      if (c === "IDR") return n;
+      return FX.idrPer[c] ? n * FX.idrPer[c] * (1 + (Number(FX.margin) || 0) / 100) : null;
+    }
+    function fxRaw(n, c) {
+      const v = Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: c === "IDR" ? 0 : 2 });
+      return c === "IDR" ? "Rp " + v : v + " " + (c === "EUR" ? "EURO" : c);
+    }
+    // Selain rupiah, tampilkan konversinya di sebelah: 50 EURO (Rp 1.000.000)
+    function fxFmt(amount, cur) {
+      const c = fxCode(cur);
+      if (c === "IDR") return fxRaw(amount, c);
+      const idr = fxToIdr(amount, c);
+      return idr === null ? fxRaw(amount, c) : `${fxRaw(amount, c)} (${fxRaw(idr, "IDR")})`;
+    }
+    // Nilai order memakai kurs order (terkunci sejak Approved)
+    function orderIdr(o, value) { return (Number(value) || 0) * (Number(o.fxRate) || 0); }
+    function orderMoney(o, value) {
+      const c = fxCode(o.currency);
+      return c !== "IDR" && Number(o.fxRate) ? `${fxRaw(value, c)} (${fxRaw(orderIdr(o, value), "IDR")})` : fxFmt(value, c);
+    }
+
     async function apiCall(action, payload = {}, timeoutMs = 25000) {
       if (!API_URL || API_URL.includes("YOUR_DEPLOYED_WEB_APP_ID")) {
         throw new Error("API_URL Web App Apps Script belum diisi.");
@@ -1424,7 +1470,7 @@
     // 1. SESSION CHECK & LOGIN
     // =========================================================================
     window.addEventListener("DOMContentLoaded", async () => {
-      const failsafe = setTimeout(() => showLoginGate(), 7000);
+      const failsafe = setTimeout(() => showLoginGate(), 13000);
 
       if (!sessionToken) {
         clearTimeout(failsafe);
@@ -1438,6 +1484,7 @@
 
         if (res && res.status === "success") {
           currentUser = res.user;
+          if (res.fx) FX = res.fx;
           hideSplashScreen();
           bootPortal();
         } else {
@@ -1467,6 +1514,7 @@
         if (res && res.status === "success") {
           sessionToken = res.sessionToken;
           currentUser = res.user;
+          if (res.fx) FX = res.fx;
           localStorage.setItem("aaj_admin_token", sessionToken);
           document.getElementById("loginGate").classList.add("hidden");
           bootPortal();
@@ -1488,7 +1536,8 @@
       location.reload();
     }
 
-    function bootPortal() {
+    async function bootPortal() {
+      document.getElementById("loginGate").classList.add("hidden");
       const perms = currentUser.permissions || [];
       document.getElementById("loggedUserLabel").textContent = `👤 ${currentUser.fullName} • ${currentUser.roleName}`;
       document.getElementById("adminNavBtns").classList.remove("hidden");
@@ -1516,20 +1565,23 @@
 
       const defaultView = perms.includes("dashboard") ? "dashboard" : (firstAllowed || "orders");
       switchView(defaultView);
+      loadMyAttendance();
 
-      if (perms.includes("dashboard")) loadDashboardData();
-      if (perms.includes("orders_view")) loadOrders();
-      if (perms.includes("catalog_manage")) {
-        loadCatalog();
-        loadEvents();
-      }
-      if (perms.includes("tokens_manage")) loadTokens();
-      if (perms.includes("staff_manage") || perms.includes("roles_manage")) loadStaffAndRoles();
+      // Halaman pertama dimuat lebih dulu, data lain menyusul di belakang
+      const safe = (fn) => Promise.resolve().then(fn).catch((err) => console.error(err));
+      const first = safe(perms.includes("dashboard") ? loadDashboardData : (perms.includes("orders_view") ? loadOrders : () => {}));
+      first.then(() => {
+        if (perms.includes("orders_view")) safe(loadOrders);
+        if (perms.includes("catalog_manage")) { safe(loadCatalog); safe(loadEvents); }
+        if (perms.includes("tokens_manage")) safe(loadTokens);
+        if (perms.includes("staff_manage") || perms.includes("roles_manage")) safe(loadStaffAndRoles);
+      });
     }
 
     // =========================================================================
     // 2. NAVIGATION & MOBILE DRAWER
     // =========================================================================
+    const lazyViewLoaded = new Set();
     function switchView(viewName) {
       const views = ["dashboard", "orders", "catalog", "events", "tokens", "payments", "staff", "roles"];
       views.forEach((v) => {
@@ -1561,7 +1613,9 @@
         if (res.status !== "success") return;
         allAttendance = Array.isArray(res.attendance) ? res.attendance : [];
         allEvents = Array.isArray(res.events) ? res.events : [];
-        if (Array.isArray(res.orders)) allOrders = res.orders;
+        dashStaff = Array.isArray(res.staff) ? res.staff : [];
+        // Jangan timpa data order lengkap dari halaman Orders
+        if (Array.isArray(res.orders) && !allOrders.some((o) => o.rowIndex)) allOrders = res.orders;
         renderDashboardCharts();
         renderDashboardTables();
       } catch (err) {
@@ -1597,6 +1651,12 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
+    // Fee jastip = total order - (harga barang x qty); berlaku untuk fee tetap, per kg, dan persen
+    function jastipFeeAmount_(o) {
+      const qty = Math.max(0.01, Number(o.qty) || 1);
+      return Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.itemPrice) || 0) * qty);
+    }
+
     function renderDashboardCharts() {
       if (typeof Chart === "undefined") return;
 
@@ -1611,7 +1671,8 @@
         const keyOrd = extractDateKey(o, modeOrders);
         const keyProf = extractDateKey(o, modeProfit);
         ordersMap[keyOrd] = (ordersMap[keyOrd] || 0) + 1;
-        profitMap[keyProf] = (profitMap[keyProf] || 0) + (Number(o.flatFee) || 0);
+        // Profit hanya dari order selesai (Finished / Completed)
+        if (["finished", "completed"].includes(String(o.status || "").toLowerCase())) profitMap[keyProf] = (profitMap[keyProf] || 0) + orderIdr(o, jastipFeeAmount_(o));
       });
 
       const orderLabels = Object.keys(ordersMap).sort();
@@ -1667,7 +1728,7 @@
           data: {
             labels: profitLabels.length ? profitLabels : ["Belum Ada Data"],
             datasets: [{
-              label: "Profit (IDR)",
+              label: "Fee jastip (IDR)",
               data: profitValues.length ? profitValues :[0],
               borderColor: "#34d399",
               backgroundColor: "rgba(52, 211, 153, 0.14)",
@@ -1683,41 +1744,168 @@
       }
     }
 
+    let dashStaff = [];
+
+    // ===== Lokasi absensi =====
+    function mapsUrl_(l) {
+      return `https://www.google.com/maps?q=${Number(l.lat)},${Number(l.lng)}`;
+    }
+
+    function locationLinks_(a) {
+      const link = (label, l) => l
+        ? `<a href="${mapsUrl_(l)}" target="_blank" rel="noopener" style="display:block;color:#7dd3fc;text-decoration:underline;white-space:nowrap">📍 ${label}: ${Number(l.lat).toFixed(6)}, ${Number(l.lng).toFixed(6)}${l.accuracy ? ` (±${Number(l.accuracy)} m)` : ""}</a>`
+        : "";
+      return (a && link("Masuk", a.inLocation) + link("Keluar", a.outLocation)) || "-";
+    }
+
+    function getDeviceLocation_() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error("Browser ini tidak mendukung GPS / lokasi."));
+        navigator.geolocation.getCurrentPosition(
+          (p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy }),
+          (err) => reject(new Error(
+            err.code === 1 ? "Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini di pengaturan browser, lalu coba lagi."
+              : err.code === 3 ? "Pencarian lokasi terlalu lama. Pastikan GPS aktif, lalu coba lagi."
+              : "Lokasi tidak tersedia. Aktifkan GPS / Location pada perangkat, lalu coba lagi.")),
+          { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+        );
+      });
+    }
+
+    // ===== Clock in / clock out =====
+    function renderClockBar(record) {
+      const off = record && ["Izin", "Sakit", "Alpha"].includes(record.status);
+      document.getElementById("clockStatus").textContent = !record ? "Anda belum clock in hari ini."
+        : off ? `Status hari ini: ${record.status}`
+        : `Masuk ${record.clockIn} WIB` + (record.clockOut ? `, keluar ${record.clockOut} WIB (${workDuration_(record)})` : ", belum clock out");
+      if (record && (record.inLocation || record.outLocation)) {
+        document.getElementById("clockStatus").insertAdjacentHTML("beforeend", locationLinks_(record));
+      }
+      document.getElementById("btnClockIn").disabled = Boolean(record);
+      document.getElementById("btnClockOut").disabled = !record || off || Boolean(record.clockOut);
+    }
+
+    async function loadMyAttendance() {
+      document.getElementById("clockBar").classList.remove("hidden");
+      try {
+        const res = await apiCall("getMyAttendance");
+        if (res.status === "success") renderClockBar(res.record);
+        else document.getElementById("clockStatus").textContent = res.message || "Gagal memuat absensi.";
+      } catch (err) { document.getElementById("clockStatus").textContent = "Gagal memuat absensi: " + err.message; }
+    }
+
+    async function doClock(action) {
+      if (action === "clockOut" && !confirm("Clock out sekarang?")) return;
+      document.getElementById("btnClockIn").disabled = true;
+      document.getElementById("btnClockOut").disabled = true;
+      try {
+        document.getElementById("clockStatus").textContent = "📍 Mengambil lokasi GPS...";
+        const location = await getDeviceLocation_();
+        const res = await apiCall(action, location);
+        if (res.status !== "success") alert(res.message || "Gagal menyimpan absensi.");
+      } catch (err) { alert("Gagal menyimpan absensi: " + err.message); }
+      await loadMyAttendance();
+      const perms = currentUser.permissions || [];
+      if (perms.includes("staff_manage")) await loadStaffAndRoles();
+      if (perms.includes("dashboard")) await loadDashboardData();
+    }
+
+    function workDuration_(a) {
+      if (!a.clockOut || !/^\d{2}:\d{2}$/.test(a.clockIn)) return "-";
+      const min = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      const d = min(a.clockOut) - min(a.clockIn);
+      return d < 0 ? "-" : `${Math.floor(d / 60)}j ${d % 60}m`;
+    }
+    function todayJakarta_() { return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); }
+
+    // ===== Detail absensi per karyawan (filter bulanan / tahunan) =====
+    let attDetailUser = null;
+    function openAttendanceDetail(userId, fullName) {
+      attDetailUser = userId;
+      let modal = document.getElementById("attDetailModal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "attDetailModal";
+        modal.style.cssText = "position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:1rem";
+        modal.innerHTML = `<div class="card" style="width:min(720px,100%);max-height:90vh;overflow:auto">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:.75rem">
+            <h3 id="attDetailTitle" class="section-title"></h3>
+            <button type="button" class="btn-dark" onclick="document.getElementById('attDetailModal').style.display='none'">Tutup ✕</button>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
+            <select id="attDetailMode" class="input" style="width:auto" onchange="renderAttendanceDetail()"><option value="month">Bulanan</option><option value="year">Tahunan</option></select>
+            <input id="attDetailMonth" type="month" class="input" style="width:auto" onchange="renderAttendanceDetail()">
+            <select id="attDetailYear" class="input" style="width:auto" onchange="renderAttendanceDetail()"></select>
+          </div>
+          <p id="attDetailSummary" style="font-size:.8rem;margin-bottom:.6rem"></p>
+          <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jam Masuk</th><th>Jam Keluar</th><th>Durasi</th><th>Status</th><th>Catatan</th><th>Lokasi</th></tr></thead><tbody id="attDetailBody"></tbody></table></div>
+        </div>`;
+        modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
+        document.body.appendChild(modal);
+      }
+      const today = todayJakarta_();
+      const years = [...new Set([today.slice(0, 4), ...allAttendance.filter((a) => a.userId === userId).map((a) => a.date.slice(0, 4))])].sort().reverse();
+      document.getElementById("attDetailTitle").textContent = `Absensi ${fullName}`;
+      document.getElementById("attDetailYear").innerHTML = years.map((y) => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join("");
+      document.getElementById("attDetailMonth").value = today.slice(0, 7);
+      document.getElementById("attDetailMode").value = "month";
+      modal.style.display = "flex";
+      renderAttendanceDetail();
+    }
+
+    function renderAttendanceDetail() {
+      const yearly = document.getElementById("attDetailMode").value === "year";
+      const monthEl = document.getElementById("attDetailMonth"), yearEl = document.getElementById("attDetailYear");
+      monthEl.style.display = yearly ? "none" : "";
+      yearEl.style.display = yearly ? "" : "none";
+      const prefix = yearly ? yearEl.value : monthEl.value;
+      const rows = allAttendance.filter((a) => a.userId === attDetailUser && a.date.startsWith(prefix))
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const counts = {};
+      rows.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
+      document.getElementById("attDetailSummary").textContent = rows.length
+        ? `Total ${rows.length} catatan: ` + Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ")
+        : "";
+      document.getElementById("attDetailBody").innerHTML = rows.length
+        ? rows.map((a) => `<tr><td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.clockIn)}</td><td>${escapeHtml(a.clockOut || "-")}</td><td>${escapeHtml(workDuration_(a))}</td><td>${escapeHtml(a.status)}</td><td>${escapeHtml(a.note || "-")}</td><td>${locationLinks_(a)}</td></tr>`).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:#94a3b8">Belum ada data absensi pada periode ini.</td></tr>`;
+    }
+
     function renderDashboardTables() {
       const attBody = document.getElementById("dashAttBody");
       if (attBody) {
-        const attFilter = document.getElementById("periodAtt")?.value || "month";
-        const now = new Date();
-        const todayStr = now.toISOString().slice(0, 10);
-        const monthStr = now.toISOString().slice(0, 7);
-        const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString().slice(0, 10);
-
-        const filteredAtt = allAttendance.filter((a) => {
-          if (attFilter === "day") return a.date === todayStr;
-          if (attFilter === "week") return a.date >= sevenDaysAgo;
-          if (attFilter === "month") return a.date.startsWith(monthStr);
-          return true;
-        });
-
+        const today = todayJakarta_();
         attBody.innerHTML = "";
-        if (!filteredAtt.length) {
-          attBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:1.25rem;">Belum ada data absensi untuk periode ini.</td></tr>`;
-        } else {
-          filteredAtt.forEach((a) => {
-            const tr = document.createElement("tr");
-            tr.appendChild(makeCell(a.date, false));
-            tr.appendChild(makeCell(a.fullName, true));
-            tr.appendChild(makeCell(a.roleName, false));
-            tr.appendChild(makeCell(a.clockIn + " WIB", false));
-            const tdS = document.createElement("td");
-            const sp = document.createElement("span");
-            sp.className = "badge badge-active";
-            sp.textContent = a.status;
-            tdS.appendChild(sp);
-            tr.appendChild(tdS);
-            attBody.appendChild(tr);
-          });
+        if (!dashStaff.length) {
+          attBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.25rem;">Belum ada karyawan aktif.</td></tr>`;
         }
+        dashStaff.forEach((u) => {
+          const a = allAttendance.find((x) => x.userId === u.userId && x.date === today);
+          const tr = document.createElement("tr");
+          tr.appendChild(makeCell(today, false));
+          const tdName = document.createElement("td");
+          const link = document.createElement("a");
+          link.href = "javascript:void(0)";
+          link.style.cssText = "color:#f6e29f;font-weight:700;text-decoration:underline";
+          link.textContent = u.fullName;
+          link.onclick = () => openAttendanceDetail(u.userId, u.fullName);
+          tdName.appendChild(link);
+          tr.appendChild(tdName);
+          tr.appendChild(makeCell(u.roleName, false));
+          tr.appendChild(makeCell(a ? `${a.clockIn} WIB` : "-", false));
+          tr.appendChild(makeCell(a && a.clockOut ? `${a.clockOut} WIB` : "-", false));
+          const tdS = document.createElement("td");
+          const sp = document.createElement("span");
+          const status = a ? a.status : "Belum absen";
+          sp.className = !a || status === "Alpha" ? "badge badge-danger" : (["Izin", "Sakit", "Terlambat"].includes(status) ? "badge badge-info" : "badge badge-active");
+          sp.textContent = status;
+          tdS.appendChild(sp);
+          tr.appendChild(tdS);
+          const tdLoc = document.createElement("td");
+          tdLoc.innerHTML = locationLinks_(a);
+          tr.appendChild(tdLoc);
+          attBody.appendChild(tr);
+        });
       }
 
       const evBody = document.getElementById("dashEventBody");
@@ -1748,14 +1936,17 @@
     function downloadSectionCSV(type) {
       let rows = [];
       if (type === "attendance") {
-        rows.push(["Tanggal", "User ID", "Nama", "Role", "Jam Masuk", "Status"]);
-        allAttendance.forEach((a) => rows.push([a.date, a.userId, a.fullName, a.roleName, a.clockIn, a.status]));
+        rows.push(["Tanggal", "User ID", "Nama", "Role", "Jam Masuk", "Status", "Jam Keluar", "Durasi", "Lat Masuk", "Long Masuk", "Maps Masuk", "Lat Keluar", "Long Keluar", "Maps Keluar"]);
+        allAttendance.forEach((a) => rows.push([a.date, a.userId, a.fullName, a.roleName, a.clockIn, a.status, a.clockOut || "", workDuration_(a),
+          ...[a.inLocation, a.outLocation].flatMap((l) => l ? [l.lat, l.lng, mapsUrl_(l)] : ["", "", ""])]));
       } else if (type === "events") {
         rows.push(["Event ID", "Nama Event", "Negara", "Mulai", "Berakhir", "Status"]);
         allEvents.forEach((e) => rows.push([e.eventId, e.eventName, e.country, e.startDate, e.endDate, e.status]));
       } else {
-        rows.push(["Order ID", "Customer", "Barang", "Total", "Fee Jastip", "Status", "Waktu"]);
-        allOrders.forEach((o) => rows.push([o.orderId, o.customerName, o.itemName, o.totalPrice, o.flatFee, o.status, o.timestamp]));
+        rows.push(["Order ID", "Customer", "Barang", "Total", "Fee Jastip", "Status", "Waktu", "Mata Uang", "Fee Jastip (IDR)"]);
+        const isProfit = type === "profit_summary";
+        allOrders.filter((o) => !isProfit || ["finished", "completed"].includes(String(o.status || "").toLowerCase()))
+          .forEach((o) => rows.push([o.orderId, o.customerName, o.itemName, o.totalPrice, jastipFeeAmount_(o), o.status, o.timestamp, o.currency, Math.round(orderIdr(o, jastipFeeAmount_(o)))]));
       }
 
       const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -1849,12 +2040,11 @@
         tr.appendChild(makeCell(o.jastipType || "Per Piece", false));
         tr.appendChild(makeCell(String(o.qty || 1), false));
         const orderItemPrice = Number(o.catalogPrice ?? o.itemPrice ?? 0);
-        const orderJastipFee = Number(o.catalogFee ?? o.flatFee ?? 0);
-        const feeMode = String(o.catalogFeeType || "").toLowerCase();
-        tr.appendChild(makeCell(`${o.currency || "IDR"} ${orderItemPrice.toLocaleString("id-ID")}`, false));
-        tr.appendChild(makeCell(feeMode.includes("percent") ? `${orderJastipFee}%` : `${o.currency || "IDR"} ${orderJastipFee.toLocaleString("id-ID")}`, false));
+        tr.appendChild(makeCell(orderMoney(o, orderItemPrice), false));
+        const tdFee = makeCell(orderMoney(o, jastipFeeAmount_(o)), false);
+        tr.appendChild(tdFee);
 
-        const tdTotal = makeCell(`${o.currency || "IDR"} ${Number(o.totalPrice || 0).toLocaleString("id-ID")}`, true);
+        const tdTotal = makeCell(orderMoney(o, o.totalPrice), true);
         tdTotal.style.color = "#f6e29f";
         tr.appendChild(tdTotal);
 
@@ -1886,19 +2076,12 @@
         tdAct.style.display = "flex";
         tdAct.style.gap = "0.35rem";
 
-        const btnDone = document.createElement("button");
-        btnDone.className = "btn-green";
-        btnDone.title = "Tandai Selesai";
-        btnDone.textContent = "✓";
-        btnDone.onclick = () => changeOrderStatus(o.rowIndex, "Finished");
-
         const btnDel = document.createElement("button");
         btnDel.className = "btn-red";
         btnDel.title = "Hapus Order";
         btnDel.textContent = "✕";
         btnDel.onclick = () => deleteOrder(o.rowIndex);
 
-        tdAct.appendChild(btnDone);
         tdAct.appendChild(btnDel);
         tr.appendChild(tdAct);
 
@@ -1915,7 +2098,7 @@
       modal.classList.remove("hidden"); content.innerHTML = "Memuat detail customer...";
       const res = await apiCall("adminGetCustomerDetail", {customerRef:ref});
       if (res.status !== "success") { content.textContent = res.message || "Gagal memuat detail customer."; return; }
-      const c=res.customer||{}; content.innerHTML = `<p><strong>${escapeHtml(c.customerName)}</strong> • @${escapeHtml(c.username)}<br>${escapeHtml(c.phone)} • ${escapeHtml(c.address)}<br>Status pembayaran: <b>${escapeHtml(c.paymentStatus)}</b> • Total dibayar: ${Number(c.totalPaid||0).toLocaleString("id-ID")}</p><h4>Orders & Resi</h4>${(res.orders||[]).map(o=>`<div style="padding:.45rem;border-bottom:1px solid #333">${escapeHtml(o.orderId)} — ${escapeHtml(o.itemName)} — ${escapeHtml(o.status)}<br>Nomor resi: <b>${escapeHtml(o.trackingNumber||"Menunggu admin upload")}</b></div>`).join("")||"Belum ada order"}<h4 style="margin-top:.8rem">Transactions & Bukti Bayar</h4>${(res.transactions||[]).map(t=>`<div style="padding:.45rem;border-bottom:1px solid #333">${escapeHtml(t.transactionId)} — ${escapeHtml(t.paymentMethod)} — ${escapeHtml(t.currency)} ${Number(t.amount).toLocaleString("id-ID")} — ${escapeHtml(t.paymentStatus)} ${t.paymentProofUrl?`<a target="_blank" href="${t.paymentProofUrl}">Lihat bukti</a>`:""}</div>`).join("")||"Belum ada transaksi"}`;
+      const c=res.customer||{}; content.innerHTML = `<p><strong>${escapeHtml(c.customerName)}</strong> • @${escapeHtml(c.username)}<br>${escapeHtml(c.phone)} • ${escapeHtml(c.address)}<br>Status pembayaran: <b>${escapeHtml(c.paymentStatus)}</b> • Total dibayar: ${escapeHtml(fxFmt(c.totalPaid, "IDR"))}</p><h4>Orders & Resi</h4>${(res.orders||[]).map(o=>`<div style="padding:.45rem;border-bottom:1px solid #333">${escapeHtml(o.orderId)} — ${escapeHtml(o.itemName)} — ${escapeHtml(o.status)}<br>Nomor resi: <b>${escapeHtml(o.trackingNumber||"Menunggu admin upload")}</b></div>`).join("")||"Belum ada order"}<h4 style="margin-top:.8rem">Transactions & Bukti Bayar</h4>${(res.transactions||[]).map(t=>`<div style="padding:.45rem;border-bottom:1px solid #333">${escapeHtml(t.transactionId)} — ${escapeHtml(t.paymentMethod)} — ${escapeHtml(fxFmt(t.amount, t.currency))} — ${escapeHtml(t.paymentStatus)} ${t.paymentProofUrl?`<a target="_blank" href="${t.paymentProofUrl}">Lihat bukti</a>`:""}</div>`).join("")||"Belum ada transaksi"}`;
     }
 
     async function changeOrderStatus(rowIndex, newStatus) {
@@ -2004,7 +2187,7 @@ function renderCatalogTable(resetPage = false) {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
     if (pagContainer) pagContainer.innerHTML = "";
     return;
   }
@@ -2018,13 +2201,13 @@ function renderCatalogTable(resetPage = false) {
   const pageItems = filtered.slice(startIdx, startIdx + catalogPageSize);
 
   tbody.innerHTML = pageItems.map(item => {
-    const imgRaw = String(item.photoUrl || ""); const imgMatch = imgRaw.match(/\/d\/([a-zA-Z0-9_-]+)/) || imgRaw.match(/[?&]id=([a-zA-Z0-9_-]+)/); const imgUrl = imgMatch ? `https://drive.google.com/uc?export=view&id=${imgMatch[1]}` : (imgRaw.startsWith("http") ? imgRaw : NO_IMAGE_SVG);
+    const imgRaw = String(item.photoUrl || ""); const imgMatch = imgRaw.match(/\/d\/([a-zA-Z0-9_-]+)/) || imgRaw.match(/[?&]id=([a-zA-Z0-9_-]+)/); const imgUrl = imgMatch ? `https://drive.google.com/thumbnail?id=${imgMatch[1]}&sz=w400` : (imgRaw.startsWith("http") ? imgRaw : NO_IMAGE_SVG);
     const safeName = escapeHtml(item.itemName || "-");
 
     return `
       <tr>
         <td>
-          <img src="${imgUrl}" alt="${safeName}"
+          <img loading="lazy" decoding="async" src="${imgUrl}" alt="${safeName}"
                onerror="this.onerror=null;this.src=NO_IMAGE_SVG;"
                onclick="openPhotoPreview(this.src, '${safeName}')"
                title="Klik untuk preview foto besar"
@@ -2041,15 +2224,20 @@ function renderCatalogTable(resetPage = false) {
         </td>
         <td>${escapeHtml(item.jastipType || "Per Piece")}</td>
         <td style="font-weight:700;color:#6ee7b7;">
-          ${escapeHtml(item.currency || "IDR")} ${Number(item.price || 0).toLocaleString("id-ID")}
+          ${escapeHtml(fxFmt(item.price, item.currency))}
         </td>
         <td style="font-weight:700;color:#f6e29f;">
-          ${Number(item.jastipFee || 0).toLocaleString("id-ID")} ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? "%" : escapeHtml(item.currency || "IDR")}
+          ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? Number(item.jastipFee || 0) + " %" : escapeHtml(fxFmt(item.jastipFee, item.currency))}
         </td>
         <td>
           <span style="background:rgba(212,175,55,0.12);color:#f6e29f;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.74rem;font-weight:700;">
             ${Number(item.soldCount || 0)} pcs
           </span>
+        </td>
+        <td>
+          <button type="button" onclick="toggleCatalogStatus(${item.rowIndex}, this)"
+                  class="${item.status === "Inactive" ? "btn-red" : "btn-green"}" style="padding:0.32rem 0.6rem;font-size:0.72rem;white-space:nowrap;"
+                  title="Klik untuk mengubah status">${item.status === "Inactive" ? "Non Active" : "Active"}</button>
         </td>
         <td>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
@@ -2125,7 +2313,7 @@ function openEditCatalogModal(rowIndex) {
   document.getElementById("editCatId").value = item.catalogId || "";
   document.getElementById("editCatExistingPhoto").value = item.photoUrl || "";
   document.getElementById("editCatName").value = item.itemName || "";
-  document.getElementById("editCatCountry").value = item.country || "Indonesia";
+  setCountry_(document.getElementById("editCatCountry"), item.country || "Indonesia");
   document.getElementById("editCatEvent").value = item.eventName || "-";
   document.getElementById("editCatCurrency").value = item.currency || "IDR";
   document.getElementById("editCatPrice").value = item.price || 0;
@@ -2133,9 +2321,11 @@ function openEditCatalogModal(rowIndex) {
   document.getElementById("editCatFee").value = item.jastipFee || 0;
   document.getElementById("editCatType").value = item.jastipType || "Per Piece";
   document.getElementById("editCatFileInput").value = "";
+  document.getElementById("editCatStatus").value = item.status || "Active";
 
   const previewImg = document.getElementById("editCatPreviewImg");
-  previewImg.src = (item.photoUrl && String(item.photoUrl).startsWith("http")) ? item.photoUrl : NO_IMAGE_SVG;
+  const prevMatch = String(item.photoUrl || "").match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+  previewImg.src = prevMatch ? `https://drive.google.com/thumbnail?id=${prevMatch[1]}&sz=w400` : (String(item.photoUrl || "").startsWith("http") ? item.photoUrl : NO_IMAGE_SVG);
 
   const modal = document.getElementById("editCatalogModal");
   modal.classList.remove("hidden");
@@ -2178,6 +2368,7 @@ async function submitEditCatalog(e) {
       jastipFeeType: document.getElementById("editCatFeeType").value,
       jastipFee: Number(document.getElementById("editCatFee").value) || 0,
       jastipType: document.getElementById("editCatType").value,
+      status: document.getElementById("editCatStatus").value,
       existingPhotoUrl: document.getElementById("editCatExistingPhoto").value,
       imageBase64: editCatalogNewBase64 || ""
     };
@@ -2195,6 +2386,22 @@ async function submitEditCatalog(e) {
     btn.disabled = false;
     btn.textContent = origText;
   }
+}
+
+async function toggleCatalogStatus(rowIndex, btn) {
+  const item = allCatalogData.find(x => Number(x.rowIndex) === Number(rowIndex));
+  if (!item) return;
+  const status = item.status === "Inactive" ? "Active" : "Inactive";
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
+  try {
+    const res = await apiCall("adminSetCatalogStatus", { rowIndex: item.rowIndex, catalogId: item.catalogId, status });
+    if (res.status === "success") item.status = status;
+    else alert(res.message || "Gagal mengubah status produk.");
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+  renderCatalogTable();
 }
 
 async function deleteCatalogItem(rowIndex, itemName) {
@@ -2266,6 +2473,7 @@ function escapeHtml(str) {
                     country: document.getElementById("catCountry").value.trim() || "Indonesia",
           eventName: document.getElementById("catEvent").value || "-",
           jastipType: document.getElementById("catType").value,
+          status: document.getElementById("catStatus").value,
           currency: document.getElementById("catCurrency").value,
           price: Number(document.getElementById("catPrice").value) || 0,
           jastipFeeType: document.getElementById("catFeeType").value,
@@ -2365,19 +2573,21 @@ function escapeHtml(str) {
             return;
           }
 
+          document.getElementById("bulkGeminiCountry").value = "Indonesia";
           geminiDraftItems = await Promise.all(
             rawItems.map(async (it) => {
               const validBox = Array.isArray(it.box2d) && it.box2d.length === 4 ? it.box2d : new Array(50, 50, 950, 950);
               return {
                 selected: true,
+                status: "Active",
                 sourceImg: compressedBase64,
                 box2d: validBox,
                 croppedUrl: await cropBoxToDataUrl(compressedBase64, validBox),
                 itemName: it.itemName || "Produk Jastip",
-                country: it.country || "Indonesia",
+                country: "Indonesia",
                 eventName: "",
                 jastipType: "Per Piece",
-                currency: it.currency || "IDR",
+                currency: "IDR",
                 price: Number(it.price) || 0
               };
             })
@@ -2436,14 +2646,15 @@ function escapeHtml(str) {
                 const validBox = Array.isArray(it.box2d) && it.box2d.length === 4 ? it.box2d : new Array(50, 50, 950, 950);
                 return {
                   selected: true,
+                  status: "Active",
                   sourceImg: pageDataUrl,
                   box2d: validBox,
                   croppedUrl: await cropBoxToDataUrl(pageDataUrl, validBox),
                   itemName: it.itemName || `Produk PDF Hal ${pageNum}`,
-                  country: it.country || "Indonesia",
+                  country: "Indonesia",
                   eventName: "",
                   jastipType: "Per Piece",
-                  currency: it.currency || "IDR",
+                  currency: "IDR",
                   price: Number(it.price) || 0
                 };
               })
@@ -2457,6 +2668,7 @@ function escapeHtml(str) {
           return;
         }
 
+        document.getElementById("bulkGeminiCountry").value = "Indonesia";
         geminiDraftItems = extractedAllPages;
         renderGeminiPreviewTable();
         document.getElementById("geminiPreviewModal").classList.remove("hidden");
@@ -2547,6 +2759,12 @@ function escapeHtml(str) {
       renderGeminiPreviewTable();
     }
 
+    // Negara lama/hasil AI yang belum ada di daftar tetap dipertahankan
+    function setCountry_(sel, val) {
+      if (![...sel.options].some((o) => o.value === val)) sel.add(new Option(val, val));
+      sel.value = val;
+    }
+
     function applyBulkGeminiCountry() {
       const val = document.getElementById("bulkGeminiCountry").value.trim();
       geminiDraftItems.forEach((it) => { it.country = val; });
@@ -2615,11 +2833,11 @@ function escapeHtml(str) {
         tr.appendChild(tdName);
 
         const tdCountry = document.createElement("td");
-        const inpCountry = document.createElement("input");
+        const inpCountry = document.createElement("select");
         inpCountry.className = "input";
         inpCountry.style.minWidth = "115px";
-        inpCountry.setAttribute("list", "countryOptions");
-        inpCountry.value = it.country;
+        inpCountry.innerHTML = document.getElementById("catCountry").innerHTML;
+        setCountry_(inpCountry, it.country || "Indonesia");
         inpCountry.onchange = () => { geminiDraftItems.at(idx).country = inpCountry.value; };
         tdCountry.appendChild(inpCountry);
         tr.appendChild(tdCountry);
@@ -2659,10 +2877,11 @@ function escapeHtml(str) {
         tr.appendChild(tdType);
 
         const tdCurr = document.createElement("td");
-        const inpCurr = document.createElement("input");
+        const inpCurr = document.createElement("select");
         inpCurr.className = "input";
-        inpCurr.style.width = "68px";
-        inpCurr.value = it.currency;
+        inpCurr.style.minWidth = "85px";
+        ["IDR","JPY","USD","SGD","MYR","KRW","THB","CNY","HKD","TWD","AUD","GBP","EUR"].forEach((c) => inpCurr.add(new Option(c, c)));
+        setCountry_(inpCurr, it.currency || "IDR");
         inpCurr.onchange = () => { geminiDraftItems.at(idx).currency = inpCurr.value; };
         tdCurr.appendChild(inpCurr);
         tr.appendChild(tdCurr);
@@ -2676,6 +2895,17 @@ function escapeHtml(str) {
         inpPrice.onchange = () => { geminiDraftItems.at(idx).price = Number(inpPrice.value); };
         tdPrice.appendChild(inpPrice);
         tr.appendChild(tdPrice);
+
+        const tdStatus = document.createElement("td");
+        const selStatus = document.createElement("select");
+        selStatus.className = "input";
+        selStatus.style.minWidth = "110px";
+        selStatus.add(new Option("Active", "Active"));
+        selStatus.add(new Option("Non Active", "Inactive"));
+        selStatus.value = it.status || "Active";
+        selStatus.onchange = () => { geminiDraftItems.at(idx).status = selStatus.value; };
+        tdStatus.appendChild(selStatus);
+        tr.appendChild(tdStatus);
 
         const tdDel = document.createElement("td");
         const btnDel = document.createElement("button");
@@ -2703,6 +2933,7 @@ function escapeHtml(str) {
         jastipType: i.jastipType,
         currency: i.currency,
         price: Number(i.price) || 0,
+        status: i.status || "Active",
         imageBase64: i.croppedUrl
       }));
 
@@ -2836,13 +3067,26 @@ function escapeHtml(str) {
       }
     }
 
+    let adminTransactions = [];
+    let txCurrentPage = 1;
+    const txPageSize = 10;
     async function loadAdminTransactions() {
       const body = document.getElementById("adminTransactionsBody"); if (!body) return;
       body.innerHTML = `<tr><td colspan="8">Memuat transaksi...</td></tr>`;
       const res = await apiCall("adminGetTransactions");
       if (res.status !== "success") { body.innerHTML = `<tr><td colspan="8">${escapeHtml(res.message || "Gagal memuat transaksi")}</td></tr>`; return; }
-      const rows = res.transactions || [];
-      body.innerHTML = rows.length ? rows.map(t => `<tr><td>${escapeHtml(t.transactionId)}<div style="font-size:.7rem;color:#94a3b8">${escapeHtml(t.timestamp)}</div></td><td>${escapeHtml(t.customerName)}<div style="font-size:.7rem">${escapeHtml(t.customerRef)}</div></td><td>${escapeHtml(t.orderIds || "-")}</td><td>${escapeHtml(t.currency)} ${Number(t.amount).toLocaleString("id-ID")}</td><td>${escapeHtml(t.paymentMethod)}</td><td>${t.paymentProofUrl ? `<button class="btn-dark" onclick="openPhotoPreview('${String(t.paymentProofUrl).replace(/'/g,"\\'")}','Bukti ${escapeHtml(t.transactionId)}')">View Foto</button>` : "-"}</td><td>${escapeHtml(t.paymentStatus)}</td><td><button class="btn-green" onclick="verifyTransaction(${t.rowIndex},'Paid')">✓ Paid</button> <button class="btn-red" onclick="verifyTransaction(${t.rowIndex},'Rejected')">Tolak</button></td></tr>`).join("") : `<tr><td colspan="8">Belum ada transaksi.</td></tr>`;
+      adminTransactions = (res.transactions || []).slice().reverse(); // terbaru di atas
+      renderAdminTransactions();
+    }
+    function renderAdminTransactions() {
+      const body = document.getElementById("adminTransactionsBody"); if (!body) return;
+      const totalPages = Math.max(1, Math.ceil(adminTransactions.length / txPageSize));
+      txCurrentPage = Math.min(Math.max(1, txCurrentPage), totalPages);
+      const rows = adminTransactions.slice((txCurrentPage - 1) * txPageSize, txCurrentPage * txPageSize);
+      body.innerHTML = rows.length ? rows.map(t => `<tr><td>${escapeHtml(t.transactionId)}<div style="font-size:.7rem;color:#94a3b8">${escapeHtml(t.timestamp)}</div></td><td>${escapeHtml(t.customerName)}<div style="font-size:.7rem">${escapeHtml(t.customerRef)}</div></td><td>${escapeHtml(t.orderIds || "-")}</td><td>${escapeHtml(fxFmt(t.amount, t.currency))}</td><td>${escapeHtml(t.paymentMethod)}</td><td>${t.paymentProofUrl ? `<button class="btn-dark" onclick="openPhotoPreview('${String(t.paymentProofUrl).replace(/'/g,"\\'")}','Bukti ${escapeHtml(t.transactionId)}')">View Foto</button>` : "-"}</td><td>${escapeHtml(t.paymentStatus)}</td><td>${t.paymentStatus === "Paid" ? "-" : `<button class="btn-green" onclick="verifyTransaction(${t.rowIndex},'Paid')">✓ Paid</button> <button class="btn-red" onclick="verifyTransaction(${t.rowIndex},'Rejected')">Tolak</button>`}</td></tr>`).join("") : `<tr><td colspan="8">Belum ada transaksi.</td></tr>`;
+      let pager = document.getElementById("txPagination");
+      if (!pager) { pager = document.createElement("div"); pager.id = "txPagination"; pager.style.cssText = "display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:.75rem"; body.closest(".table-wrap").after(pager); }
+      pager.innerHTML = `<span style="font-size:.75rem;color:#a1a1aa">Halaman ${txCurrentPage}/${totalPages} • ${adminTransactions.length} transaksi</span><button type="button" class="btn-dark" ${txCurrentPage === 1 ? "disabled" : ""} onclick="txCurrentPage--;renderAdminTransactions()">Prev</button><button type="button" class="btn-dark" ${txCurrentPage === totalPages ? "disabled" : ""} onclick="txCurrentPage++;renderAdminTransactions()">Next</button>`;
     }
     async function verifyTransaction(rowIndex, paymentStatus) {
       if (!confirm(`Ubah status transaksi menjadi ${paymentStatus}?`)) return;
@@ -2879,7 +3123,7 @@ function escapeHtml(str) {
           <span class="badge ${status ? "badge-active" : "badge-danger"}">${status ? "Aktif" : "Nonaktif / Belum lengkap"}</span>
         </div>${body}</div>`;
       const qrisBody = hasQris
-        ? `<div style="font-size:.82rem;margin-bottom:.5rem;">${esc(c.merchantName || "QR Pembayaran")}</div><img src="${esc(c.qrisImageUrl)}" alt="QR Pembayaran aktif" style="display:block;max-width:180px;max-height:180px;object-fit:contain;background:#fff;padding:.4rem;border-radius:.55rem;margin:.25rem auto;">`
+        ? `<div style="font-size:.82rem;margin-bottom:.5rem;">${esc(c.merchantName || "QR Pembayaran")}</div><img loading="lazy" decoding="async" src="${esc(c.qrisImageUrl)}" alt="QR Pembayaran aktif" style="display:block;max-width:180px;max-height:180px;object-fit:contain;background:#fff;padding:.4rem;border-radius:.55rem;margin:.25rem auto;">`
         : `<p style="font-size:.8rem;color:#a1a1aa;">${qrisOn ? "QR belum diunggah." : "Metode QR dinonaktifkan."}</p>`;
       const bankBody = hasBank
         ? `<div style="font-size:.82rem;line-height:1.8;"><div>Bank: <strong>${esc(c.bankName || "-")}</strong></div><div>Nama rekening: <strong>${esc(c.accountName || "-")}</strong></div><div>Nomor rekening: <strong>${esc(c.accountNumber || "-")}</strong></div></div>`
@@ -2901,6 +3145,8 @@ function escapeHtml(str) {
       document.getElementById("payAccountName") && (document.getElementById("payAccountName").value = c.accountName || "");
       document.getElementById("payAccountNumber") && (document.getElementById("payAccountNumber").value = c.accountNumber || "");
       document.getElementById("payIban") && (document.getElementById("payIban").value = c.iban || "");
+      const fxInput = document.getElementById("payFxMargin");
+      if (fxInput) fxInput.value = c.fxMargin || 0;
       const qrisToggle = document.getElementById("payQrisEnabled");
       const bankToggle = document.getElementById("payBankEnabled");
       if (qrisToggle) qrisToggle.checked = c.qrisEnabled !== false && c.qrisEnabled !== "false";
@@ -2912,7 +3158,7 @@ function escapeHtml(str) {
     document.getElementById("paymentConfigForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const file = document.getElementById("payQrisFile").files[0];
-      const config = { merchantName: document.getElementById("payMerchantName").value.trim(), bankName: document.getElementById("payBankName").value.trim(), accountName: document.getElementById("payAccountName").value.trim(), accountNumber: document.getElementById("payAccountNumber").value.trim(), iban: document.getElementById("payIban").value.trim(), qrisEnabled: String(document.getElementById("payQrisEnabled").checked), bankEnabled: String(document.getElementById("payBankEnabled").checked) };
+      const config = { fxMargin: String(Number(document.getElementById("payFxMargin").value) || 0), merchantName: document.getElementById("payMerchantName").value.trim(), bankName: document.getElementById("payBankName").value.trim(), accountName: document.getElementById("payAccountName").value.trim(), accountNumber: document.getElementById("payAccountNumber").value.trim(), iban: document.getElementById("payIban").value.trim(), qrisEnabled: String(document.getElementById("payQrisEnabled").checked), bankEnabled: String(document.getElementById("payBankEnabled").checked) };
       let qrisImageBase64 = "";
       if (file) qrisImageBase64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
       const res = await apiCall("savePaymentConfig", { config, qrisImageBase64 });
@@ -2955,7 +3201,7 @@ function escapeHtml(str) {
         tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType || "Per Piece"} • Fee mengikuti produk katalog`, false));
         tr.appendChild(makeCell(`${t.requestCount || 0} Item`, false));
 
-        const tdPaid = makeCell(`${t.currency} ${Number(t.totalPaid || 0).toLocaleString("id-ID")}`, true);
+        const tdPaid = makeCell(fxFmt(t.totalPaid, "IDR"), true);
         tdPaid.style.color = "#6ee7b7";
         tr.appendChild(tdPaid);
 
@@ -3057,11 +3303,17 @@ function escapeHtml(str) {
       });
     }
 
+    async function sendAdminCustomerOtp() {
+      const email = document.getElementById("tEmail").value.trim().toLowerCase();
+      if (!email) return alert("Isi email customer terlebih dahulu.");
+      const result = await apiCall("sendEmailOtp", {email, purpose:"adminCreate"});
+      alert(result.message || (result.status === "success" ? "OTP terkirim." : "Gagal mengirim OTP."));
+    }
+
     document.getElementById("genTokenForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const res = await apiCall("generateToken", {
         customerName: document.getElementById("tName").value.trim(),
-        username: document.getElementById("tUsername").value.trim(),
         password: document.getElementById("tPassword").value,
         address: document.getElementById("tAddress").value.trim(),
         phoneExt: document.getElementById("tExt").value.trim(),
@@ -3073,7 +3325,7 @@ function escapeHtml(str) {
         currency: "IDR"
       });
       if (res.status === "success") {
-        alert(`Customer berhasil dibuat. Username: ${document.getElementById("tUsername").value}`);
+        alert(`Customer berhasil dibuat. Nomor HP: ${document.getElementById("tWa").value}`);
         document.getElementById("genTokenForm").reset();
         closeAdminFormModal("customerFormModal");
         loadTokens();
@@ -3116,6 +3368,7 @@ async function loadStaffAndRoles() {
       staffList = data.users || [];
       availableRoles = data.roles || [];
       allStaff = staffList;
+      if (data.attendance && data.attendance.length) allAttendance = data.attendance;
       allRolesData = availableRoles;
       populateStaffRoleDropdown();
       renderStaffTable();
@@ -3165,7 +3418,7 @@ function renderStaffTable() {
     return `
       <tr>
         <td style="font-family:monospace;color:#fbbf24;">${u.userId}</td>
-        <td><strong>${u.fullName}</strong></td>
+        <td><strong>${escapeHtml(u.fullName)}</strong></td>
         <td style="font-family:monospace;color:#d4d4d8;">${u.username}</td>
         <td><span class="badge badge-app">${u.roleName}</span></td>
         <td>${String(u.phone || "-").replace(/^'/, "")}</td>
@@ -3173,6 +3426,7 @@ function renderStaffTable() {
         <td>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
             <button type="button" onclick="editStaff(${u.rowIndex})" class="btn-dark" style="padding:0.3rem 0.6rem;">✎ Edit</button>
+            <button type="button" onclick="openAttendanceDetail('${u.userId}', '${u.fullName.replace(/'/g, "\\'")}')" class="btn-gold" style="padding:0.3rem 0.6rem;">👁 View Detail</button>
             ${!isOwner ? `<button type="button" onclick="deleteStaff(${u.rowIndex}, '${u.fullName.replace(/'/g, "\\'")}')" class="btn-red" style="padding:0.3rem 0.6rem;">🗑 Hapus</button>` : ""}
           </div>
         </td>
@@ -3289,6 +3543,7 @@ document.getElementById("attendanceManualForm")?.addEventListener("submit", asyn
       staffRef: document.getElementById("attStaffId").value,
       date: document.getElementById("attDate").value,
       clockIn: document.getElementById("attClockIn").value,
+      clockOut: document.getElementById("attClockOut").value,
       status: document.getElementById("attStatus").value,
       note: document.getElementById("attNote").value.trim()
     });
@@ -3301,7 +3556,10 @@ document.getElementById("attendanceManualForm")?.addEventListener("submit", asyn
     }
     alert("Absensi berhasil disimpan.");
     document.getElementById("attNote").value = "";
-    await loadDashboardData();
+    document.getElementById("attClockOut").value = "";
+    loadMyAttendance();
+    await loadStaffAndRoles();
+    if ((currentUser.permissions || []).includes("dashboard")) await loadDashboardData();
   } catch (err) { alert("Gagal menyimpan absensi: " + err.message); }
   finally { btn.disabled = false; btn.textContent = "Simpan Absensi"; }
 });
@@ -3544,6 +3802,10 @@ async function deleteStaff(rowIndex, staffName) {
       el.classList.remove('hidden');
       el.style.cssText += ';position:fixed!important;z-index:2147483000!important;left:'+Math.max(8,Math.min(r.left,innerWidth-300))+'px;top:'+Math.min(r.bottom+6,innerHeight-12)+'px;min-width:'+Math.max(r.width,245)+'px;max-width:min(92vw,360px);max-height:70vh;overflow:auto;';
     }
+    // Tutup menu katalog saat klik di luar menu
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#catalogActionDropdown, .catalog-action-menu')) toggleCatalogActionMenu(false);
+    });
     function openAdminFormModal(id, title) {
       const modal = document.getElementById(id); if (!modal) return;
       const heading = modal.querySelector('[data-modal-title]'); if (heading) heading.textContent = title || heading.textContent;
