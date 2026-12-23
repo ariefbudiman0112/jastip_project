@@ -420,7 +420,7 @@
             </div>
 
             <div id="estPriceWrapper" class="hidden">
-              <label id="estPriceLabel">Estimasi Harga Satuan Barang (Opsional untuk hitung fee %)</label>
+              <label id="estPriceLabel">Estimasi Harga Satuan Barang (Opsional)</label>
               <input type="number" id="estItemPrice" min="0" step="any" placeholder="0" class="input">
             </div>
 
@@ -465,9 +465,6 @@
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
               <select id="filterCatCountry" onchange="renderCustomerCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
                 <option value="ALL">Semua Kategori</option>
-              </select>
-              <select id="filterCatType" onchange="renderCustomerCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
-                <option value="ALL">Semua Tipe</option><option value="Per Piece">Per Piece</option>
               </select>
               <select id="filterCatSort" onchange="renderCustomerCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
                 <option value="default">Urutan Default</option><option value="low">Harga Termurah</option><option value="high">Harga Termahal</option>
@@ -672,6 +669,14 @@
         String(sessionToken.customerName || "").trim() !== "" &&
         String(sessionToken.phone || "").trim() !== "" &&
         String(sessionToken.address || "").trim() !== "";
+    }
+
+    // Customer hanya melihat nominal fee, tanpa persentase
+    function catalogFeeText(c) {
+      const percent = String(c.jastipFeeType || "").toLowerCase().includes("percent");
+      if (percent && !(Number(c.price) > 0)) return "Dihitung setelah harga dikonfirmasi";
+      const fee = percent ? Number(c.price) * Number(c.jastipFee || 0) / 100 : Number(c.jastipFee || 0);
+      return formatMoney(fee, c.currency || "IDR");
     }
 
     function isPercentJastip(typeStr) {
@@ -906,7 +911,7 @@
             ${imageBlock}
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.25rem;margin-bottom:0.35rem;flex-wrap:wrap;">
               <span class="badge ${isEvent ? "badge-event" : "badge-app"}">${c.category || "Japan"}</span>
-              <span class="badge badge-req">${c.jastipType || "Event"}</span>
+              ${isEvent ? `<span class="badge badge-req">${c.jastipType || "Event"}</span>` : ""}
             </div>
             <h4 style="font-size:0.9rem;color:#fff;margin-bottom:0.25rem;">${c.itemName || c.eventName}</h4>
             <p style="font-size:0.74rem;color:#adb7d3;line-height:1.4;margin-bottom:0.35rem;">${detailText}</p>
@@ -915,7 +920,7 @@
           </div>
           <div style="border-top:1px solid #29365e;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
             <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;">${priceText}</div>
-            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">Harga barang: ${priceText}<br>Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
+            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">Harga barang: ${priceText}<br>Fee jastip: ${catalogFeeText(c)}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
           </div>
         </div>
       `;
@@ -1044,9 +1049,7 @@
         const fee = Number(document.getElementById("selectedCatalogFee")?.value || 0);
         const mode = String(document.getElementById("selectedCatalogFeeType")?.value || "Fixed").toLowerCase();
         const feeTotal = mode.includes("percent") ? selectedPrice * q * fee / 100 : fee * q;
-        document.getElementById("estFlatFee").value = mode.includes("percent")
-          ? `${fee}% (${formatMoney(feeTotal, itemCurr)})`
-          : formatMoney(feeTotal, itemCurr);
+        document.getElementById("estFlatFee").value = formatMoney(feeTotal, itemCurr);
         return;
       }
 
@@ -1581,7 +1584,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
 
               <div style="text-align:right;margin-left:auto;">
                 ${Number(o.catalogPrice ?? o.itemPrice) > 0 ? `<div style="color:#adb7d3;">Harga Barang Katalog: <strong style="color:#fff;">${orderMoney(o, o.catalogPrice ?? o.itemPrice)}</strong></div>` : ""}
-                <div style="color:#adb7d3;">Fee Jastip Katalog: <strong style="color:#fff;">${String(o.catalogFeeType || o.jastipType || "").toLowerCase().includes("percent") ? `${Number(o.catalogFee ?? o.flatFee ?? 0)}%` : orderMoney(o, o.catalogFee ?? o.flatFee ?? 0)}</strong></div>
+                <div style="color:#adb7d3;">Fee Jastip: <strong style="color:#fff;">${orderMoney(o, Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.itemPrice) || 0) * (Number(o.qty) || 1)))}</strong></div>
                 <div style="font-size:0.9rem;font-weight:800;color:#fbbf24;margin-top:0.15rem;">Subtotal: ${orderMoney(o, o.totalPrice)}</div>
               </div>
             </div>
@@ -1613,7 +1616,6 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
       if (!canAccessMemberCatalog()) return;
 
       const fCountry = document.getElementById("filterCatCountry").value;
-      const fType = document.getElementById("filterCatType").value;
       const grid = document.getElementById("catalogGrid");
       const more = document.getElementById("catalogMore");
       more.innerHTML = "";
@@ -1621,7 +1623,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
       let filtered = catalogItems.filter(c => {
         const isAllowedType = isPerPieceScheme(c.jastipType); if (!isAllowedType) return false;
         const itemCat = c.category || ""; const matchCountry = fCountry === "ALL" || itemCat === fCountry;
-        const matchType = fType === "ALL" || String(c.jastipType || "").toLowerCase() === fType.toLowerCase(); return matchCountry && matchType;
+        return matchCountry;
       });
       const sortMode=document.getElementById("filterCatSort")?.value||"default";
       if(sortMode==="low")filtered=filtered.slice().sort((a,b)=>Number(a.price||0)-Number(b.price||0));
@@ -1645,7 +1647,6 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
               ${imgUrl ? `<img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" loading="lazy" onerror="this.style.display='none'">` : `<div class="cat-img" style="display:flex;align-items:center;justify-content:center;color:#adb7d3;">🖼️ Foto belum tersedia</div>`}
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.25rem;margin-bottom:0.3rem;">
                 <span class="badge badge-app">${c.country || c.category || "Japan"}</span>
-                <span class="badge badge-req">${c.jastipType}</span>
               </div>
               <h4 style="font-size:0.88rem;color:#fff;margin-bottom:0.2rem;">${c.itemName}</h4>
               <div style="font-size:0.72rem;color:#adb7d3;">🎪 Event: <strong style="color:#e4e4e7;">${c.eventName || "-"}</strong></div>
@@ -1653,7 +1654,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
             </div>
             <div style="border-top:1px solid #29365e;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
-              <div style="font-size:.72rem;color:#dbe0f0">Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div>
+              <div style="font-size:.72rem;color:#dbe0f0">Fee jastip: ${catalogFeeText(c)}</div>
               <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
             </div>
           </div>
