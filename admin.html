@@ -402,6 +402,11 @@
     }
 
     /* Modals */
+    .cust-form { display:grid; grid-template-columns:1fr 1fr; gap:.9rem 1rem; }
+    .cust-form .wide { grid-column:1/-1; }
+    .cust-form .input { width:100%; min-width:0; }
+    .cust-phone { display:grid; grid-template-columns:minmax(0,13rem) minmax(0,1fr); gap:.5rem; }
+    @media (max-width:640px) { .cust-form, .cust-phone { grid-template-columns:1fr; } }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -504,6 +509,32 @@
 
 </head>
 <body>
+
+  <!-- Pop up notifikasi singkat (menggantikan alert browser) -->
+  <div id="toastPopup" role="alert" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:#172242;border:1px solid #d4af37;border-radius:1rem;padding:1.5rem;max-width:22rem;width:100%;text-align:center;color:#fff;box-shadow:0 10px 25px rgba(0,0,0,.5);">
+      <div id="toastIcon" style="font-size:1.8rem;margin-bottom:.4rem;"></div>
+      <strong id="toastText" style="font-size:.9rem;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;"></strong>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const box = document.getElementById("toastPopup");
+      let timer;
+      const hide = () => { clearTimeout(timer); box.style.display = "none"; };
+      window.alert = function (message) {
+        const text = String(message == null ? "" : message);
+        const ok = /berhasil|dikirim|terkirim|✅/i.test(text) && !/gagal|error/i.test(text);
+        document.getElementById("toastIcon").textContent = ok ? "✅" : "⚠️";
+        document.getElementById("toastText").textContent = text.replace(/^✅\s*/, "");
+        box.style.display = "flex";
+        clearTimeout(timer);
+        timer = setTimeout(hide, Math.min(6000, Math.max(2000, text.length * 60)));
+      };
+      box.addEventListener("click", hide);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    })();
+  </script>
 
   <!-- SPLASH SCREEN LOADING -->
   <div id="splashScreen">
@@ -880,30 +911,16 @@
             <p class="section-sub">Buat akun customer. Seluruh fee jastip ditentukan per produk katalog.</p>
           </div>
         </div>
-        <form id="genTokenForm" class="grid-5" style="align-items:end;">
-          <div>
-            <label>Nama Customer *</label>
-            <input type="text" id="tName" required placeholder="Nama Customer" class="input">
-          </div>
-          <div><label>Password Awal (min. 8 karakter) *</label><input type="password" id="tPassword" required minlength="8" class="input" autocomplete="new-password"></div>
-          <div><label>Alamat Customer *</label><input type="text" id="tAddress" required class="input" placeholder="Alamat pengiriman lengkap"></div>
-          <div>
-          </div>
-          <div>
-            <label>No. WhatsApp *</label>
-            <div style="display:grid;grid-template-columns:110px 1fr;gap:0.35rem;">
-              <select id="tExt" class="input" style="text-align:center;"><option value="+62">Indonesia (+62)</option><option value="+60">Malaysia (+60)</option><option value="+65">Singapura (+65)</option><option value="+81">Jepang (+81)</option><option value="+82">Korea Selatan (+82)</option><option value="+66">Thailand (+66)</option><option value="+84">Vietnam (+84)</option><option value="+63">Filipina (+63)</option><option value="+86">China (+86)</option><option value="+852">Hong Kong (+852)</option><option value="+886">Taiwan (+886)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">Selandia Baru (+64)</option><option value="+1">Amerika Serikat / Kanada (+1)</option><option value="+44">Inggris (+44)</option><option value="+49">Jerman (+49)</option><option value="+33">Prancis (+33)</option><option value="+39">Italia (+39)</option><option value="+34">Spanyol (+34)</option><option value="+31">Belanda (+31)</option><option value="+90">Turki (+90)</option><option value="+966">Arab Saudi (+966)</option><option value="+971">Uni Emirat Arab (+971)</option><option value="+55">Brasil (+55)</option></select>
-              <input type="tel" id="tWa" required placeholder="0897477573" class="input">
-            </div>
-          </div>
-          <div>
-            <label>Negara Jastip</label>
-            <select id="tCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
-          </div>
-          <div style="grid-column:1/-1;color:#a1a1aa;font-size:.8rem;">Fee jastip tidak diatur pada customer. Semua fee mengikuti konfigurasi masing-masing produk katalog.</div>
-          <div>
-            <button type="submit" class="btn-gold" style="width:100%;">+ Buat Customer</button>
-          </div>
+        <form id="genTokenForm" class="cust-form">
+          <div><label for="tName">Nama customer *</label><input type="text" id="tName" required class="input" placeholder="Nama lengkap"></div>
+          <div><label for="tPassword">Password awal (min. 8 karakter) *</label><input type="password" id="tPassword" required minlength="8" class="input" autocomplete="new-password"></div>
+          <div class="wide"><label for="tWa">No. WhatsApp *</label><div class="cust-phone"><select id="tExt" class="input"><option value="+62">Indonesia (+62)</option><option value="+60">Malaysia (+60)</option><option value="+65">Singapura (+65)</option><option value="+81">Jepang (+81)</option><option value="+82">Korea Selatan (+82)</option><option value="+66">Thailand (+66)</option><option value="+84">Vietnam (+84)</option><option value="+63">Filipina (+63)</option><option value="+86">China (+86)</option><option value="+852">Hong Kong (+852)</option><option value="+886">Taiwan (+886)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">Selandia Baru (+64)</option><option value="+1">Amerika Serikat / Kanada (+1)</option><option value="+44">Inggris (+44)</option><option value="+49">Jerman (+49)</option><option value="+33">Prancis (+33)</option><option value="+39">Italia (+39)</option><option value="+34">Spanyol (+34)</option><option value="+31">Belanda (+31)</option><option value="+90">Turki (+90)</option><option value="+966">Arab Saudi (+966)</option><option value="+971">Uni Emirat Arab (+971)</option><option value="+55">Brasil (+55)</option></select><input type="tel" id="tWa" required placeholder="Contoh: 0897477573" class="input"></div></div>
+          <div><label for="tJastipType">Jenis jastip *</label><select id="tJastipType" class="input"><option value="Per Piece">Per Piece</option><option value="Per Kg">Per Kg (biaya per kg)</option></select></div>
+          <div id="tKgFeeBox" class="hidden"><label for="tKgFee">Fee per kg (EUR) *</label><input type="number" id="tKgFee" min="0.01" step="0.01" class="input" placeholder="Biaya per kg"></div>
+          <div><label for="tCountry">Negara jastip</label><select id="tCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select></div>
+          <div class="wide"><label for="tAddress">Alamat pengiriman *</label><textarea id="tAddress" required rows="3" class="input" placeholder="Alamat lengkap"></textarea></div>
+          <p class="wide" style="color:#a1a1aa;font-size:.8rem;">Per Piece mengikuti fee produk katalog. Per Kg memakai biaya per kg yang diisi admin.</p>
+          <button type="submit" class="btn-gold wide">+ Buat Customer</button>
         </form>
       </div>
 
@@ -1006,17 +1023,8 @@
           </div>
         </form>
       </div>
-      <div class="card" style="margin-top:1rem;">
-        <h3 class="section-title" style="color:#f6e29f;margin-bottom:.75rem;">🕒 Input Absensi Manual</h3>
-        <form id="attendanceManualForm" class="grid-3" style="align-items:end;">
-          <div><label>Karyawan *</label><select id="attStaffId" class="input" required><option value="">Pilih karyawan</option></select></div>
-          <div><label>Tanggal *</label><input id="attDate" type="date" class="input" required></div>
-          <div><label>Jam Masuk *</label><input id="attClockIn" type="time" class="input" required></div>
-          <div><label>Jam Keluar</label><input id="attClockOut" type="time" class="input"></div>
-          <div><label>Status *</label><select id="attStatus" class="input"><option value="Hadir">Hadir</option><option value="Terlambat">Terlambat</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Alpha">Alpha</option></select></div>
-          <div><label>Catatan (opsional)</label><input id="attNote" type="text" class="input" placeholder="Catatan absensi"></div>
-          <button type="submit" class="btn-gold">Simpan Absensi</button>
-        </form>
+      <div style="display:flex;justify-content:flex-end;margin:1rem 0 .65rem;">
+        <button type="button" class="btn-gold" onclick="openAttendanceModal()">＋ Input Absensi Manual</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -1098,7 +1106,27 @@
       </div>
     </section>
 
+    <footer style="text-align:center;padding:1.5rem 1rem;font-size:.75rem;color:#a1a1aa;">© 2026 Anna Arief Global Jastip. All rights reserved.</footer>
   </main>
+
+  <!-- MODAL INPUT ABSENSI MANUAL -->
+  <div id="attendanceModal" class="modal-backdrop hidden" style="z-index:115;" onclick="if(event.target===this)closeAttendanceModal()">
+    <div class="card modal-box" role="dialog" aria-modal="true" aria-labelledby="attModalTitle" style="max-width:34rem;">
+      <div class="section-header" style="margin-bottom:.9rem;">
+        <h3 id="attModalTitle" class="section-title" style="color:#f6e29f;">🕒 Input Absensi Manual</h3>
+        <button type="button" class="btn-dark" onclick="closeAttendanceModal()">✕ Tutup</button>
+      </div>
+      <form id="attendanceManualForm" class="grid-2" style="align-items:end;">
+          <div><label>Karyawan *</label><select id="attStaffId" class="input" required><option value="">Pilih karyawan</option></select></div>
+          <div><label>Tanggal *</label><input id="attDate" type="date" class="input" required></div>
+          <div><label>Jam Masuk *</label><input id="attClockIn" type="time" class="input" required></div>
+          <div><label>Jam Keluar</label><input id="attClockOut" type="time" class="input"></div>
+          <div><label>Status *</label><select id="attStatus" class="input"><option value="Hadir">Hadir</option><option value="Terlambat">Terlambat</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Alpha">Alpha</option></select></div>
+          <div><label>Catatan (opsional)</label><input id="attNote" type="text" class="input" placeholder="Catatan absensi"></div>
+          <button type="submit" class="btn-gold">Simpan Absensi</button>
+        </form>
+    </div>
+  </div>
 
   <!-- MODAL TAMBAH / EDIT KATALOG MANUAL -->
   <div id="catalogModal" class="modal-backdrop hidden">
@@ -1138,7 +1166,6 @@
             <label>Tipe Jastip</label>
             <select id="catType" class="input">
               <option value="Per Piece">Per Piece</option>
-              <option value="Per Kg">Per Kg</option>
               <option value="Per Percentage">Per Percentage (%)</option>
             </select>
           </div>
@@ -1205,7 +1232,6 @@
         <label style="margin:0;color:var(--gold-light);">Tipe Jastip:</label>
         <select id="bulkGeminiType" onchange="applyBulkGeminiType()" class="input" style="width:auto;">
           <option value="Per Piece">Per Piece</option>
-          <option value="Per Kg">Per Kg</option>
           <option value="Per Percentage">Per Percentage</option>
         </select>
       </div>
@@ -1308,7 +1334,6 @@
             <label>Tipe Jastip</label>
             <select id="editCatType" class="input">
               <option value="Per Piece">Per Piece</option>
-              <option value="Per Kg">Per Kg</option>
               <option value="Per Percentage">Per Percentage (%)</option>
             </select>
           </div>
@@ -2082,6 +2107,14 @@
         btnDel.textContent = "✕";
         btnDel.onclick = () => deleteOrder(o.rowIndex);
 
+        const btnShip = document.createElement("button");
+        btnShip.type = "button";
+        btnShip.className = "btn-gold";
+        btnShip.title = "Tambah resi, kurir, dan foto kirim";
+        btnShip.textContent = "Edit";
+        btnShip.onclick = () => openShipModal(o.rowIndex);
+
+        tdAct.appendChild(btnShip);
         tdAct.appendChild(btnDel);
         tr.appendChild(tdAct);
 
@@ -2091,6 +2124,54 @@
       if (!pager) { pager = document.createElement("div"); pager.id = "ordersPagination"; pager.style.cssText = "display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:.75rem"; tbody.closest(".table-wrap").after(pager); }
       pager.innerHTML = `<span style="font-size:.75rem;color:#a1a1aa">Halaman ${ordersCurrentPage}/${totalPages} • ${filtered.length} orders</span><button class="btn-dark" ${ordersCurrentPage===1?"disabled":""} onclick="ordersCurrentPage--;renderOrdersTable()">Prev</button><button class="btn-dark" ${ordersCurrentPage===totalPages?"disabled":""} onclick="ordersCurrentPage++;renderOrdersTable()">Next</button>`;
     }
+
+    function openShipModal(rowIndex) {
+      const o = allOrders.find(x => Number(x.rowIndex) === Number(rowIndex));
+      if (!o) return;
+      const f = document.getElementById("shipForm");
+      f.reset();
+      f.dataset.row = o.rowIndex;
+      f.dataset.order = o.orderId;
+      document.getElementById("shipTitle").textContent = `Pengiriman ${o.orderId}`;
+      document.getElementById("shipSender").textContent = `Resi pengirim: ${o.senderCourier || "-"} ${o.senderResi || "-"}`;
+      document.getElementById("shipCourier").value = o.jastiperCourier || "";
+      document.getElementById("shipResi").value = o.trackingNumber || "";
+      const link = document.getElementById("shipPhotoLink");
+      link.classList.toggle("hidden", !o.shippedPhotoUrl);
+      link.href = o.shippedPhotoUrl || "#";
+      document.getElementById("shipModal").classList.remove("hidden");
+    }
+
+    async function saveShipping(event) {
+      event.preventDefault();
+      const f = event.target, btn = document.getElementById("shipSave");
+      const file = document.getElementById("shipPhoto").files[0];
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        let image = null;
+        if (file) {
+          const raw = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+          image = await compressImageDataUrl(raw, 1400, 0.82);
+        }
+        const res = await apiCall("adminShipOrder", { rowIndex: Number(f.dataset.row), orderId: f.dataset.order,
+          courier: document.getElementById("shipCourier").value.trim(), trackingNumber: document.getElementById("shipResi").value.trim(), shippedImageBase64: image }, 60000);
+        if (res.status === "success") {
+          document.getElementById("shipModal").classList.add("hidden");
+          alert("Data pengiriman berhasil disimpan.");
+          await loadOrders();
+        } else alert(res.message || "Gagal menyimpan data pengiriman.");
+      } catch (err) { alert("Gagal menyimpan: " + err.message); }
+      btn.disabled = false;
+      btn.textContent = "Simpan pengiriman";
+    }
+
+    function toggleKgFee() {
+      const kg = document.getElementById("tJastipType").value === "Per Kg";
+      document.getElementById("tKgFeeBox").classList.toggle("hidden", !kg);
+      document.getElementById("tKgFee").required = kg;
+    }
+    document.getElementById("tJastipType")?.addEventListener("change", toggleKgFee);
 
     async function openCustomerDetail(name, ref) {
       if (!ref) { alert("Customer Ref tidak ditemukan pada order ini."); return; }
@@ -2865,7 +2946,7 @@ function escapeHtml(str) {
         const selType = document.createElement("select");
         selType.className = "input";
         selType.style.minWidth = "110px";
-        Array.of("Per Piece", "Per Kg", "Per Percentage").forEach((t) => {
+        Array.of("Per Piece", "Per Percentage").forEach((t) => {
           const opt = document.createElement("option");
           opt.value = t;
           opt.textContent = t;
@@ -3198,7 +3279,7 @@ function escapeHtml(str) {
         tr.appendChild(tdCode);
 
         tr.appendChild(makeCell(`${t.customerName} (${t.phone})`, false));
-        tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType || "Per Piece"} • Fee mengikuti produk katalog`, false));
+        tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType || "Per Piece"} • ${String(t.jastipType).includes("Kg") ? (t.currency === "EUR" && t.flatFee > 0 ? `€${t.flatFee}/kg` : "⚠️ Biaya per kg belum diisi") : "Fee mengikuti produk katalog"}`, false));
         tr.appendChild(makeCell(`${t.requestCount || 0} Item`, false));
 
         const tdPaid = makeCell(fxFmt(t.totalPaid, "IDR"), true);
@@ -3233,7 +3314,15 @@ function escapeHtml(str) {
           if (country === null) return;
           const jastipType = prompt("Tipe jastip:", t.jastipType || "Per Piece");
           if (jastipType === null) return;
-          const currency = prompt("Mata uang:", t.currency || "IDR");
+          const isKg = jastipType.toLowerCase().includes("kg");
+          let kgFee = 0;
+          if (isKg) {
+            const input = prompt("Biaya per kg (EUR), wajib diisi:", t.currency === "EUR" && t.flatFee ? t.flatFee : "");
+            if (input === null) return;
+            kgFee = Number(input.replace(",", "."));
+            if (!(kgFee > 0)) return alert("Biaya per kg wajib diisi dengan angka lebih dari 0.");
+          }
+          const currency = isKg ? "EUR" : prompt("Mata uang:", t.currency || "IDR");
           if (currency === null) return;
           const password = prompt("Password baru (kosongkan jika tidak diubah):", "");
           if (password === null) return;
@@ -3241,7 +3330,7 @@ function escapeHtml(str) {
             rowIndex: t.rowIndex, customerName: customerName.trim(), username: username.trim(),
             address: address.trim(), phone: phone.trim(), country: country.trim(),
             jastipType: jastipType.trim(), currency: currency.trim(),
-            flatFee: 0, feeValue: 0, ...(password ? { password } : {})
+            flatFee: kgFee, feeValue: kgFee, ...(password ? { password } : {})
           });
           if (update.status === "success") { alert("Data customer berhasil diperbarui."); loadTokens(); }
           else alert(update.message || "Gagal memperbarui customer. Pastikan backend mendukung field edit customer.");
@@ -3319,14 +3408,13 @@ function escapeHtml(str) {
         phoneExt: document.getElementById("tExt").value.trim(),
         whatsapp: document.getElementById("tWa").value.trim(),
         country: document.getElementById("tCountry")?.value.trim() || "Indonesia",
-        jastipType: "Per Piece",
-        flatFee: 0,
-        feeValue: 0,
-        currency: "IDR"
+        jastipType: document.getElementById("tJastipType").value,
+        flatFee: Number(document.getElementById("tKgFee").value) || 0
       });
       if (res.status === "success") {
         alert(`Customer berhasil dibuat. Nomor HP: ${document.getElementById("tWa").value}`);
         document.getElementById("genTokenForm").reset();
+        toggleKgFee();
         closeAdminFormModal("customerFormModal");
         loadTokens();
       }
@@ -3523,6 +3611,21 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
 });
 
 // Absensi dicatat manual dari halaman Karyawan.
+function openAttendanceModal() {
+  document.getElementById("attendanceManualForm").reset();
+  populateAttendanceStaffDropdown();
+  const modal = document.getElementById("attendanceModal");
+  modal.classList.remove("hidden");
+  modal.style.display = "flex";
+  document.getElementById("attStaffId").focus();
+}
+function closeAttendanceModal() {
+  const modal = document.getElementById("attendanceModal");
+  modal.classList.add("hidden");
+  modal.style.display = "none";
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAttendanceModal(); });
+
 function populateAttendanceStaffDropdown() {
   const select = document.getElementById("attStaffId");
   if (!select) return;
@@ -3554,6 +3657,7 @@ document.getElementById("attendanceManualForm")?.addEventListener("submit", asyn
       }
       throw new Error(serverMessage);
     }
+    closeAttendanceModal();
     alert("Absensi berhasil disimpan.");
     document.getElementById("attNote").value = "";
     document.getElementById("attClockOut").value = "";
@@ -3857,6 +3961,18 @@ async function deleteStaff(rowIndex, staffName) {
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enhanceAdminForms); else enhanceAdminForms();
   </script>
 
+  <div id="shipModal" class="modal-backdrop hidden" style="z-index:125;">
+    <div class="modal-box" style="max-width:30rem;" role="dialog" aria-modal="true" aria-labelledby="shipTitle">
+      <h3 id="shipTitle"></h3>
+      <p id="shipSender" style="font-size:.8rem;color:#a1a1aa;margin:.35rem 0 1rem;overflow-wrap:anywhere;"></p>
+      <form id="shipForm" onsubmit="saveShipping(event)" style="display:grid;gap:.8rem;">
+        <div><label for="shipCourier">Kurir yang digunakan *</label><input id="shipCourier" class="input" required placeholder="DHL, JNE, FedEx..."></div>
+        <div><label for="shipResi">Nomor resi *</label><input id="shipResi" class="input" required></div>
+        <div><label for="shipPhoto">Foto produk sudah dikirim</label><input id="shipPhoto" type="file" accept="image/*" class="input"><a id="shipPhotoLink" class="hidden" target="_blank" rel="noopener" style="font-size:.8rem;color:#f6e29f;">Lihat foto tersimpan</a></div>
+        <div style="display:flex;justify-content:flex-end;gap:.5rem;"><button type="button" class="btn-dark" onclick="document.getElementById('shipModal').classList.add('hidden')">Batal</button><button type="submit" id="shipSave" class="btn-gold">Simpan pengiriman</button></div>
+      </form>
+    </div>
+  </div>
 </body>
 </html>
 
