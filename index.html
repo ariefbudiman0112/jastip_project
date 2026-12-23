@@ -4,19 +4,22 @@
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <title>Anna Arief Global Jastip - Customer Portal</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #09090b; color: #f4f4f5; min-height: 100vh; display: flex; flex-direction: column; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1226; color: #f4f4f5; min-height: 100vh; display: flex; flex-direction: column; }
     .gold-gradient { background: linear-gradient(135deg, #d4af37, #f3e5ab, #aa8020); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
-    .card { background: #121215; border: 1px solid #27272a; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .input { width: 100%; padding: 0.6rem 0.85rem; border-radius: 0.65rem; background: #18181b; border: 1px solid #3f3f46; color: #fff; font-size: 0.85rem; font-family: inherit; }
+    .card { background: #111a33; border: 1px solid #29365e; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .input { width: 100%; padding: 0.6rem 0.85rem; border-radius: 0.65rem; background: #172242; border: 1px solid #3d4c7a; color: #fff; font-size: 0.85rem; font-family: inherit; }
     .input:focus { outline: none; border-color: #d4af37; }
-    .btn-gold { background: linear-gradient(135deg, #d4af37, #b59226); color: #09090b; font-weight: 700; padding: 0.65rem 1rem; border-radius: 0.65rem; border: none; cursor: pointer; width: 100%; font-size: 0.85rem; transition: opacity 0.2s; }
+    .btn-gold { background: linear-gradient(135deg, #d4af37, #b59226); color: #0b1226; font-weight: 700; padding: 0.65rem 1rem; border-radius: 0.65rem; border: none; cursor: pointer; width: 100%; font-size: 0.85rem; transition: opacity 0.2s; }
     .btn-gold:hover { opacity: 0.92; }
     .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-dark { background: #27272a; color: #fbbf24; font-weight: 600; padding: 0.45rem 0.75rem; border-radius: 0.55rem; border: 1px solid #3f3f46; cursor: pointer; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
-    .btn-dark:hover { background: #3f3f46; }
+    .btn-dark { background: #29365e; color: #fbbf24; font-weight: 600; padding: 0.45rem 0.75rem; border-radius: 0.55rem; border: 1px solid #3d4c7a; cursor: pointer; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; }
+    .btn-dark:hover { background: #3d4c7a; }
     .btn-red { background: #450a0a; color: #fca5a5; font-weight: 600; padding: 0.45rem 0.75rem; border-radius: 0.55rem; border: 1px solid #7f1d1d; cursor: pointer; font-size: 0.75rem; }
     .btn-red:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; background: #16a34a; color: #fff; font-weight: 700; padding: 0.6rem 0.85rem; border-radius: 0.65rem; text-decoration: none; font-size: 0.8rem; text-align: center; width: 100%; border: none; cursor: pointer; }
@@ -24,7 +27,7 @@
     .hidden { display: none !important; }
 
     /* Navbar */
-    nav { background: #000; border-bottom: 1px solid #27272a; padding: 0.85rem 1rem; position: sticky; top: 0; z-index: 50; }
+    nav { background: #000; border-bottom: 1px solid #29365e; padding: 0.85rem 1rem; position: sticky; top: 0; z-index: 50; }
     .nav-inner { max-width: 64rem; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
     .container { max-width: 64rem; margin: 0 auto; width: 100%; padding: 1.25rem 1rem; flex-grow: 1; }
 
@@ -35,12 +38,12 @@
     @media (max-width: 680px) { .grid-4 { grid-template-columns: 1fr 1fr; } .grid-3 { grid-template-columns: 1fr; } }
     @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
     .phone-row { display: grid; grid-template-columns: 115px 1fr; gap: 0.5rem; }
-    label { display: block; font-size: 0.68rem; text-transform: uppercase; font-weight: 700; color: #a1a1aa; margin-bottom: 0.25rem; }
+    label { display: block; font-size: 0.68rem; text-transform: uppercase; font-weight: 700; color: #adb7d3; margin-bottom: 0.25rem; }
     .space-y > * + * { margin-top: 0.9rem; }
 
     /* Badges */
     .badge { padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; display: inline-block; }
-    .badge-req { background: #27272a; color: #d4d4d8; }
+    .badge-req { background: #29365e; color: #dbe0f0; }
     .badge-app { background: #78350f; color: #fcd34d; }
     .badge-fin { background: #064e3b; color: #6ee7b7; }
     .badge-comp { background: #1e3a8a; color: #93c5fd; }
@@ -48,65 +51,124 @@
     .badge-event { background: #581c87; color: #e9d5ff; }
 
     /* Customer Tabs */
-    .tab-bar { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; border-bottom: 1px solid #27272a; }
-    .tab-btn { background: #18181b; color: #a1a1aa; border: 1px solid #27272a; padding: 0.55rem 0.95rem; border-radius: 0.65rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
-    .tab-btn.active { background: linear-gradient(135deg, #d4af37, #b59226); color: #09090b; border-color: #d4af37; }
-    .tab-btn:hover:not(.active) { color: #fff; border-color: #52525b; }
+    .tab-bar { display: flex; gap: 0.45rem; overflow-x: auto; padding-bottom: 0.25rem; border-bottom: 1px solid #29365e; }
+    .tab-btn { background: #172242; color: #adb7d3; border: 1px solid #29365e; padding: 0.55rem 0.95rem; border-radius: 0.65rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .tab-btn.active { background: linear-gradient(135deg, #d4af37, #b59226); color: #0b1226; border-color: #d4af37; }
+    .tab-btn:hover:not(.active) { color: #fff; border-color: #556597; }
 
     /* Payment & Summary Grid */
     .pay-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem; }
     @media (max-width: 720px) { .pay-summary-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 420px) { .pay-summary-grid { grid-template-columns: 1fr; } }
-    .pay-box { background: #18181b; border: 1px solid #27272a; border-radius: 0.75rem; padding: 0.75rem 0.9rem; }
-    .pay-box.gold { border-color: #d4af37; background: linear-gradient(135deg, #1c1917, #18181b); }
-    .pay-box.paid { border-color: #059669; background: linear-gradient(135deg, #064e3b44, #18181b); }
-    .pay-box.due { border-color: #dc2626; background: linear-gradient(135deg, #450a0a44, #18181b); }
-    .pay-label { font-size: 0.66rem; text-transform: uppercase; color: #a1a1aa; font-weight: 700; }
+    .pay-box { background: #172242; border: 1px solid #29365e; border-radius: 0.75rem; padding: 0.75rem 0.9rem; }
+    .pay-box.gold { border-color: #d4af37; background: linear-gradient(135deg, #221c34, #172242); }
+    .pay-box.paid { border-color: #059669; background: linear-gradient(135deg, #064e3b44, #172242); }
+    .pay-box.due { border-color: #dc2626; background: linear-gradient(135deg, #450a0a44, #172242); }
+    .pay-label { font-size: 0.66rem; text-transform: uppercase; color: #adb7d3; font-weight: 700; }
     .pay-val { font-size: 1rem; font-weight: 800; color: #f4f4f5; margin-top: 0.15rem; }
     .pay-box.gold .pay-val { color: #fbbf24; }
     .pay-box.paid .pay-val { color: #34d399; }
     .pay-box.due .pay-val { color: #f87171; }
-    .pay-sub { font-size: 0.66rem; color: #a1a1aa; margin-top: 0.1rem; }
+    .pay-sub { font-size: 0.66rem; color: #adb7d3; margin-top: 0.1rem; }
 
     /* Order Card */
-    .compact-order { background: #121215; border: 1px solid #27272a; border-radius: 0.75rem; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .compact-order { background: #111a33; border: 1px solid #29365e; border-radius: 0.75rem; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem; }
     .order-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
-    .order-mid-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; background: #18181b; padding: 0.6rem 0.75rem; border-radius: 0.55rem; border: 1px solid #27272a; font-size: 0.75rem; }
+    .order-mid-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; background: #172242; padding: 0.6rem 0.75rem; border-radius: 0.55rem; border: 1px solid #29365e; font-size: 0.75rem; }
     .photo-pair { display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; }
     .photo-box { text-align: center; }
-    .item-thumb { width: 58px; height: 58px; object-fit: cover; border-radius: 0.45rem; border: 1px solid #3f3f46; background: #09090b; display: block; }
-    .photo-caption { font-size: 0.6rem; color: #a1a1aa; margin-top: 2px; }
+    .item-thumb { width: 58px; height: 58px; object-fit: cover; border-radius: 0.45rem; border: 1px solid #3d4c7a; background: #0b1226; display: block; }
+    .photo-caption { font-size: 0.6rem; color: #adb7d3; margin-top: 2px; }
     .order-checkbox { width: 17px; height: 17px; accent-color: #d4af37; cursor: pointer; margin-top: 2px; }
 
     /* Showcase & Catalog Cards */
     .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 0.85rem; }
-    .cat-card { background: #18181b; border: 1px solid #27272a; border-radius: 0.85rem; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem; transition: border-color 0.2s; }
+    .cat-card { background: #172242; border: 1px solid #29365e; border-radius: 0.85rem; padding: 0.85rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem; transition: border-color 0.2s; }
     .cat-card:hover { border-color: #d4af37; }
-    .cat-img { width: 100%; height: 145px; object-fit: cover; border-radius: 0.55rem; border: 1px solid #3f3f46; margin-bottom: 0.35rem; background: #09090b; }
+    .cat-img { width: 100%; height: 145px; object-fit: cover; border-radius: 0.55rem; border: 1px solid #3d4c7a; margin-bottom: 0.35rem; background: #0b1226; }
     .section-header { display: flex; align-items: center; justify-content: space-between; border-left: 4px solid #d4af37; padding-left: 0.65rem; margin-bottom: 0.75rem; }
 
     /* Mini Request Summary Box on Tab A */
-    .mini-summary-card { background: #18181b; border: 1px solid #3f3f46; border-radius: 0.75rem; padding: 0.85rem; cursor: pointer; transition: border-color 0.2s; }
+    .mini-summary-card { background: #172242; border: 1px solid #3d4c7a; border-radius: 0.75rem; padding: 0.85rem; cursor: pointer; transition: border-color 0.2s; }
     .mini-summary-card:hover { border-color: #fbbf24; }
 
     .loader-box { text-align: center; padding: 3rem 1rem; color: #fbbf24; font-size: 0.9rem; }
   
     /* Mini Thumbnail pada Ringkasan & Preview Form */
-    .mini-thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 0.4rem; border: 1px solid #3f3f46; background: #09090b; flex-shrink: 0; }
-    .mini-order-row { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0; border-bottom: 1px dashed #27272a; }
+    .mini-thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 0.4rem; border: 1px solid #3d4c7a; background: #0b1226; flex-shrink: 0; }
+    .mini-order-row { display: flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0; border-bottom: 1px dashed #29365e; }
     .mini-order-row:last-child { border-bottom: none; }
-    .form-preview-box { display: flex; align-items: center; gap: 0.65rem; background: #18181b; border: 1px solid #d4af3755; padding: 0.55rem 0.75rem; border-radius: 0.6rem; }
+    .form-preview-box { display: flex; align-items: center; gap: 0.65rem; background: #172242; border: 1px solid #d4af3755; padding: 0.55rem 0.75rem; border-radius: 0.6rem; }
 
+
+    /* ===== Tema Jepang & internasional ===== */
+    :root { --shu:#d63a2f; --shu-dark:#b22b22; --gold:#e0bd63; --washi:#f7f5ef; }
+    body { font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Segoe UI", sans-serif; background-color:#0b1226;
+      background-image: radial-gradient(circle at 50% 100%, transparent 58%, rgba(130,160,230,.07) 59%, rgba(130,160,230,.07) 63%, transparent 64%, transparent 73%, rgba(130,160,230,.07) 74%, rgba(130,160,230,.07) 78%, transparent 79%); background-size: 64px 32px; }
+    h1, h2, h3, .brand-name { font-family: "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif; letter-spacing:.01em; }
+    nav { background:rgba(9,15,33,.96); border-bottom:3px solid var(--shu); }
+    .brand { display:flex; align-items:center; gap:.65rem; cursor:pointer; }
+    .hanko { flex:none; width:2.4rem; height:2.4rem; border-radius:50%; background:var(--shu); color:#fff; display:grid; place-items:center; font-family:"Shippori Mincho B1","Yu Mincho",serif; font-size:1.25rem; font-weight:800; }
+    .btn-gold, .tab-btn.active { background:var(--shu); color:#fff; border-color:var(--shu); }
+    .btn-gold:hover { background:var(--shu-dark); opacity:1; }
+    .btn-dark { color:var(--gold); }
+    :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    .section-header { border-left-color:var(--shu); }
+    .hero { position:relative; overflow:hidden; border-radius:1.25rem; border:1px solid #29365e; background:#111a33; padding:2.25rem 1.5rem 0; }
+    .hero::after { content:""; position:absolute; width:17rem; height:17rem; right:-3rem; top:-3.5rem; border-radius:50%; background:var(--shu); }
+    .hero-jp { position:absolute; z-index:1; right:2.1rem; top:1.2rem; writing-mode:vertical-rl; font-family:"Shippori Mincho B1","Yu Mincho",serif; font-size:1.2rem; letter-spacing:.14em; color:#fff; }
+    .hero h1 { font-size:clamp(1.7rem,5vw,2.7rem); line-height:1.25; color:var(--washi); max-width:30rem; position:relative; z-index:1; }
+    .hero p { font-size:.9rem; line-height:1.7; color:#dbe0f0; max-width:31rem; margin-top:.75rem; position:relative; z-index:1; }
+    .cities { list-style:none; display:flex; justify-content:space-between; gap:1.25rem; overflow-x:auto; margin:2rem -1.5rem 0; padding:.85rem 1.5rem; background:var(--washi); color:#111a33; position:relative; z-index:1; }
+    .cities li { white-space:nowrap; font-weight:700; font-size:.85rem; }
+    .cities small { display:block; font-weight:400; color:#56607d; font-size:.72rem; }
+    @media (max-width:640px) { .hero-jp { display:none; } .hero::after { width:6rem; height:6rem; right:-2.5rem; top:-3.5rem; } }
+    .cat-card { transition:border-color .2s; }
+    .cat-card:hover { border-color:var(--shu); }
+    .cat-img { height:190px; object-fit:contain; background:#fff; color:#56607d !important; }
+    .load-more { display:flex; justify-content:center; margin-top:1.1rem; }
+    .load-more:empty { display:none; }
+    .load-more button { padding:.7rem 2rem; font-size:.85rem; }
+    footer { text-align:center; padding:1.5rem 1rem; border-top:1px solid #29365e; font-size:.75rem; color:#adb7d3; background:#090f21; }
   </style>
 </head>
 <body>
+
+  <!-- Pop up notifikasi singkat (menggantikan alert browser) -->
+  <div id="toastPopup" role="alert" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:#172242;border:1px solid #d4af37;border-radius:1rem;padding:1.5rem;max-width:22rem;width:100%;text-align:center;color:#fff;box-shadow:0 10px 25px rgba(0,0,0,.5);">
+      <div id="toastIcon" style="font-size:1.8rem;margin-bottom:.4rem;"></div>
+      <strong id="toastText" style="font-size:.9rem;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;"></strong>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const box = document.getElementById("toastPopup");
+      let timer;
+      const hide = () => { clearTimeout(timer); box.style.display = "none"; };
+      window.alert = function (message) {
+        const text = String(message == null ? "" : message);
+        const ok = /berhasil|dikirim|terkirim|✅/i.test(text) && !/gagal|error/i.test(text);
+        document.getElementById("toastIcon").textContent = ok ? "✅" : "⚠️";
+        document.getElementById("toastText").textContent = text.replace(/^✅\s*/, "");
+        box.style.display = "flex";
+        clearTimeout(timer);
+        timer = setTimeout(hide, Math.min(6000, Math.max(2000, text.length * 60)));
+      };
+      box.addEventListener("click", hide);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    })();
+  </script>
   <!-- TOP NAVBAR -->
   <nav>
     <div class="nav-inner">
-      <div style="cursor:pointer;" onclick="goHomeOrWorkspace()">
-        <div class="gold-gradient" style="font-size:1.15rem;">ANNA ARIEF GLOBAL JASTIP</div>
-        <div style="font-size:0.72rem;color:#a1a1aa;">Official Showcase, Request & Tracking Portal</div>
+      <div class="brand" onclick="goHomeOrWorkspace()">
+        <span class="hanko" aria-hidden="true">旅</span>
+        <div>
+        <div class="gold-gradient brand-name" style="font-size:1.15rem;">ANNA ARIEF GLOBAL JASTIP</div>
+        <div style="font-size:0.72rem;color:#adb7d3;">Official Showcase, Request & Tracking Portal</div>
       </div>
+        </div>
       <div style="display:flex;gap:0.5rem;align-items:center;">
         <button id="btnGoToToken" onclick="showTokenGate()" class="btn-gold" style="width:auto;padding:0.48rem 0.9rem;font-size:0.78rem;">👤 Login Customer</button>
         <button id="btnBackToShowcase" onclick="showPublicShowcase()" class="btn-dark hidden">← Kembali ke Showcase</button>
@@ -126,17 +188,30 @@
     <!-- 1. PUBLIC SHOWCASE (EVENT & KATALOG PRODUK PER TIPE JASTIP) -->
     <section id="publicShowcase" class="space-y">
       <!-- Hero Banner -->
-      <div class="card" style="background:linear-gradient(135deg,#18181b,#121215);border-color:#d4af3744;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+      <div class="hero">
+        <span class="hero-jp" lang="ja" aria-hidden="true">日本から世界へ</span>
+        <h1>Titip belanja dari Jepang, Jerman, dan berbagai negara</h1>
+        <p>Jelajahi event Open PO dan katalog produk jastip Per Piece. Sudah punya akun? Klik tombol <strong>Login Customer</strong> di kanan atas.</p>
+        <ul class="cities" aria-label="Kota tujuan belanja">
+          <li>Tokyo<small lang="ja">東京</small></li>
+          <li>Berlin<small lang="de">Deutschland</small></li>
+          <li>Seoul<small lang="ko">서울</small></li>
+          <li>Bangkok<small lang="th">กรุงเทพ</small></li>
+          <li>Singapore<small lang="zh">新加坡</small></li>
+          <li>Kuala Lumpur<small lang="ms">Malaysia</small></li>
+          <li>Jakarta<small lang="id">Indonesia</small></li>
+        </ul>
+      </div>
+
+      <!-- Section 1: Event -->
+      <div class="card space-y">
+        <div class="section-header">
           <div>
-            <span class="badge badge-app" style="margin-bottom:0.4rem;">🌏 GLOBAL PERSONAL SHOPPER</span>
-            <h1 style="font-size:1.35rem;color:#fff;">Katalog Event & Open PO Jastip</h1>
-            <p style="font-size:0.8rem;color:#a1a1aa;margin-top:0.25rem;">Jelajahi event terbaru dan katalog produk jastip Per Piece. Sudah punya akun? Klik tombol <strong>Login Customer</strong> di kanan atas.</p>
-          </div>
-          <div style="min-width:210px;">
-            
+            <h2 style="font-size:1.05rem;color:#fbbf24;">🎪 Event & Jadwal Open PO</h2>
+            <p style="font-size:0.74rem;color:#adb7d3;">Event khusus & jadwal belanja langsung di Jepang</p>
           </div>
         </div>
+        <div id="showcaseEventGrid" class="catalog-grid"></div>
       </div>
 
       <!-- Compact filter menu -->
@@ -198,17 +273,6 @@
         </details>
       </div>
 
-      <!-- Section 1: Event -->
-      <div class="card space-y">
-        <div class="section-header">
-          <div>
-            <h2 style="font-size:1.05rem;color:#fbbf24;">🎪 Event & Jadwal Open PO</h2>
-            <p style="font-size:0.74rem;color:#a1a1aa;">Event khusus & jadwal belanja langsung di Jepang</p>
-          </div>
-        </div>
-        <div id="showcaseEventGrid" class="catalog-grid"></div>
-      </div>
-
       <!-- Section 2: Katalog Produk Per Piece -->
       <div id="showcaseTypedSections" class="space-y"></div>
     </section>
@@ -216,23 +280,25 @@
     <!-- 2. CUSTOMER LOGIN / SIGNUP -->
     <section id="TokenGate" class="card hidden" style="max-width:32rem;margin:2rem auto;text-align:center;">
       <h2 style="font-size:1.2rem;margin-bottom:0.4rem;">Akun Customer</h2>
-      <p style="font-size:0.8rem;color:#a1a1aa;margin-bottom:1rem;">Login atau buat akun baru untuk mengelola profil dan pesanan jastip.</p>
+      <p style="font-size:0.8rem;color:#adb7d3;margin-bottom:1rem;">Login atau buat akun baru untuk mengelola profil dan pesanan jastip.</p>
       <div style="display:flex;gap:.5rem;margin-bottom:1rem;"><button type="button" id="showLoginBtn" class="btn-gold" onclick="switchAuthForm('login')">Login</button><button type="button" id="showSignupBtn" class="btn-dark" onclick="switchAuthForm('signup')">Sign Up</button></div>
       <form id="TokenLoginForm" class="space-y" style="text-align:left;">
         <div id="loginPhoneBox"><label>Nomor HP (WhatsApp) *</label><input type="tel" id="inputUsername" required autocomplete="tel-national" inputmode="numeric" class="input" placeholder="0897477573"></div>
         <div id="signupNameBox" class="hidden"><label>Nama Lengkap *</label><input type="text" id="signupName" class="input"></div>
         <div><label>Password *</label><input type="password" id="inputPassword" required autocomplete="current-password" class="input"></div>
         <div id="signupFields" class="hidden space-y">
+          <div><label for="signupJastipType">Jenis Jastip *</label><select id="signupJastipType" class="input"><option value="Per Piece">Per Piece (bisa belanja dari katalog)</option><option value="Per Kg">Per Kg (biaya per kg, upload foto sendiri)</option></select>
+            <p style="font-size:.72rem;color:#adb7d3;margin-top:.3rem;">Satu nomor HP hanya untuk satu jenis jastip.</p></div>
           <div><label>Negara</label><select id="signupCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select></div>
           <div><label>Nomor HP WhatsApp *</label>
             <select id="signupPhoneExt" class="input" aria-label="Kode negara" style="margin-bottom:.4rem;"><option value="+62">Indonesia (+62)</option><option value="+60">Malaysia (+60)</option><option value="+65">Singapura (+65)</option><option value="+81">Jepang (+81)</option><option value="+82">Korea Selatan (+82)</option><option value="+66">Thailand (+66)</option><option value="+84">Vietnam (+84)</option><option value="+63">Filipina (+63)</option><option value="+86">China (+86)</option><option value="+852">Hong Kong (+852)</option><option value="+886">Taiwan (+886)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">Selandia Baru (+64)</option><option value="+1">Amerika Serikat / Kanada (+1)</option><option value="+44">Inggris (+44)</option><option value="+49">Jerman (+49)</option><option value="+33">Prancis (+33)</option><option value="+39">Italia (+39)</option><option value="+34">Spanyol (+34)</option><option value="+31">Belanda (+31)</option><option value="+90">Turki (+90)</option><option value="+966">Arab Saudi (+966)</option><option value="+971">Uni Emirat Arab (+971)</option><option value="+55">Brasil (+55)</option></select>
             <input type="tel" id="signupPhone" class="input" inputmode="numeric" placeholder="Nomor tanpa kode negara">
             <button type="button" id="btnSendOtp" class="btn-dark" style="margin-top:.4rem;" onclick="sendSignupOtp()">Kirim OTP WhatsApp</button>
             <div style="display:flex;gap:.4rem;margin-top:.4rem;"><input type="text" id="signupOtp" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Kode OTP"><button type="button" id="btnCheckOtp" class="btn-gold" onclick="verifySignupOtp()">Verifikasi OTP</button></div>
-            <p id="signupOtpStatus" role="status" style="font-size:.75rem;color:#a1a1aa;margin-top:.3rem;">Nomor belum diverifikasi.</p>
+            <p id="signupOtpStatus" role="status" style="font-size:.75rem;color:#adb7d3;margin-top:.3rem;">Nomor belum diverifikasi.</p>
           </div>
           <div><label>Alamat Pengiriman *</label><textarea id="signupAddress" class="input" rows="3"></textarea></div>
-          <p style="font-size:.7rem;color:#a1a1aa;">Password minimal 8 karakter.</p>
+          <p style="font-size:.7rem;color:#adb7d3;">Password minimal 8 karakter.</p>
         </div>
         <button type="submit" id="btnVerifyToken" class="btn-gold" style="width:100%;">LOGIN</button>
       </form>
@@ -250,7 +316,7 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
           <div>
             <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span style="font-size:0.72rem;color:#a1a1aa;">Customer Status:</span>
+              <span style="font-size:0.72rem;color:#adb7d3;">Customer Status:</span>
               <span id="TokenStatusBadge" class="badge badge-req">Active</span>
             </div>
             <h3 style="color:#fbbf24;font-family:monospace;font-size:1.15rem;margin-top:0.15rem;" id="activeTokenDisplay" style="display:none"></h3>
@@ -259,15 +325,10 @@
             </p>
           </div>
           <div style="display:flex;gap:0.45rem;align-items:center;">
-            <span style="font-size:0.78rem;color:#a1a1aa;">Halo, <strong id="headerCustName" style="color:#fff;">Customer</strong></span>
+            <span style="font-size:0.78rem;color:#adb7d3;">Halo, <strong id="headerCustName" style="color:#fff;">Customer</strong></span>
             <button type="button" onclick="loadCustomerOrders()" class="btn-dark">↻ Refresh</button>
           </div>
         </div>
-      </div>
-
-      <div id="memberEventCard" class="card space-y">
-        <h2 style="font-size:1.05rem;color:#fbbf24;">🎪 Event &amp; Jadwal Open PO</h2>
-        <div id="memberEventGrid" class="catalog-grid"></div>
       </div>
 
       <!-- 4-PAGE CUSTOMER NAVIGATION TABS -->
@@ -287,20 +348,20 @@
             <span class="badge badge-app">Lihat Semua List →</span>
           </div>
           <div class="grid-3">
-            <div style="background:#121215;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #27272a;">
-              <div style="font-size:0.65rem;color:#a1a1aa;text-transform:uppercase;" id="miniTotalWeightLabel">Total Pesanan / Qty</div>
+            <div style="background:#111a33;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #29365e;">
+              <div style="font-size:0.65rem;color:#adb7d3;text-transform:uppercase;" id="miniTotalWeightLabel">Total Pesanan / Qty</div>
               <div style="font-size:0.95rem;font-weight:800;color:#fff;margin-top:0.1rem;" id="miniTotalQtyVal">0 Item</div>
             </div>
-            <div style="background:#121215;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #27272a;">
-              <div style="font-size:0.65rem;color:#a1a1aa;text-transform:uppercase;">Total Estimasi Harga</div>
+            <div style="background:#111a33;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #29365e;">
+              <div style="font-size:0.65rem;color:#adb7d3;text-transform:uppercase;">Total Estimasi Harga</div>
               <div style="font-size:0.95rem;font-weight:800;color:#fbbf24;margin-top:0.1rem;" id="miniTotalPriceVal">Rp 0</div>
             </div>
-            <div style="background:#121215;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #27272a;">
-              <div style="font-size:0.65rem;color:#a1a1aa;text-transform:uppercase;">Sisa Belum Dibayar</div>
+            <div style="background:#111a33;padding:0.55rem 0.7rem;border-radius:0.5rem;border:1px solid #29365e;">
+              <div style="font-size:0.65rem;color:#adb7d3;text-transform:uppercase;">Sisa Belum Dibayar</div>
               <div style="font-size:0.95rem;font-weight:800;color:#f87171;margin-top:0.1rem;" id="miniUnpaidVal">Rp 0</div>
             </div>
           </div>
-          <div id="miniRecentOrdersList" style="margin-top:0.6rem;font-size:0.74rem;color:#d4d4d8;"></div>
+          <div id="miniRecentOrdersList" style="margin-top:0.6rem;font-size:0.74rem;color:#dbe0f0;"></div>
         </div>
 
         <!-- Warning jika Profile belum diisi -->
@@ -311,7 +372,7 @@
 
         <!-- Form Input / Edit Request -->
         <div id="orderFormCard" class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;border-bottom:1px solid #29365e;padding-bottom:0.65rem;">
             <h3 id="formTitle" style="font-size:0.95rem;">Input Request Barang Jepang</h3>
             <button type="button" id="btnCancelEdit" onclick="resetOrderForm()" class="btn-red hidden">Batal Edit</button>
           </div>
@@ -363,10 +424,15 @@
               <input type="number" id="estItemPrice" min="0" step="any" placeholder="0" class="input">
             </div>
 
+            <div id="senderFields" class="grid-2 hidden">
+              <div><label for="senderCourier">Kurir Pengirim</label><input type="text" id="senderCourier" class="input" placeholder="DHL, Hermes, DPD..."></div>
+              <div><label for="senderResi">No. Resi Pengirim</label><input type="text" id="senderResi" class="input" placeholder="Nomor resi dari pengirim"></div>
+            </div>
+
             <div>
-              <label>Upload Foto Produk (Khusus Jastip Per Kg)</label>
+              <label id="itemPhotoLabel">Upload Foto Produk</label>
               <input type="file" id="itemPhoto" accept="image/*" class="input" style="padding:0.45rem;">
-              <p style="font-size:0.68rem;color:#71717a;margin-top:0.2rem;">Upload tersedia untuk semua request manual yang belum memilih produk katalog. Jika memilih produk katalog, foto katalog digunakan otomatis.</p>
+              <p style="font-size:0.68rem;color:#8894b8;margin-top:0.2rem;">Upload tersedia untuk semua request manual yang belum memilih produk katalog. Jika memilih produk katalog, foto katalog digunakan otomatis.</p>
             </div>
 
             <div>
@@ -384,17 +450,17 @@
         <div id="catalogRestrictedNotice" class="card hidden" style="text-align:center;padding:2rem 1rem;">
           <div style="font-size:1.75rem;margin-bottom:0.5rem;">🚫</div>
           <h3 style="font-size:1rem;color:#fca5a5;">Akses Katalog Terbatas</h3>
-          <p style="font-size:0.8rem;color:#a1a1aa;max-width:30rem;margin:0.4rem auto 1rem;">
+          <p style="font-size:0.8rem;color:#adb7d3;max-width:30rem;margin:0.4rem auto 1rem;">
             Fitur Katalog Produk di dalam portal hanya tersedia khusus untuk tipe jastip <strong>Per Piece</strong>. Skema akun Anda saat ini adalah <strong id="restrictedSchemeName" style="color:#fbbf24;"></strong>. Silakan ajukan barang langsung melalui menu <strong>Request Produk</strong>.
           </p>
           <button type="button" onclick="switchCustomerTab('request')" class="btn-gold" style="width:auto;padding:0.55rem 1.1rem;">Ke Menu Request Produk</button>
         </div>
 
         <div id="customerCatalogWrapper" class="card space-y">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;border-bottom:1px solid #29365e;padding-bottom:0.65rem;">
             <div>
               <h3 style="font-size:0.95rem;color:#fbbf24;">🛍️ Katalog Produk Jastip</h3>
-              <p style="font-size:0.72rem;color:#a1a1aa;">Pilih produk katalog untuk langsung dimasukkan ke Form Request Anda</p>
+              <p style="font-size:0.72rem;color:#adb7d3;">Pilih produk katalog untuk langsung dimasukkan ke Form Request Anda</p>
             </div>
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
               <select id="filterCatCountry" onchange="renderCustomerCatalog()" class="input" style="width:auto;padding:0.35rem 0.65rem;font-size:0.75rem;">
@@ -409,6 +475,7 @@
             </div>
           </div>
           <div id="catalogGrid" class="catalog-grid"></div>
+          <div id="catalogMore" class="load-more"></div>
         </div>
       </div>
 
@@ -438,7 +505,7 @@
         </div>
 
         <div class="card space-y" id="customerPaymentCard">
-          <div class="section-header"><div><h3 style="font-size:0.95rem;color:#fbbf24;">💳 Riwayat Transaksi</h3><p style="font-size:0.72rem;color:#a1a1aa;">Daftar pembayaran dan status verifikasi bukti pembayaran.</p></div><span id="customerPaymentStatus" class="badge badge-req">Belum ada bukti</span></div>
+          <div class="section-header"><div><h3 style="font-size:0.95rem;color:#fbbf24;">💳 Riwayat Transaksi</h3><p style="font-size:0.72rem;color:#adb7d3;">Daftar pembayaran dan status verifikasi bukti pembayaran.</p></div><span id="customerPaymentStatus" class="badge badge-req">Belum ada bukti</span></div>
           <div id="customerTransactionsList" class="card" style="margin:.5rem 0"><div id="transactionRows">Belum ada transaksi pembayaran.</div></div>
         </div>
         <div id="customerPaymentModal" class="modal-backdrop hidden" style="position:fixed;inset:0;z-index:10030;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto;">
@@ -448,7 +515,7 @@
             <div class="space-y"><div><label>Metode Pembayaran *</label><select id="paymentMethodSelect" class="input" required onchange="showSelectedPaymentMethod()"></select></div>
               <div><label>Total Pembayaran (IDR) *</label><input type="number" id="paymentAmount" class="input" min="1" step="1" readonly required></div>
               <div id="paymentMethodDetails" class="card" style="padding:.75rem;"></div>
-              <form id="paymentReceiptForm" class="space-y"><div><label>Upload Bukti Pembayaran *</label><input type="file" id="paymentReceiptFile" accept="image/*" class="input" required><p style="font-size:.68rem;color:#a1a1aa;">Admin akan memeriksa bukti pembayaran sebelum status menjadi Paid.</p></div><button type="submit" class="btn-gold" id="btnUploadReceipt">UPLOAD BUKTI PEMBAYARAN</button></form>
+              <form id="paymentReceiptForm" class="space-y"><div><label>Upload Bukti Pembayaran *</label><input type="file" id="paymentReceiptFile" accept="image/*" class="input" required><p style="font-size:.68rem;color:#adb7d3;">Admin akan memeriksa bukti pembayaran sebelum status menjadi Paid.</p></div><button type="submit" class="btn-gold" id="btnUploadReceipt">UPLOAD BUKTI PEMBAYARAN</button></form>
             </div>
           </div>
         </div>
@@ -480,7 +547,7 @@
         <!-- List Pesanan -->
         <div id="customerOrdersList" style="display:flex;flex-direction:column;gap:0.65rem;"></div>
         <div id="customerPayBottomBar" class="card hidden" style="position:sticky;bottom:.5rem;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;border-color:#d4af37;box-shadow:0 8px 28px #0009;">
-          <div><strong style="color:#fbbf24;">Pesanan siap dibayar</strong><div id="customerPayBottomSummary" style="font-size:.75rem;color:#a1a1aa;">Pilih pesanan berstatus Approved.</div></div>
+          <div><strong style="color:#fbbf24;">Pesanan siap dibayar</strong><div id="customerPayBottomSummary" style="font-size:.75rem;color:#adb7d3;">Pilih pesanan berstatus Approved.</div></div>
           <button type="button" id="btnPayApprovedOrders" class="btn-gold" onclick="openCustomerPaymentModal(event)">💳 BAYAR PESANAN TERPILIH</button>
         </div>
       </div>
@@ -488,9 +555,9 @@
       <!-- TAB D: PROFILE PEMESAN -->
       <div id="custTab-profile" class="hidden space-y">
         <div class="card space-y">
-          <div style="border-bottom:1px solid #27272a;padding-bottom:0.65rem;">
+          <div style="border-bottom:1px solid #29365e;padding-bottom:0.65rem;">
             <h3 style="font-size:0.98rem;color:#fbbf24;">👤 Profile & Alamat Pengiriman</h3>
-            <p style="font-size:0.75rem;color:#a1a1aa;margin-top:0.2rem;">Data ini wajib diisi dengan lengkap sebelum Anda dapat mengajukan request produk jastip.</p>
+            <p style="font-size:0.75rem;color:#adb7d3;margin-top:0.2rem;">Data ini wajib diisi dengan lengkap sebelum Anda dapat mengajukan request produk jastip.</p>
           </div>
 
           <form id="userDetailForm" class="space-y">
@@ -505,6 +572,13 @@
                   <select id="profPhoneExt" class="input"><option value="+62">ID +62</option><option value="+60">MY +60</option><option value="+65">SG +65</option><option value="+81">JP +81</option><option value="+82">KR +82</option><option value="+66">TH +66</option><option value="+84">VN +84</option><option value="+63">PH +63</option><option value="+86">CN +86</option><option value="+852">HK +852</option><option value="+886">TW +886</option><option value="+91">IN +91</option><option value="+61">AU +61</option><option value="+64">NZ +64</option><option value="+1">US +1</option><option value="+44">GB +44</option><option value="+49">DE +49</option><option value="+33">FR +33</option><option value="+39">IT +39</option><option value="+34">ES +34</option><option value="+31">NL +31</option><option value="+90">TR +90</option><option value="+966">SA +966</option><option value="+971">AE +971</option><option value="+55">BR +55</option></select>
                   <input type="tel" id="profPhone" required placeholder="8123456789" class="input">
                 </div>
+                <div id="profOtpBox" class="hidden" style="margin-top:.5rem;">
+                  <p style="font-size:.72rem;color:#adb7d3;margin-bottom:.35rem;">Nomor WhatsApp berubah. Verifikasi dengan OTP sebelum menyimpan.</p>
+                  <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                    <button type="button" id="btnProfOtp" class="btn-dark" onclick="sendProfileOtp()">Kirim OTP WhatsApp</button>
+                    <input type="text" id="profOtp" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Kode OTP" style="flex:1;min-width:8rem;width:auto;">
+                  </div>
+                </div>
               </div>
             </div>
             <div>
@@ -518,6 +592,8 @@
 
     </section>
   </main>
+  <footer>© <span id="copyYear">2026</span> Anna Arief Global Jastip. All rights reserved.</footer>
+  <script>document.getElementById("copyYear").textContent = Math.max(2026, new Date().getFullYear());</script>
   <script>
     // Helper escaping untuk seluruh template HTML dinamis (termasuk modal pembayaran).
     // Dideklarasikan di awal agar tersedia sebelum fungsi lain dipanggil.
@@ -650,20 +726,6 @@
 
       document.getElementById("btnGoToToken")?.classList.add("hidden");
       document.getElementById("btnBackToShowcase")?.classList.remove("hidden");
-    }
-
-    function renderMemberEvents(events) {
-      const grid = document.getElementById("memberEventGrid");
-      const esc = v => String(v || "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-      grid.innerHTML = (events || []).length ? events.map(ev => {
-        const img = ev.photoUrl ? getDrivePreviewUrl(ev.photoUrl) : "";
-        const period = [ev.startDate, ev.endDate].filter(Boolean).join(" s/d ");
-        return `<div class="card">${img ? `<img src="${esc(img)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:.5rem;">` : ""}
-          <span class="badge badge-event">${esc(ev.jastipType)}</span>
-          <h4 style="font-size:.9rem;color:#fff;margin:.35rem 0;">${esc(ev.eventName)}</h4>
-          <div style="font-size:.74rem;color:#d4d4d8;">${esc(ev.country)}${period ? "<br>📅 " + esc(period) : ""}</div>
-          <p style="font-size:.74rem;color:#a1a1aa;">${esc(ev.description)}</p></div>`;
-      }).join("") : `<div style="grid-column:1/-1;color:#71717a;font-size:.8rem;">Belum ada event atau jadwal Open PO.</div>`;
     }
 
     function showCustomerWorkspace() {
@@ -828,13 +890,13 @@
         ? `<div class="cat-img-wrap" style="position:relative;margin-bottom:0.45rem;">
              <img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" style="margin-bottom:0;"
                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-             <div class="cat-img" style="display:none;align-items:center;justify-content:center;flex-direction:column;gap:0.25rem;color:#71717a;font-size:0.75rem;margin-bottom:0;">
+             <div class="cat-img" style="display:none;align-items:center;justify-content:center;flex-direction:column;gap:0.25rem;color:#8894b8;font-size:0.75rem;margin-bottom:0;">
                <span style="font-size:1.3rem;">🖼️</span>
                <span>Foto belum tersedia</span>
              </div>
            </div>`
-        : `<div class="cat-img" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.25rem;color:#71717a;font-size:0.75rem;">
-             <span style="font-size:1.3rem;">🇯🇵</span>
+        : `<div class="cat-img" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.25rem;color:#8894b8;font-size:0.75rem;">
+             <span lang="ja" style="font-size:1.6rem;">日本</span>
              <span>Foto Produk</span>
            </div>`;
 
@@ -847,13 +909,13 @@
               <span class="badge badge-req">${c.jastipType || "Event"}</span>
             </div>
             <h4 style="font-size:0.9rem;color:#fff;margin-bottom:0.25rem;">${c.itemName || c.eventName}</h4>
-            <p style="font-size:0.74rem;color:#a1a1aa;line-height:1.4;margin-bottom:0.35rem;">${detailText}</p>
-            ${c.eventName ? `<div style="font-size:0.7rem;color:#d4d4d8;">🎪 Event: <strong>${c.eventName}</strong></div>` : ""}
+            <p style="font-size:0.74rem;color:#adb7d3;line-height:1.4;margin-bottom:0.35rem;">${detailText}</p>
+            ${c.eventName ? `<div style="font-size:0.7rem;color:#dbe0f0;">🎪 Event: <strong>${c.eventName}</strong></div>` : ""}
             ${c.startDate ? `<div style="font-size:0.7rem;color:#34d399;margin-top:0.1rem;">📅 Tanggal: <strong>${c.startDate}</strong></div>` : ""}
           </div>
-          <div style="border-top:1px solid #27272a;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
+          <div style="border-top:1px solid #29365e;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
             <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;">${priceText}</div>
-            ${isEvent ? `<span style="font-size:.72rem;color:#a1a1aa;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#d4d4d8;">Harga barang: ${priceText}<br>Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
+            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">Harga barang: ${priceText}<br>Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
           </div>
         </div>
       `;
@@ -870,7 +932,7 @@
       );
       const eventGrid = document.getElementById("showcaseEventGrid");
       if (events.length === 0) {
-        eventGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#71717a;font-size:0.8rem;padding:1rem;">Tidak ada event yang sesuai dengan filter saat ini.</div>`;
+        eventGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#8894b8;font-size:0.8rem;padding:1rem;">Tidak ada event yang sesuai dengan filter saat ini.</div>`;
       } else {
         eventGrid.innerHTML = events.map(ev => buildShowcaseCardHTML(ev, true)).join("");
       }
@@ -888,19 +950,20 @@
         });
 
         const gridContent = groupItems.length === 0
-          ? `<div style="grid-column:1/-1;text-align:center;color:#71717a;font-size:0.78rem;padding:0.85rem;">Belum ada produk pada kategori ${group.key} untuk filter ini.</div>`
-          : groupItems.slice(0, publicPieceVisible).map(item => buildShowcaseCardHTML(item, false)).join("") + (groupItems.length > publicPieceVisible ? `<button class="btn-dark" type="button" onclick="publicPieceVisible += 10; renderPublicShowcase()">Load more 10 produk</button>` : "");
+          ? `<div style="grid-column:1/-1;text-align:center;color:#8894b8;font-size:0.78rem;padding:0.85rem;">Belum ada produk pada kategori ${group.key} untuk filter ini.</div>`
+          : groupItems.slice(0, publicPieceVisible).map(item => buildShowcaseCardHTML(item, false)).join("");
 
         return `
           <div class="card space-y">
             <div class="section-header">
               <div>
                 <h2 style="font-size:1.05rem;color:#fbbf24;">${group.title}</h2>
-                <p style="font-size:0.74rem;color:#a1a1aa;">${group.desc}</p>
+                <p style="font-size:0.74rem;color:#adb7d3;">${group.desc}</p>
               </div>
               <span class="badge badge-req">${groupItems.length} Produk</span>
             </div>
             <div class="catalog-grid">${gridContent}</div>
+            ${groupItems.length > publicPieceVisible ? `<div class="load-more"><button class="btn-dark" type="button" onclick="publicPieceVisible += 10; renderPublicShowcase()">Load more 10 produk</button></div>` : ""}
           </div>
         `;
       }).join("");
@@ -908,12 +971,13 @@
 
     function clearSelectedCatalogPhoto() {
       document.getElementById("selectedCatalogPhotoUrl").value = "";
-      ["selectedCatalogId","selectedCatalogPrice","selectedCatalogFee"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==="selectedCatalogPrice"?"0":"0";});
+      ["selectedCatalogId","selectedCatalogPrice","selectedCatalogFee"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==="selectedCatalogId"?"":"0";});
       const feeTypeEl=document.getElementById("selectedCatalogFeeType"); if(feeTypeEl)feeTypeEl.value="Fixed";
       const priceInput=document.getElementById("requestItemPrice"); if(priceInput)priceInput.value="";
       document.getElementById("selectedCatalogPreview")?.classList.add("hidden");
       document.getElementById("selectedCatalogThumb").src = "";
       updateCustomerPhotoVisibility();
+      updateFeeEstimate();
     }
 
     function handleOrderFromShowcase(encodedItemName, price, encodedPhotoUrl = "", encodedCatalogId = "", catalogFee = 0, catalogFeeType = "Fixed") {
@@ -927,6 +991,7 @@
       }
       showCustomerWorkspace();
       switchCustomerTab("request");
+      if (isPerKgScheme()) return alert("Akun Per Kg tidak bisa belanja dari katalog. Upload foto produk Anda di form request.");
       document.getElementById("itemName").value = itemName;
       document.getElementById("requestItemPrice").value = Number(price) || 0;
       document.getElementById("selectedCatalogId").value = decodeURIComponent(encodedCatalogId || "");
@@ -985,6 +1050,11 @@
         return;
       }
 
+      if (isPerKgScheme()) {
+        document.getElementById("estFlatFee").value = Number(sessionToken.flatFee) > 0 ? formatMoney(sessionToken.flatFee * q, "EUR") : "Menunggu biaya per kg dari admin";
+        return;
+      }
+
       // Manual request tidak memakai fee customer. Fee hanya berasal dari produk katalog.
       document.getElementById("estFlatFee").value = "Ditentukan dari fee produk katalog";
     }
@@ -1040,7 +1110,20 @@
 
       const paymentStatusEl = document.getElementById("customerPaymentStatus");
       if (paymentStatusEl) paymentStatusEl.textContent = sessionToken.paymentStatus || "Belum ada bukti";
+      applyKgUI();
       updateFeeEstimate();
+    }
+
+    function applyKgUI() {
+      const kg = isPerKgScheme();
+      document.getElementById("senderFields").classList.toggle("hidden", !kg);
+      document.getElementById("requestItemPrice").parentElement.classList.toggle("hidden", kg);
+      document.getElementById("tabBtn-catalog").classList.toggle("hidden", kg);
+      document.getElementById("itemPhotoLabel").innerText = kg ? "Upload Foto Produk *" : "Upload Foto Produk";
+      if (kg) {
+        document.getElementById("estFeeLabel").innerText = "Estimasi Biaya Jastip (biaya per kg)";
+        document.getElementById("activeJastipSchemeDisplay").innerText = `Per Kg • ${Number(sessionToken.flatFee) > 0 ? formatMoney(sessionToken.flatFee, "EUR") + " per kg" : "biaya per kg belum ditentukan admin"} • Mata Uang: EUR`;
+      }
     }
 
     function syncUserDetailUI() {
@@ -1058,9 +1141,45 @@
       if (![...extSelect.options].some(o => o.value === savedExt)) { const option=document.createElement("option"); option.value=savedExt; option.textContent=savedExt; extSelect.add(option); }
       extSelect.value = savedExt;
       document.getElementById("profPhone").value = savedPhone;
+      updateProfileOtpBox();
       document.getElementById("profAddress").value = sessionToken.address || "";
 
       document.getElementById("profileIncompleteAlert")?.classList.toggle("hidden", complete || isTokenCompleted());
+    }
+
+    // ==================== OTP GANTI NOMOR ====================
+    function fullPhoneClient_(ext, phone) {
+      const code = String(ext || "+62").replace(/\D/g, "") || "62";
+      let core = String(phone || "").replace(/\D/g, "").replace(/^0+/, "");
+      if (String(phone || "").trim().startsWith("+") && core.startsWith(code)) core = core.slice(code.length);
+      return code + core;
+    }
+    function isProfilePhoneChanged() {
+      return Boolean(sessionToken) && fullPhoneClient_(document.getElementById("profPhoneExt").value, document.getElementById("profPhone").value)
+        !== fullPhoneClient_(sessionToken.phoneExt, sessionToken.phone);
+    }
+    function updateProfileOtpBox() {
+      const changed = isProfilePhoneChanged();
+      document.getElementById("profOtpBox").classList.toggle("hidden", !changed);
+      document.getElementById("profOtp").value = "";
+    }
+    document.getElementById("profPhone").addEventListener("input", updateProfileOtpBox);
+    document.getElementById("profPhoneExt").addEventListener("change", updateProfileOtpBox);
+
+    async function sendProfileOtp() {
+      const btn = document.getElementById("btnProfOtp");
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+      try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", headers: {"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({
+          action: "sendProfileOtp", customerSessionToken: sessionToken.customerSessionToken, TokenCode: sessionToken.TokenCode,
+          phoneExt: document.getElementById("profPhoneExt").value, phone: document.getElementById("profPhone").value.trim()
+        }) });
+        const data = await res.json();
+        alert(data.message || "Gagal mengirim OTP.");
+      } catch (err) { alert("Gagal mengirim OTP: " + err.message); }
+      btn.disabled = false;
+      btn.textContent = "Kirim OTP WhatsApp";
     }
 
     let authMode = "login";
@@ -1124,7 +1243,7 @@
           if (Array.isArray(data.catalog)) catalogItems = data.catalog;
           localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({phone, customerSessionToken: sessionToken.customerSessionToken}));
           document.getElementById("activeTokenDisplay").textContent = "Customer Account";
-          renderMemberEvents(data.events); applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders); renderCustomerTransactions(data.transactions || []); initCustomerCatalogFilters(); showCustomerWorkspace();
+applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders); renderCustomerTransactions(data.transactions || []); initCustomerCatalogFilters(); showCustomerWorkspace();
           switchCustomerTab(isProfileComplete() ? "request" : "profile");
         } else { localStorage.removeItem(SESSION_STORAGE_KEY); loader.classList.add("hidden"); gate.classList.remove("hidden"); if(isAutoRestore) showPublicShowcase(); else alert(data.message || "Login gagal."); }
       } catch(err) { loader.classList.add("hidden"); gate.classList.remove("hidden"); if(isAutoRestore) showPublicShowcase(); else alert("Error: " + err.message); }
@@ -1145,7 +1264,7 @@
             if (data.status === "success") {
               sessionToken = Object.assign({},data.Token,{customerSessionToken:data.customerSessionToken || savedSession.customerSessionToken});
               activePaymentConfig=data.paymentConfig||{}; if(Array.isArray(data.catalog)) catalogItems=data.catalog;
-              renderMemberEvents(data.events); applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders||[]); renderCustomerTransactions(data.transactions||[]); initCustomerCatalogFilters(); renderCustomerCatalog(); showCustomerWorkspace();
+applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders||[]); renderCustomerTransactions(data.transactions||[]); initCustomerCatalogFilters(); renderCustomerCatalog(); showCustomerWorkspace();
             } else { localStorage.removeItem(SESSION_STORAGE_KEY); document.getElementById("sessionLoader")?.classList.add("hidden"); showPublicShowcase(); }
           } catch(err) { document.getElementById("sessionLoader")?.classList.add("hidden"); showPublicShowcase(); }
         } else { showTokenGate(); document.getElementById("inputUsername").value=savedSession.phone||""; switchAuthForm("login"); }
@@ -1157,7 +1276,7 @@
       const password=document.getElementById("inputPassword").value;
       if(authMode === "signup") {
         if (!signupVerifyToken) return alert("Verifikasi OTP WhatsApp terlebih dahulu.");
-        const payload={action:"customerSignup", fullName:document.getElementById("signupName").value.trim(), password, phoneExt:document.getElementById("signupPhoneExt").value, phone:document.getElementById("signupPhone").value.trim(), verifyToken:signupVerifyToken, address:document.getElementById("signupAddress").value.trim(), country:document.getElementById("signupCountry").value.trim()};
+        const payload={action:"customerSignup", fullName:document.getElementById("signupName").value.trim(), password, phoneExt:document.getElementById("signupPhoneExt").value, phone:document.getElementById("signupPhone").value.trim(), verifyToken:signupVerifyToken, address:document.getElementById("signupAddress").value.trim(), country:document.getElementById("signupCountry").value.trim(), jastipType:document.getElementById("signupJastipType").value};
         try { const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}); const data=await res.json(); if(data.status==="success"){alert("Akun berhasil dibuat. Silakan login.");document.getElementById("inputUsername").value=payload.phone;resetSignupOtp();switchAuthForm("login");document.getElementById("inputPassword").value="";} else alert(data.message||"Signup gagal."); } catch(err){alert("Error: "+err.message);}
       } else await authenticateCustomer(phone,password,false);
     });
@@ -1166,6 +1285,9 @@
     document.getElementById("userDetailForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (isTokenCompleted()) return alert("Akun customer berstatus selesai.");
+
+      if (isProfilePhoneChanged() && !/^\d{6}$/.test(document.getElementById("profOtp").value.trim()))
+        return alert("Nomor WhatsApp berubah. Kirim OTP lalu masukkan 6 digit kodenya.");
 
       const btn = document.getElementById("btnSaveProfile");
       btn.disabled = true;
@@ -1178,6 +1300,7 @@
         customerName: document.getElementById("profName").value.trim(),
         phoneExt: document.getElementById("profPhoneExt").value,
         phone: document.getElementById("profPhone").value.trim(),
+        phoneOtp: document.getElementById("profOtp").value.trim(),
         address: document.getElementById("profAddress").value.trim()
       };
 
@@ -1189,6 +1312,7 @@
           sessionToken.phoneExt = payload.phoneExt;
           sessionToken.phone = payload.phone;
           sessionToken.address = payload.address;
+          if (data.phone) sessionToken.phone = data.phone;
           syncUserDetailUI();
           alert("Profile pengiriman berhasil disimpan! Anda sekarang dapat membuat request produk.");
           switchCustomerTab("request");
@@ -1218,7 +1342,7 @@
           if (Array.isArray(data.catalog)) {
             catalogItems = data.catalog;
           }
-          renderMemberEvents(data.events);
+
           applyTokenStateUI();
           syncUserDetailUI();
           renderCustomerOrders(data.orders);
@@ -1257,7 +1381,7 @@
       updatePaymentSummary();
       const el = document.getElementById("transactionRows"); if (!el) return;
       if (!rows || !rows.length) { el.innerHTML = "Belum ada transaksi pembayaran."; return; }
-      el.innerHTML = rows.slice().reverse().map(t => `<div style="display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #27272a;flex-wrap:wrap"><div><strong>${escapeHtml(t.transactionId || "")}</strong><div style="font-size:.72rem;color:#a1a1aa">${escapeHtml(t.timestamp || "")} • ${escapeHtml(t.paymentMethod || "")} • ${escapeHtml(t.orderIds || "-")}</div><div style="font-size:.78rem">${formatMoney(t.amount,t.currency)} — ${escapeHtml(t.paymentStatus || "")}</div></div>${t.paymentProofUrl ? `<a class="btn-dark" target="_blank" href="${getDrivePreviewUrl(t.paymentProofUrl)}">Lihat Bukti</a>` : ""}</div>`).join("");
+      el.innerHTML = rows.slice().reverse().map(t => `<div style="display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #29365e;flex-wrap:wrap"><div><strong>${escapeHtml(t.transactionId || "")}</strong><div style="font-size:.72rem;color:#adb7d3">${escapeHtml(t.timestamp || "")} • ${escapeHtml(t.paymentMethod || "")} • ${escapeHtml(t.orderIds || "-")}</div><div style="font-size:.78rem">${formatMoney(t.amount,t.currency)} — ${escapeHtml(t.paymentStatus || "")}</div></div>${t.paymentProofUrl ? `<a class="btn-dark" target="_blank" href="${getDrivePreviewUrl(t.paymentProofUrl)}">Lihat Bukti</a>` : ""}</div>`).join("");
     }
 
     document.getElementById("paymentReceiptForm")?.addEventListener("submit", async (e) => {
@@ -1343,25 +1467,25 @@
 
       const recentEl = document.getElementById("miniRecentOrdersList");
       if (currentOrders.length === 0) {
-        recentEl.innerHTML = `<span style="color:#71717a;">Belum ada produk yang di-request.</span>`;
+        recentEl.innerHTML = `<span style="color:#8894b8;">Belum ada produk yang di-request.</span>`;
       } else {
         const previewItems = currentOrders.slice(-3).reverse().map(o => {
           const thumb = getDrivePreviewUrl(o.photoUrl || o.jastiperPhotoUrl || o.catalogPhotoUrl);
           const thumbHtml = thumb
             ? `<img src="${thumb}" alt="${o.itemName}" class="mini-thumb" onerror="this.style.display='none'">`
-            : `<div class="mini-thumb" style="display:flex;align-items:center;justify-content:center;color:#71717a;font-size:0.7rem;">📦</div>`;
+            : `<div class="mini-thumb" style="display:flex;align-items:center;justify-content:center;color:#8894b8;font-size:0.7rem;">📦</div>`;
 
           return `
             <div class="mini-order-row">
               ${thumbHtml}
               <div style="flex-grow:1;min-width:0;">
                 <div style="color:#f4f4f5;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.itemName}</div>
-                <div style="font-size:0.68rem;color:#a1a1aa;">Qty: ${o.qty} • Status: <strong style="color:#fbbf24;">${o.status}</strong></div>
+                <div style="font-size:0.68rem;color:#adb7d3;">Qty: ${o.qty} • Status: <strong style="color:#fbbf24;">${o.status}</strong></div>
               </div>
             </div>
           `;
         }).join("");
-        recentEl.innerHTML = `<div style="border-top:1px solid #27272a;padding-top:0.5rem;margin-top:0.2rem;"><div style="font-size:0.68rem;color:#a1a1aa;margin-bottom:0.25rem;">Request Terbaru:</div>${previewItems}</div>`;
+        recentEl.innerHTML = `<div style="border-top:1px solid #29365e;padding-top:0.5rem;margin-top:0.2rem;"><div style="font-size:0.68rem;color:#adb7d3;margin-bottom:0.25rem;">Request Terbaru:</div>${previewItems}</div>`;
       }
 
 
@@ -1376,7 +1500,7 @@
 
       const container = document.getElementById("customerOrdersList");
       if (filteredOrders.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center;color:#71717a;font-size:0.82rem;padding:1.25rem;">Tidak ada produk pada filter status ini.</div>`;
+        container.innerHTML = `<div class="card" style="text-align:center;color:#8894b8;font-size:0.82rem;padding:1.25rem;">Tidak ada produk pada filter status ini.</div>`;
         updateBulkDeleteUI();
         updateCustomerPayBar();
         return;
@@ -1409,24 +1533,25 @@
                 ${stLower === "approved" && !TokenLocked ? `<input type="checkbox" class="order-checkbox" ${selectedPaymentOrderIds.has(String(o.orderId)) ? "checked" : ""} onchange="togglePaymentOrder('${String(o.orderId).replace(/'/g, "\\'")}', this.checked)" title="Pilih untuk dibayar">` : (canModify && stLower === "requesting" ? `<input type="checkbox" class="order-checkbox" ${isChecked ? "checked" : ""} onchange="toggleOrderCheckbox(${o.rowIndex}, this.checked)" title="Pilih untuk hapus/edit">`  : "")}
                 <div>
                   <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-                    <span style="font-family:monospace;font-size:0.72rem;color:#a1a1aa;">${o.orderId}</span>
+                    <span style="font-family:monospace;font-size:0.72rem;color:#adb7d3;">${o.orderId}</span>
                     <span class="badge ${badgeCls}">${o.status}</span>
                   </div>
                   <h4 style="font-size:0.94rem;margin-top:0.25rem;color:#fff;">${escapeHtml(o.itemName)} <span style="color:#fbbf24;">(x${o.qty}${isPerKgScheme(o.jastipType) ? " Kg" : ""})</span></h4>
-                  ${o.notes && o.notes !== "-" ? `<div style="font-size:0.72rem;color:#a1a1aa;margin-top:0.15rem;">Catatan: ${escapeHtml(o.notes)}</div>` : ""}
+                  ${o.notes && o.notes !== "-" ? `<div style="font-size:0.72rem;color:#adb7d3;margin-top:0.15rem;">Catatan: ${escapeHtml(o.notes)}</div>` : ""}
                   <div style="font-size:0.72rem;color:#38bdf8;margin-top:0.25rem;">
                     🚚 Status: <strong>${escapeHtml(o.trackingStatus || "Menunggu konfirmasi")}</strong>
-                    ${resiText ? ` • 📦 No. Resi: <strong style="color:#fbbf24;font-family:monospace;">${escapeHtml(resiText)}</strong>` : ` • <span style="color:#71717a;">Resi belum tersedia</span>`}
+                    ${resiText ? ` • 📦 No. Resi: <strong style="color:#fbbf24;font-family:monospace;">${escapeHtml(resiText)}</strong>` : ` • <span style="color:#8894b8;">Resi belum tersedia</span>`}
                   </div>
                 </div>
               </div>
 
               <div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
                 ${/^https?:\/\//i.test(o.productLink || "") ? `<a href="${escapeHtml(o.productLink)}" target="_blank" class="btn-dark" style="padding:0.28rem 0.55rem;">🔗 Link</a>` : ""}
+                <button type="button" onclick="viewOrder(${o.rowIndex})" class="btn-gold" style="width:auto;padding:0.28rem 0.7rem;">👁 View</button>
                 ${canModify ? `
                   <button type="button" onclick="startEditOrder(${o.rowIndex})" class="btn-dark" style="padding:0.28rem 0.55rem;">✎ Edit Detail</button>
                   <button type="button" onclick="deleteCustomerOrder(${o.rowIndex})" class="btn-red" style="padding:0.28rem 0.55rem;">🗑</button>
-                ` : `<span style="font-size:0.68rem;color:#71717a;">🔒 Terkunci</span>`}
+                ` : `<span style="font-size:0.68rem;color:#8894b8;">🔒 Terkunci</span>`}
               </div>
             </div>
 
@@ -1437,7 +1562,7 @@
                     <img loading="lazy" decoding="async" src="${userImg}" alt="Foto Produk" class="item-thumb" onerror="this.parentElement.style.display='none'">
                     <div class="photo-caption">Foto Produk</div>
                   </a>
-                ` : `<span style="font-size:0.68rem;color:#71717a;">Tanpa foto produk</span>`}
+                ` : `<span style="font-size:0.68rem;color:#8894b8;">Tanpa foto produk</span>`}
 
                 ${jastiperImg ? `
                   <a href="${jastiperImg}" target="_blank" class="photo-box" style="text-decoration:none;">
@@ -1455,15 +1580,15 @@
               </div>
 
               <div style="text-align:right;margin-left:auto;">
-                ${Number(o.catalogPrice ?? o.itemPrice) > 0 ? `<div style="color:#a1a1aa;">Harga Barang Katalog: <strong style="color:#fff;">${orderMoney(o, o.catalogPrice ?? o.itemPrice)}</strong></div>` : ""}
-                <div style="color:#a1a1aa;">Fee Jastip Katalog: <strong style="color:#fff;">${String(o.catalogFeeType || o.jastipType || "").toLowerCase().includes("percent") ? `${Number(o.catalogFee ?? o.flatFee ?? 0)}%` : orderMoney(o, o.catalogFee ?? o.flatFee ?? 0)}</strong></div>
+                ${Number(o.catalogPrice ?? o.itemPrice) > 0 ? `<div style="color:#adb7d3;">Harga Barang Katalog: <strong style="color:#fff;">${orderMoney(o, o.catalogPrice ?? o.itemPrice)}</strong></div>` : ""}
+                <div style="color:#adb7d3;">Fee Jastip Katalog: <strong style="color:#fff;">${String(o.catalogFeeType || o.jastipType || "").toLowerCase().includes("percent") ? `${Number(o.catalogFee ?? o.flatFee ?? 0)}%` : orderMoney(o, o.catalogFee ?? o.flatFee ?? 0)}</strong></div>
                 <div style="font-size:0.9rem;font-weight:800;color:#fbbf24;margin-top:0.15rem;">Subtotal: ${orderMoney(o, o.totalPrice)}</div>
               </div>
             </div>
           </div>
         `;
       }).join("");
-      container.insertAdjacentHTML("beforeend", `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.75rem;flex-wrap:wrap;"><span style="font-size:.72rem;color:#a1a1aa;">Halaman ${customerOrdersPage} / ${pageCount} • ${newestFirst.length} order</span><div style="display:flex;gap:.4rem;"><button class="btn-dark" ${customerOrdersPage<=1?"disabled":""} onclick="changeCustomerOrdersPage(-1)">Sebelumnya</button><button class="btn-dark" ${customerOrdersPage>=pageCount?"disabled":""} onclick="changeCustomerOrdersPage(1)">Berikutnya</button></div></div>`);
+      container.insertAdjacentHTML("beforeend", `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.75rem;flex-wrap:wrap;"><span style="font-size:.72rem;color:#adb7d3;">Halaman ${customerOrdersPage} / ${pageCount} • ${newestFirst.length} order</span><div style="display:flex;gap:.4rem;"><button class="btn-dark" ${customerOrdersPage<=1?"disabled":""} onclick="changeCustomerOrdersPage(-1)">Sebelumnya</button><button class="btn-dark" ${customerOrdersPage>=pageCount?"disabled":""} onclick="changeCustomerOrdersPage(1)">Berikutnya</button></div></div>`);
 
       updateBulkDeleteUI();
       updateCustomerPayBar();
@@ -1490,6 +1615,8 @@
       const fCountry = document.getElementById("filterCatCountry").value;
       const fType = document.getElementById("filterCatType").value;
       const grid = document.getElementById("catalogGrid");
+      const more = document.getElementById("catalogMore");
+      more.innerHTML = "";
 
       let filtered = catalogItems.filter(c => {
         const isAllowedType = isPerPieceScheme(c.jastipType); if (!isAllowedType) return false;
@@ -1501,7 +1628,7 @@
       if(sortMode==="high")filtered=filtered.slice().sort((a,b)=>Number(b.price||0)-Number(a.price||0));
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#71717a;font-size:0.8rem;padding:1rem;">Belum ada item katalog Per Piece saat ini.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#8894b8;font-size:0.8rem;padding:1rem;">Belum ada item katalog Per Piece saat ini.</div>`;
         return;
       }
 
@@ -1510,28 +1637,29 @@
         const encodedName = encodeURIComponent(c.itemName || "");
         const priceHtml = (c.price !== null && Number(c.price) > 0)
           ? `<div style="font-size:0.9rem;font-weight:800;color:#fbbf24;">${formatMoney(c.price, c.currency)}</div>`
-          : `<div style="font-size:0.78rem;color:#a1a1aa;">Harga menyesuaikan toko</div>`;
+          : `<div style="font-size:0.78rem;color:#adb7d3;">Harga menyesuaikan toko</div>`;
 
         return `
           <div class="cat-card">
             <div>
-              ${imgUrl ? `<img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" loading="lazy" onerror="this.style.display='none'">` : `<div class="cat-img" style="display:flex;align-items:center;justify-content:center;color:#a1a1aa;">🖼️ Foto belum tersedia</div>`}
+              ${imgUrl ? `<img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" loading="lazy" onerror="this.style.display='none'">` : `<div class="cat-img" style="display:flex;align-items:center;justify-content:center;color:#adb7d3;">🖼️ Foto belum tersedia</div>`}
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.25rem;margin-bottom:0.3rem;">
                 <span class="badge badge-app">${c.country || c.category || "Japan"}</span>
                 <span class="badge badge-req">${c.jastipType}</span>
               </div>
               <h4 style="font-size:0.88rem;color:#fff;margin-bottom:0.2rem;">${c.itemName}</h4>
-              <div style="font-size:0.72rem;color:#a1a1aa;">🎪 Event: <strong style="color:#e4e4e7;">${c.eventName || "-"}</strong></div>
+              <div style="font-size:0.72rem;color:#adb7d3;">🎪 Event: <strong style="color:#e4e4e7;">${c.eventName || "-"}</strong></div>
               <div style="font-size:0.72rem;color:#34d399;margin-top:0.1rem;">📅 Mulai Pesan: <strong>${c.startDate || "-"}</strong></div>
             </div>
-            <div style="border-top:1px solid #27272a;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
+            <div style="border-top:1px solid #29365e;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
-              <div style="font-size:.72rem;color:#d4d4d8">Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div>
+              <div style="font-size:.72rem;color:#dbe0f0">Fee jastip: ${String(c.jastipFeeType || "Fixed").toLowerCase().includes("percent") ? Number(c.jastipFee || 0) + "%" : formatMoney(c.jastipFee || 0, c.currency || "IDR")}</div>
               <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
             </div>
           </div>
         `;
-      }).join("") + (filtered.length > memberCatalogVisible ? `<button type="button" class="btn-dark" onclick="memberCatalogVisible += 10; renderCustomerCatalog()">Load more 10 produk</button>` : "");
+      }).join("");
+      more.innerHTML = filtered.length > memberCatalogVisible ? `<button type="button" class="btn-dark" onclick="memberCatalogVisible += 10; renderCustomerCatalog()">Load more 10 produk</button>` : "";
     }
 
     function getPayableOrders() { return currentOrders.filter(o => String(o.status || "").toLowerCase() === "approved"); }
@@ -1573,7 +1701,7 @@
       select.innerHTML = methods.map(([v,l]) => `<option value="${v}">${l}</option>`).join("");
       const total = selected.reduce((sum,o) => sum + paymentAmountForOrder(o), 0);
       document.getElementById("paymentAmount").value = total;
-      document.getElementById("paymentEligibleOrders").innerHTML = `<strong>Daftar request yang akan dibayar</strong>` + selected.map(o => `<div style="display:flex;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid #3f3f46"><span>${escapeHtml(o.itemName || o.orderId)} <small style="color:#a1a1aa">(${escapeHtml(o.orderId)})</small></span><strong>${orderMoney(o, o.totalPrice)}</strong></div>`).join("") + `<div style="display:flex;justify-content:space-between;padding:.65rem 0;color:#fbbf24"><strong>Total</strong><strong>${formatMoney(total,"IDR")}</strong></div>`;
+      document.getElementById("paymentEligibleOrders").innerHTML = `<strong>Daftar request yang akan dibayar</strong>` + selected.map(o => `<div style="display:flex;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid #3d4c7a"><span>${escapeHtml(o.itemName || o.orderId)} <small style="color:#adb7d3">(${escapeHtml(o.orderId)})</small></span><strong>${orderMoney(o, o.totalPrice)}</strong></div>`).join("") + `<div style="display:flex;justify-content:space-between;padding:.65rem 0;color:#fbbf24"><strong>Total</strong><strong>${formatMoney(total,"IDR")}</strong></div>`;
       document.getElementById("paymentReceiptForm")?.classList.toggle("hidden", !methods.length);
       document.getElementById("paymentMethodDetails").textContent = methods.length ? "Pilih metode pembayaran untuk melihat detail rekening atau QR." : "Admin belum mengaktifkan metode pembayaran. Silakan hubungi admin.";
       const uploadBtn = document.getElementById("btnUploadReceipt"); if (uploadBtn) uploadBtn.disabled = !methods.length;
@@ -1671,6 +1799,13 @@
         }
       }
 
+      if (!editRow && isPerKgScheme() && !imageBase64) {
+        alert("Upload foto produk wajib untuk jastip Per Kg.");
+        btn.disabled = false;
+        btn.innerText = "TAMBAH REQUEST BARANG";
+        return;
+      }
+
       const safeUserName = sessionToken.customerName.trim().replace(/[\\/:*?"<>|]/g, "");
       const driveFolderName = `${safeUserName}_${sessionToken.TokenCode}`;
 
@@ -1693,6 +1828,8 @@
         catalogFee: Number(document.getElementById("selectedCatalogFee").value || 0),
         catalogFeeType: document.getElementById("selectedCatalogFeeType").value || "Fixed",
         notes: document.getElementById("notes").value,
+        senderCourier: document.getElementById("senderCourier").value.trim(),
+        senderResi: document.getElementById("senderResi").value.trim(),
         photoUrl: document.getElementById("selectedCatalogPhotoUrl").value || "",
         jastipType: sessionToken.jastipType || "Flat",
         currency: sessionToken.currency || "IDR",
@@ -1735,8 +1872,31 @@
       document.getElementById("productLink").value = o.productLink === "-" ? "" : o.productLink;
       document.getElementById("qty").value = o.qty;
       document.getElementById("notes").value = o.notes === "-" ? "" : o.notes;
+      document.getElementById("senderCourier").value = o.senderCourier || "";
+      document.getElementById("senderResi").value = o.senderResi || "";
       updateFeeEstimate();
       document.getElementById("orderFormCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function viewOrder(rowIndex) {
+      const o = currentOrders.find(i => Number(i.rowIndex) === Number(rowIndex));
+      if (!o) return;
+      const photo = (title, url) => {
+        const src = /^https?:/i.test(url || "") ? escapeHtml(getDrivePreviewUrl(url)) : "";
+        return `<figure style="margin:0;"><figcaption style="font-size:.75rem;color:#adb7d3;margin-bottom:.3rem;">${title}</figcaption>${src
+          ? `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${title}" style="width:100%;height:170px;object-fit:contain;background:#fff;border-radius:.5rem;"></a>`
+          : `<div style="height:170px;display:grid;place-items:center;border:1px dashed #3d4c7a;border-radius:.5rem;font-size:.75rem;color:#8894b8;">Belum ada</div>`}</figure>`;
+      };
+      const resi = (title, courier, no) => `<div><div style="font-size:.75rem;color:#adb7d3;">${title}</div><strong>${escapeHtml(courier || "Kurir belum diisi")}</strong><div style="font-family:monospace;color:#fbbf24;overflow-wrap:anywhere;">${escapeHtml(no || "Resi belum tersedia")}</div></div>`;
+      document.getElementById("viewOrderTitle").textContent = `${o.orderId} • ${o.itemName}`;
+      document.getElementById("viewOrderBody").innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem;">
+          ${photo("Produk dari pengirim", o.photoUrl)}${photo("Bukti pembayaran", o.paymentProofUrl)}${photo("Diserahkan ke kurir / dikirim", o.shippedPhotoUrl)}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1rem;">
+          ${isPerKgScheme(o.jastipType) ? resi("Resi pengirim", o.senderCourier, o.senderResi) : ""}${resi("Resi jastiper", o.jastiperCourier, o.trackingNumber)}
+        </div>`;
+      document.getElementById("viewOrderModal").classList.remove("hidden");
     }
 
     function resetOrderForm() {
@@ -1833,6 +1993,12 @@
       showPublicShowcase();
     }
   </script>
+  <div id="viewOrderModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.82);overflow:auto;padding:1rem;">
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="viewOrderTitle" style="max-width:720px;margin:2rem auto;">
+      <div style="display:flex;justify-content:space-between;gap:1rem;margin-bottom:1rem;"><h3 id="viewOrderTitle" style="font-size:.95rem;"></h3><button type="button" class="btn-dark" onclick="document.getElementById('viewOrderModal').classList.add('hidden')">Tutup ✕</button></div>
+      <div id="viewOrderBody"></div>
+    </div>
+  </div>
 </body>
 </html>
 
