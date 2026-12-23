@@ -2306,7 +2306,7 @@ function renderCatalogTable(resetPage = false) {
           ${escapeHtml(fxFmt(item.price, item.currency))}
         </td>
         <td style="font-weight:700;color:#f6e29f;">
-          ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? escapeHtml(`${Number(item.jastipFee || 0)}% × ${fxFmt(item.price, item.currency)} = ${fxFmt(Number(item.price || 0) * Number(item.jastipFee || 0) / 100, item.currency)}`) : escapeHtml(fxFmt(item.jastipFee, item.currency))}
+          ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? escapeHtml(`${Number(item.jastipFee || 0)}% = ${fxFmt(Number(item.price || 0) * Number(item.jastipFee || 0) / 100, item.currency)}`) : escapeHtml(fxFmt(item.jastipFee, item.currency))}
         </td>
         <td>
           <span style="background:rgba(212,175,55,0.12);color:#f6e29f;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.74rem;font-weight:700;">
