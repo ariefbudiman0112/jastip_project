@@ -1181,10 +1181,10 @@
           </div>
           <div>
             <label>Tipe Jastip Fee</label>
-            <select id="catFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option></select>
+            <select id="catFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option><option value="Kurs">Fixed Kurs</option></select>
           </div>
           <div>
-            <label>Jastip Fee *</label>
+            <label>Jastip Fee / Kurs *</label><small style="display:block;color:#94a3b8;">Fixed Kurs: isi Rp per 1 mata uang asing, contoh 146</small>
             <input type="number" id="catFee" min="0" step="any" value="0" required class="input">
           </div>
         </div>
@@ -1226,6 +1226,7 @@
         <select id="bulkGeminiType" onchange="applyBulkGeminiType()" class="input" style="width:auto;">
           <option value="Fixed">Fixed</option>
           <option value="Percent">Persen (%)</option>
+          <option value="Kurs">Fixed Kurs</option>
         </select>
       </div>
 
@@ -1318,10 +1319,10 @@
           </div>
           <div>
             <label>Tipe Jastip Fee</label>
-            <select id="editCatFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option></select>
+            <select id="editCatFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option><option value="Kurs">Fixed Kurs</option></select>
           </div>
           <div>
-            <label>Jastip Fee *</label>
+            <label>Jastip Fee / Kurs *</label><small style="display:block;color:#94a3b8;">Fixed Kurs: isi Rp per 1 mata uang asing, contoh 146</small>
             <input type="number" id="editCatFee" min="0" step="any" value="0" required class="input">
           </div>
         </div>
@@ -1671,6 +1672,7 @@
 
     // Teks fee admin; order persen: "30% × harga = nilai fee" (kurs asing dan rupiah)
     function adminFeeText_(o) {
+      if (/kurs/i.test(String(o.jastipType))) return `Kurs Rp ${Number(o.fxRate || 0).toLocaleString("id-ID")}`;
       const fee = jastipFeeAmount_(o);
       const qty = Math.max(0.01, Number(o.qty) || 1);
       const base = (Number(o.itemPrice) || 0) * qty;
@@ -2301,12 +2303,12 @@ function renderCatalogTable(resetPage = false) {
           <div style="color:#f6e29f;font-weight:600;">${escapeHtml(item.country || "Indonesia")}</div>
           <div style="font-size:0.72rem;color:#94a3b8;">${escapeHtml(item.eventName || "-")}</div>
         </td>
-        <td>${String(item.jastipFeeType).toLowerCase() === "percent" ? "Persen" : "Fixed"}</td>
+        <td>${String(item.jastipFeeType).toLowerCase() === "percent" ? "Persen" : item.jastipFeeType === "Kurs" ? "Fixed Kurs" : "Fixed"}</td>
         <td style="font-weight:700;color:#6ee7b7;">
           ${escapeHtml(fxFmt(item.price, item.currency))}
         </td>
         <td style="font-weight:700;color:#f6e29f;">
-          ${String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? escapeHtml(`${Number(item.jastipFee || 0)}% = ${fxFmt(Number(item.price || 0) * Number(item.jastipFee || 0) / 100, item.currency)}`) : escapeHtml(fxFmt(item.jastipFee, item.currency))}
+          ${item.jastipFeeType === "Kurs" ? escapeHtml(`Kurs Rp ${Number(item.jastipFee || 0).toLocaleString("id-ID")} = Rp ${Math.round(Number(item.price || 0) * Number(item.jastipFee || 0)).toLocaleString("id-ID")}`) : String(item.jastipFeeType || "Fixed").toLowerCase()==="percent" ? escapeHtml(`${Number(item.jastipFee || 0)}% = ${fxFmt(Number(item.price || 0) * Number(item.jastipFee || 0) / 100, item.currency)}`) : escapeHtml(fxFmt(item.jastipFee, item.currency))}
         </td>
         <td>
           <span style="background:rgba(212,175,55,0.12);color:#f6e29f;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.74rem;font-weight:700;">
@@ -2945,6 +2947,7 @@ function escapeHtml(str) {
         selType.style.minWidth = "110px";
         selType.add(new Option("Fixed", "Fixed"));
         selType.add(new Option("Persen (%)", "Percent"));
+        selType.add(new Option("Fixed Kurs", "Kurs"));
         selType.value = it.jastipFeeType || "Fixed";
         selType.onchange = () => { geminiDraftItems.at(idx).jastipFeeType = selType.value; };
         tdType.appendChild(selType);
