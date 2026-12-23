@@ -671,18 +671,41 @@
         String(sessionToken.address || "").trim() !== "";
     }
 
-    // Customer hanya melihat nominal fee, tanpa persentase
-    function catalogPriceText(c) {
-      const cur = fxCode(c.currency), rate = Number(c.jastipFee) || 0;
-      if (c.jastipFeeType !== "Kurs" || cur === "IDR" || !rate) return formatMoney(c.price, cur);
-      return `${fxRaw(c.price, cur)} (${fxRaw(Number(c.price) * rate, "IDR")})`;
+    function catalogFeeMode(c) {
+      const t = String(c.jastipFeeType || "").toLowerCase();
+      return t.includes("kurs") ? "kurs" : (t.includes("percent") || t.includes("persen")) ? "percent" : "fixed";
     }
 
-    function catalogFeeText(c) {
-      const percent = String(c.jastipFeeType || "").toLowerCase().includes("percent");
-      if (percent && !(Number(c.price) > 0)) return "Dihitung setelah harga dikonfirmasi";
-      const fee = percent ? Number(c.price) * Number(c.jastipFee || 0) / 100 : Number(c.jastipFee || 0);
-      return formatMoney(fee, c.currency || "IDR");
+    // Nominal fee dalam mata uang barang (tidak dipakai untuk Fixed Kurs)
+    function catalogFeeAmount(c) {
+      const fee = Number(c.jastipFee) || 0;
+      return catalogFeeMode(c) === "percent" ? (Number(c.price) || 0) * fee / 100 : fee;
+    }
+
+    // Harga total yang tampil besar di kartu
+    function catalogPriceText(c) {
+      const cur = fxCode(c.currency), price = Number(c.price) || 0;
+      if (catalogFeeMode(c) !== "kurs") return formatMoney(price + catalogFeeAmount(c), cur);
+      const rate = Number(c.jastipFee) || 0;
+      if (cur === "IDR" || !rate) return formatMoney(price, cur);
+      return `${fxRaw(price, cur)} (${fxRaw(price * rate, "IDR")})`;
+    }
+
+    // Rincian: harga barang, tipe fee, dan fee jastip
+    function catalogFeeDetail(c) {
+      const mode = catalogFeeMode(c), cur = fxCode(c.currency);
+      const price = Number(c.price) || 0, fee = Number(c.jastipFee) || 0;
+      const later = "dihitung setelah harga dikonfirmasi";
+      let typeText = "Fixed", feeText = formatMoney(fee, cur);
+      if (mode === "percent") {
+        typeText = "Persen (%)";
+        feeText = `${fee.toLocaleString("id-ID")}% (${price > 0 ? formatMoney(catalogFeeAmount(c), cur) : later})`;
+      } else if (mode === "kurs") {
+        typeText = "Fixed Kurs";
+        feeText = cur === "IDR" || !fee ? "Menunggu konfirmasi admin"
+          : `Kurs ${fxRaw(fee, "IDR")} ${price > 0 ? "= " + fxRaw(price * fee, "IDR") : "(" + later + ")"}`;
+      }
+      return `${price > 0 ? `<div>Harga barang: ${mode === "kurs" && cur !== "IDR" && fee ? fxRaw(price, cur) : formatMoney(price, cur)}</div>` : ""}<div>Tipe jastip fee: ${typeText}</div><div>Fee jastip: ${feeText}</div>`;
     }
 
     function isPercentJastip(typeStr) {
@@ -926,7 +949,7 @@
           </div>
           <div style="border-top:1px solid #29365e;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
             <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;">${priceText}</div>
-            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">${c.jastipFeeType === "Kurs" ? "" : `Fee jastip: ${catalogFeeText(c)}`}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
+            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">${catalogFeeDetail(c)}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
           </div>
         </div>
       `;
@@ -1660,7 +1683,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
             </div>
             <div style="border-top:1px solid #29365e;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
-              <div style="font-size:.72rem;color:#dbe0f0">${c.jastipFeeType === "Kurs" ? "" : `Fee jastip: ${catalogFeeText(c)}`}</div>
+              <div style="font-size:.72rem;color:#dbe0f0">${catalogFeeDetail(c)}</div>
               <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
             </div>
           </div>
