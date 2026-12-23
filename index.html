@@ -937,9 +937,9 @@
         eventGrid.innerHTML = events.map(ev => buildShowcaseCardHTML(ev, true)).join("");
       }
 
-      // 2. Section Katalog Produk Per Piece
+      // 2. Section Katalog Produk (semua kecuali Per Kg)
       const schemeGroups = [
-        { key: "Per Piece", title: "📦 Katalog Produk — Per Piece", desc: "Harga barang dan fee jastip ditampilkan terpisah", match: t => isPerPieceScheme(t) && !t.includes("event") }
+        { key: "Katalog Produk", title: "📦 Katalog Produk", desc: "Harga barang dan fee jastip ditampilkan terpisah", match: t => !t.includes("kg") && !t.includes("event") }
       ];
 
       const typedContainer = document.getElementById("showcaseTypedSections");
@@ -950,7 +950,7 @@
         });
 
         const gridContent = groupItems.length === 0
-          ? `<div style="grid-column:1/-1;text-align:center;color:#8894b8;font-size:0.78rem;padding:0.85rem;">Belum ada produk pada kategori ${group.key} untuk filter ini.</div>`
+          ? `<div style="grid-column:1/-1;text-align:center;color:#8894b8;font-size:0.78rem;padding:0.85rem;">Belum ada produk untuk filter ini.</div>`
           : groupItems.slice(0, publicPieceVisible).map(item => buildShowcaseCardHTML(item, false)).join("");
 
         return `
