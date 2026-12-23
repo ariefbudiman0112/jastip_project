@@ -1228,6 +1228,8 @@
           <option value="Percent">Persen (%)</option>
           <option value="Kurs">Fixed Kurs</option>
         </select>
+        <label for="bulkGeminiFee" style="margin:0;color:var(--gold-light);">Default Jastip Fee:</label>
+        <input type="number" id="bulkGeminiFee" min="0" step="any" inputmode="decimal" placeholder="0" oninput="applyBulkGeminiFee()" class="input" style="width:120px;">
       </div>
 
       <div class="table-wrap" style="max-height:55vh;">
@@ -2763,6 +2765,8 @@ function escapeHtml(str) {
           );
 
           syncBulkCountry();
+
+          applyGeminiFeeDefaults();
           renderGeminiPreviewTable();
           document.getElementById("geminiPreviewModal").classList.remove("hidden");
         } catch (err) {
@@ -2841,6 +2845,7 @@ function escapeHtml(str) {
         geminiDraftItems = extractedAllPages;
         await refreshFx();
         syncBulkCountry();
+        applyGeminiFeeDefaults();
         renderGeminiPreviewTable();
         document.getElementById("geminiPreviewModal").classList.remove("hidden");
       } catch (err) {
@@ -2946,6 +2951,23 @@ function escapeHtml(str) {
       const val = document.getElementById("bulkGeminiCountry").value.trim();
       geminiDraftItems.forEach((it) => { it.country = val; it.currency = COUNTRY_CURRENCY[val] || it.currency; });
       renderGeminiPreviewTable();
+    }
+
+    function applyBulkGeminiFee() {
+      const val = document.getElementById("bulkGeminiFee").value;
+      if (val === "") return;
+      geminiDraftItems.forEach((it) => { it.jastipFee = Math.max(0, Number(val) || 0); });
+      renderGeminiPreviewTable();
+    }
+
+    // Hasil extract baru langsung memakai tipe dan fee default yang sedang terisi
+    function applyGeminiFeeDefaults() {
+      const type = document.getElementById("bulkGeminiType").value;
+      const fee = document.getElementById("bulkGeminiFee").value;
+      geminiDraftItems.forEach((it) => {
+        it.jastipFeeType = type;
+        if (fee !== "") it.jastipFee = Math.max(0, Number(fee) || 0);
+      });
     }
 
     function applyBulkGeminiType() {
