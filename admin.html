@@ -598,6 +598,7 @@
         <button id="tab-payments" onclick="switchView('payments')" class="btn-dark">💳 Pembayaran</button>
         <button id="tab-staff" onclick="switchView('staff')" class="btn-dark">👥 Karyawan</button>
         <button id="tab-roles" onclick="switchView('roles')" class="btn-dark">🛡️ Role &amp; Akses</button>
+        <button id="tab-settings" onclick="switchView('settings')" class="btn-dark">⚙️ Setting</button>
         <div style="width:1px;height:18px;background:rgba(255,255,255,0.1);margin:0 0.15rem;"></div>
         <button onclick="adminLogout()" class="btn-red">Logout</button>
       </div>
@@ -629,6 +630,7 @@
         <button id="m-tab-payments" onclick="switchView('payments'); toggleMobileMenu(false)" class="btn-dark" title="Pembayaran"><span>💳</span><span class="menu-text">Pembayaran</span></button>
         <button id="m-tab-staff" onclick="switchView('staff'); toggleMobileMenu(false)" class="btn-dark" title="Karyawan"><span>👥</span><span class="menu-text">Karyawan</span></button>
         <button id="m-tab-roles" onclick="switchView('roles'); toggleMobileMenu(false)" class="btn-dark" title="Role &amp; Akses"><span>🛡️</span><span class="menu-text">Role &amp; Akses</span></button>
+        <button id="m-tab-settings" onclick="switchView('settings'); toggleMobileMenu(false)" class="btn-dark" title="Setting"><span>⚙️</span><span class="menu-text">Setting</span></button>
         <button onclick="adminLogout(); toggleMobileMenu(false)" class="btn-red" title="Logout"><span>🚪</span><span class="menu-text">Logout</span></button>
       </div>
     </div>
@@ -961,19 +963,27 @@
 
       <div class="card space-y">
         <div class="section-header"><div><h3 class="section-title" style="color:#f6e29f;">💳 Konfigurasi Pembayaran</h3><p class="section-sub">Metode pembayaran aktif yang akan ditampilkan kepada customer.</p></div></div>
-        <div id="paymentConfigSummary" class="grid-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem;margin:.75rem 0 1rem;">
+        <div id="paymentConfigSummary" class="grid-3" style="display:none;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem;margin:.75rem 0 1rem;">
           <div class="card" style="padding:1rem;color:#a1a1aa;">Memuat konfigurasi pembayaran...</div>
         </div>
         <form id="paymentConfigForm" class="grid-3" style="align-items:end;">
           <div><label>Nama Merchant QR Pembayaran</label><input id="payMerchantName" class="input" placeholder="Anna Arief Global Jastip"></div>
           <div><label>Upload Gambar QRIS</label><input id="payQrisFile" type="file" accept="image/*" class="input"></div>
-          <div><label>Nama Bank</label><input id="payBankName" class="input" placeholder="BCA / Mandiri / BNI"></div>
+          <h4 style="grid-column:1/-1;color:#f6e29f;border-top:1px solid #3f3f46;padding-top:.8rem;">🇮🇩 Rekening Bank Indonesia</h4>
+          <div><label>Nama Bank</label><input id="payBankName" class="input" list="idBanks" placeholder="BCA / Mandiri / BNI"><datalist id="idBanks"><option value="BCA"><option value="Mandiri"><option value="BNI"><option value="BRI"><option value="BSI"><option value="CIMB Niaga"><option value="Permata"><option value="Danamon"><option value="BTN"><option value="Bank Jago"><option value="SeaBank"></datalist></div>
           <div><label>Nama Pemilik Rekening</label><input id="payAccountName" class="input"></div>
-          <div><label>Nomor Rekening</label><input id="payAccountNumber" class="input"></div>
-          <div><label>IBAN (Opsional)</label><input id="payIban" class="input"></div>
+          <div><label>Nomor Rekening</label><input id="payAccountNumber" class="input" inputmode="numeric"></div>
+          <div style="grid-column:1/-1"><label><input id="payBankEnabled" type="checkbox" checked> Aktifkan Rekening Indonesia</label></div>
+          <h4 style="grid-column:1/-1;color:#f6e29f;border-top:1px solid #3f3f46;padding-top:.8rem;">🌍 Bank IBAN (Internasional)</h4>
+          <div><label>Nama Bank IBAN</label><input id="payIbanBankName" class="input" placeholder="cth: Deutsche Bank"></div>
+          <div><label>Nama Pemilik Akun IBAN</label><input id="payIbanAccountName" class="input"></div>
+          <div><label>Nomor IBAN</label><input id="payIban" class="input" placeholder="DE89 3704 0044 0532 0130 00" autocapitalize="characters"></div>
+          <div><label>Kode SWIFT / BIC (opsional)</label><input id="paySwift" class="input" autocapitalize="characters"></div>
+          <div><label>Negara Bank</label><input id="payIbanCountry" class="input" placeholder="cth: Jerman"></div>
+          <div style="grid-column:1/-1"><label><input id="payIbanEnabled" type="checkbox" checked> Aktifkan IBAN</label></div>
+          <h4 style="grid-column:1/-1;color:#f6e29f;border-top:1px solid #3f3f46;padding-top:.8rem;">⚙️ Lainnya</h4>
           <div><label>Margin Kurs (%)</label><input id="payFxMargin" type="number" min="0" max="20" step="0.1" class="input" placeholder="0"></div>
           <div><label><input id="payQrisEnabled" type="checkbox" checked> Aktifkan QRIS</label></div>
-          <div><label><input id="payBankEnabled" type="checkbox" checked> Aktifkan Transfer Bank</label></div>
           <div><button type="submit" class="btn-gold" style="width:100%;">Simpan Konfigurasi</button></div>
         </form>
         <p style="font-size:.7rem;color:#a1a1aa;">QRIS langsung dari GoPay Merchant tidak otomatis diverifikasi oleh website. Admin memeriksa bukti dan mengubah status pembayaran secara manual.</p>
@@ -1066,18 +1076,24 @@
           </div>
         </form>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin:1rem 0 .65rem;">
-        <button type="button" class="btn-gold" onclick="openAttendanceModal()">＋ Input Absensi Manual</button>
-      </div>
+      <button type="button" id="btnManualAttendance" class="btn-gold" style="width:auto" onclick="openAttendanceModal()">＋ Input Absensi Manual</button>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Nama Karyawan</th><th>Username</th><th>Role</th><th>No. Telepon</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="staffTableBody"></tbody>
         </table>
       </div>
+      <div id="staffPagination" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;"></div>
     </section>
 
         <!-- 8. ROLE & AKSES SECTION -->
+    <section id="view-settings" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div><h3 class="section-title">Harga barang di katalog</h3><p id="priceSettingStatus" class="section-sub">Memuat...</p></div>
+        <button type="button" id="btnTogglePrice" class="btn-gold" onclick="togglePriceSetting()" disabled>...</button>
+      </div>
+    </section>
+
     <section id="view-roles" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;">
       <div class="card">
         <div class="section-header">
@@ -1718,7 +1734,8 @@
         events: "catalog_manage",
         tokens: "tokens_manage",
         staff: "staff_manage",
-        roles: "roles_manage"
+        roles: "roles_manage",
+        settings: "catalog_manage"
       };
 
       let firstAllowed = null;
@@ -1749,7 +1766,8 @@
         events: ["catalog_manage", [() => loadEvents()]],
         tokens: ["tokens_manage", [() => loadTokens()]],
         staff: ["staff_manage", [() => loadStaffAndRoles()]],
-        roles: ["roles_manage", [() => loadStaffAndRoles()]]
+        roles: ["roles_manage", [() => loadStaffAndRoles()]],
+        settings: ["catalog_manage", [() => loadSettings()]]
       }[name];
       if (!config || !currentUser || !(currentUser.permissions || []).includes(config[0])) return Promise.resolve();
       if (Date.now() - (viewLoadedAt[name] || 0) < 120000) return viewLoadedAt[name + "Job"] || Promise.resolve();
@@ -1763,8 +1781,34 @@
     // =========================================================================
     // 2. NAVIGATION & MOBILE DRAWER
     // =========================================================================
+    let priceHidden = false;
+    function renderPriceSetting() {
+      document.getElementById("priceSettingStatus").textContent = priceHidden ? "Harga barang sedang disembunyikan dari customer." : "Harga barang sedang ditampilkan ke customer.";
+      const btn = document.getElementById("btnTogglePrice");
+      btn.textContent = priceHidden ? "👁 Tampilkan harga" : "🙈 Sembunyikan harga";
+      btn.disabled = false;
+    }
+    async function loadSettings() {
+      const res = await apiCall("adminGetSettings");
+      if (res.status !== "success") {
+        document.getElementById("priceSettingStatus").textContent = res.message || "Gagal memuat setting.";
+        return;
+      }
+      priceHidden = res.hideItemPrice;
+      renderPriceSetting();
+    }
+    async function togglePriceSetting() {
+      document.getElementById("btnTogglePrice").disabled = true;
+      try {
+        const res = await apiCall("adminSaveSettings", { hideItemPrice: !priceHidden });
+        if (res.status === "success") priceHidden = res.hideItemPrice;
+        else alert(res.message || "Gagal menyimpan setting.");
+      } catch (err) { alert("Gagal menyimpan: " + err.message); }
+      renderPriceSetting();
+    }
+
     function switchView(viewName) {
-      const views = ["dashboard", "orders", "catalog", "events", "tokens", "payments", "staff", "roles"];
+      const views = ["dashboard", "orders", "catalog", "events", "tokens", "payments", "staff", "roles", "settings"];
       views.forEach((v) => {
         const sec = document.getElementById("view-" + v);
         const tab = document.getElementById("tab-" + v);
@@ -3696,6 +3740,25 @@ function escapeHtml(str) {
     function paymentConfigEnabled(value) {
       return !(value === false || String(value).toLowerCase() === "false" || String(value) === "0");
     }
+    // Data IBAN lama memakai nama bank/pemilik rekening Indonesia; dipakai sampai disimpan ulang
+    function ibanConfig(c) {
+      return { enabled: paymentConfigEnabled(c.ibanEnabled ?? c.bankEnabled), bank: c.ibanBankName ?? c.bankName, name: c.ibanAccountName ?? c.accountName, iban: c.iban || "", swift: c.swift || "", country: c.ibanCountry || "" };
+    }
+    function formatIban(v) { return String(v || "").replace(/\s/g, "").replace(/(.{4})(?=.)/g, "$1 "); }
+    function validIban(v) {
+      if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)) return false;
+      let rest = 0;
+      for (const ch of v.slice(4) + v.slice(0, 4)) rest = Number(String(rest) + parseInt(ch, 36)) % 97;
+      return rest === 1;
+    }
+    async function openPaymentConfigView() {
+      const body = document.getElementById("paymentConfigViewBody");
+      body.textContent = "Memuat...";
+      openAdminFormModal("paymentConfigViewModal");
+      await loadPaymentConfig();
+      body.innerHTML = document.getElementById("paymentConfigSummary").innerHTML
+        + `<p style="grid-column:1/-1;color:#a1a1aa;font-size:.82rem;">Margin kurs: ${Number(document.getElementById("payFxMargin").value) || 0}%</p>`;
+    }
     function renderPaymentConfigSummary(c = {}) {
       const mount = document.getElementById("paymentConfigSummary");
       if (!mount) return;
@@ -3703,7 +3766,8 @@ function escapeHtml(str) {
       const bankOn = paymentConfigEnabled(c.bankEnabled);
       const hasQris = qrisOn && Boolean(c.qrisImageUrl);
       const hasBank = bankOn && Boolean(c.bankName || c.accountNumber);
-      const hasIban = bankOn && Boolean(c.iban);
+      const ib = ibanConfig(c);
+      const hasIban = ib.enabled && Boolean(ib.iban);
       const esc = value => (typeof escapeHtml === "function"
         ? escapeHtml(String(value ?? ""))
         : String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])));
@@ -3718,10 +3782,11 @@ function escapeHtml(str) {
       const bankBody = hasBank
         ? `<div style="font-size:.82rem;line-height:1.8;"><div>Bank: <strong>${esc(c.bankName || "-")}</strong></div><div>Nama rekening: <strong>${esc(c.accountName || "-")}</strong></div><div>Nomor rekening: <strong>${esc(c.accountNumber || "-")}</strong></div></div>`
         : `<p style="font-size:.8rem;color:#a1a1aa;">${bankOn ? "Detail rekening belum lengkap." : "Transfer bank dinonaktifkan."}</p>`;
+      const line = (label, value) => `<div>${label}: <strong style="overflow-wrap:anywhere;">${esc(value || "-")}</strong></div>`;
       const ibanBody = hasIban
-        ? `<div style="font-size:.82rem;line-height:1.8;"><div>IBAN: <strong style="overflow-wrap:anywhere;">${esc(c.iban)}</strong></div><div>Bank: <strong>${esc(c.bankName || "-")}</strong></div><div>Nama pemilik: <strong>${esc(c.accountName || "-")}</strong></div></div>`
-        : `<p style="font-size:.8rem;color:#a1a1aa;">IBAN belum diisi.</p>`;
-      mount.innerHTML = card("QR Pembayaran",hasQris,qrisBody) + card("Transfer Bank",hasBank,bankBody) + card("IBAN",hasIban,ibanBody);
+        ? `<div style="font-size:.82rem;line-height:1.8;">${line("Bank", ib.bank)}${line("Nama pemilik", ib.name)}${line("IBAN", formatIban(ib.iban))}${line("SWIFT/BIC", ib.swift)}${line("Negara", ib.country)}</div>`
+        : `<p style="font-size:.8rem;color:#a1a1aa;">${ib.enabled ? "IBAN belum diisi." : "IBAN dinonaktifkan."}</p>`;
+      mount.innerHTML = card("QR Pembayaran",hasQris,qrisBody) + card("Rekening Indonesia",hasBank,bankBody) + card("Bank IBAN",hasIban,ibanBody);
     }
 
     async function loadPaymentConfig() {
@@ -3734,7 +3799,13 @@ function escapeHtml(str) {
       document.getElementById("payBankName") && (document.getElementById("payBankName").value = c.bankName || "");
       document.getElementById("payAccountName") && (document.getElementById("payAccountName").value = c.accountName || "");
       document.getElementById("payAccountNumber") && (document.getElementById("payAccountNumber").value = c.accountNumber || "");
-      document.getElementById("payIban") && (document.getElementById("payIban").value = c.iban || "");
+      const ib = ibanConfig(c);
+      document.getElementById("payIban").value = formatIban(ib.iban);
+      document.getElementById("payIbanBankName").value = ib.bank || "";
+      document.getElementById("payIbanAccountName").value = ib.name || "";
+      document.getElementById("paySwift").value = ib.swift;
+      document.getElementById("payIbanCountry").value = ib.country;
+      document.getElementById("payIbanEnabled").checked = ib.enabled;
       const fxInput = document.getElementById("payFxMargin");
       if (fxInput) fxInput.value = c.fxMargin || 0;
       const qrisToggle = document.getElementById("payQrisEnabled");
@@ -3748,7 +3819,17 @@ function escapeHtml(str) {
     document.getElementById("paymentConfigForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const file = document.getElementById("payQrisFile").files[0];
-      const config = { fxMargin: String(Number(document.getElementById("payFxMargin").value) || 0), merchantName: document.getElementById("payMerchantName").value.trim(), bankName: document.getElementById("payBankName").value.trim(), accountName: document.getElementById("payAccountName").value.trim(), accountNumber: document.getElementById("payAccountNumber").value.trim(), iban: document.getElementById("payIban").value.trim(), qrisEnabled: String(document.getElementById("payQrisEnabled").checked), bankEnabled: String(document.getElementById("payBankEnabled").checked) };
+      const val = id => document.getElementById(id).value.trim();
+      const config = { fxMargin: String(Number(val("payFxMargin")) || 0), merchantName: val("payMerchantName"),
+        bankName: val("payBankName"), accountName: val("payAccountName"), accountNumber: val("payAccountNumber").replace(/[\s.-]/g, ""),
+        ibanBankName: val("payIbanBankName"), ibanAccountName: val("payIbanAccountName"), iban: val("payIban").replace(/\s/g, "").toUpperCase(),
+        swift: val("paySwift").replace(/\s/g, "").toUpperCase(), ibanCountry: val("payIbanCountry"),
+        qrisEnabled: String(document.getElementById("payQrisEnabled").checked), bankEnabled: String(document.getElementById("payBankEnabled").checked), ibanEnabled: String(document.getElementById("payIbanEnabled").checked) };
+      if (config.accountNumber && !/^\d{5,20}$/.test(config.accountNumber)) return alert("Nomor rekening harus 5-20 digit angka.");
+      if (config.accountNumber && !(config.bankName && config.accountName)) return alert("Lengkapi nama bank dan nama pemilik rekening Indonesia.");
+      if (config.iban && !validIban(config.iban)) return alert("Nomor IBAN tidak valid. Periksa kembali.");
+      if (config.iban && !(config.ibanBankName && config.ibanAccountName)) return alert("Lengkapi nama bank dan nama pemilik akun IBAN.");
+      if (config.swift && !/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(config.swift)) return alert("Kode SWIFT/BIC harus 8 atau 11 karakter.");
       let qrisImageBase64 = "";
       if (file) qrisImageBase64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
       const res = await apiCall("savePaymentConfig", { config, qrisImageBase64 });
@@ -3899,6 +3980,9 @@ function escapeHtml(str) {
 
     // ==================== MANAJEMEN KARYAWAN (STAFF) ====================
 let staffList = [];
+let staffPage = 1;
+const staffPageSize = 10;
+function goToStaffPage(page) { staffPage = page; renderStaffTable(); }
 let availableRoles = [];
 
 // Helper memisahkan kode negara (+62) dan nomor telepon
@@ -3991,12 +4075,20 @@ function pickStaffPhoto(input) {
 function renderStaffTable() {
   const tbody = document.getElementById("staffTableBody");
   if (!tbody) return;
+  const pager = document.getElementById("staffPagination");
+  const total = Array.isArray(staffList) ? staffList.length : 0;
+  const totalPages = Math.max(1, Math.ceil(total / staffPageSize));
+  staffPage = Math.min(Math.max(1, staffPage), totalPages);
+  if (pager) {
+    const button = (label, page, disabled, active) => `<button type="button" class="${active ? "btn-gold" : "btn-dark"}" style="width:auto;padding:.32rem .65rem;font-size:.74rem;" onclick="goToStaffPage(${page})" ${disabled ? "disabled" : ""}>${label}</button>`;
+    pager.innerHTML = total ? `<span style="font-size:.78rem;color:#a1a1aa;">Halaman ${staffPage} dari ${totalPages} • ${total} karyawan</span><div style="display:flex;gap:.35rem;flex-wrap:wrap;">${button("← Prev", staffPage - 1, staffPage === 1)}${Array.from({ length: totalPages }, (_, i) => button(i + 1, i + 1, false, i + 1 === staffPage)).join("")}${button("Next →", staffPage + 1, staffPage === totalPages)}</div>` : "";
+  }
   if (!Array.isArray(staffList) || !staffList.length) {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#71717a;padding:1rem;">Belum ada data karyawan.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = staffList.map(u => {
+  tbody.innerHTML = staffList.slice((staffPage - 1) * staffPageSize, staffPage * staffPageSize).map(u => {
     const isActive = String(u.status || "Active").toLowerCase() === "active";
     const statusBadge = isActive
       ? `<span class="badge badge-fin">Active</span>`
@@ -4438,6 +4530,7 @@ async function deleteStaff(rowIndex, staffName) {
       const sectionHead=section?.querySelector('.section-header');
       if(sectionHead) sectionHead.append(trigger); else host.insertBefore(trigger,form);
       form.addEventListener('submit',()=>{ /* submit handlers close on successful save below */ });
+      (window.__modalTriggers ||= {})[modalId]=trigger;
       return {modal,trigger};
     }
     function enhanceAdminForms() {
@@ -4452,6 +4545,16 @@ async function deleteStaff(rowIndex, staffName) {
       buildAdminFormModal('staffForm','staffFormModal','Tambah / Edit Karyawan','＋ Tambah Karyawan');
       buildAdminFormModal('roleForm','roleFormModal','Tambah / Edit Role & Akses','＋ Tambah Role');
       buildAdminFormModal('paymentConfigForm','paymentConfigFormModal','Edit Konfigurasi Pembayaran','＋ Edit Konfigurasi Pembayaran');
+      // Tombol berdampingan: View di sebelah Edit Konfigurasi, Absensi Manual di sebelah Tambah Karyawan
+      const pairButton=(formModalId, extra)=>{ const trigger=window.__modalTriggers?.[formModalId]; if(!trigger||!extra) return; const row=document.createElement('div'); row.style.cssText='display:flex;gap:.5rem;flex-wrap:wrap;align-items:center'; trigger.before(row); row.append(trigger,extra); };
+      const viewModal=document.createElement('div'); viewModal.id='paymentConfigViewModal'; viewModal.className='modal-backdrop hidden';
+      viewModal.style.cssText='position:fixed;inset:0;z-index:10020;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto';
+      viewModal.innerHTML='<div class="card" role="dialog" aria-modal="true" aria-label="Konfigurasi Pembayaran" style="width:min(850px,100%);max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem"><h3>Konfigurasi Pembayaran</h3><button type="button" class="btn-dark">Tutup ✕</button></div><div id="paymentConfigViewBody" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem"></div></div>';
+      viewModal.addEventListener('click',e=>{if(e.target===viewModal||e.target.closest('button'))closeAdminFormModal('paymentConfigViewModal')});
+      document.body.append(viewModal);
+      const viewButton=document.createElement('button'); viewButton.type='button'; viewButton.className='btn-dark'; viewButton.textContent='👁 View Konfigurasi'; viewButton.onclick=openPaymentConfigView;
+      pairButton('paymentConfigFormModal', viewButton);
+      pairButton('staffFormModal', document.getElementById('btnManualAttendance'));
       const qrisFile=document.getElementById('payQrisFile');
       if(qrisFile && !document.getElementById('payQrisPreview')) { const img=document.createElement('img'); img.id='payQrisPreview'; img.alt='QR Pembayaran'; img.className='hidden'; img.style.cssText='max-width:220px;max-height:220px;object-fit:contain;border:1px solid #52525b;border-radius:.7rem;padding:.35rem;margin-top:.5rem;background:white'; qrisFile.parentElement.appendChild(img); }
       qrisFile?.addEventListener('change',()=>{const f=qrisFile.files?.[0];const img=document.getElementById('payQrisPreview');if(f&&img){img.src=URL.createObjectURL(f);img.classList.remove('hidden');}});
