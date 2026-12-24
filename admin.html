@@ -10,7 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- PDF.js untuk Ekstraksi & Render Halaman PDF Katalog -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 
   <style>
     :root {
@@ -489,23 +488,7 @@
     }
   </style>
   <!-- Chart.js & PDF.js untuk Grafik dan Ekstraksi PDF -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script>
-  (function() {
-    var cdnHost = "cdnjs.cloudflare.com";
-    var basePath = "/ajax/libs/pdf.js/3.11.174/";
-    var s = document.createElement("script");
-    s.src = "https://" + cdnHost + basePath + "pdf.min.js";
-    s.onload = function() {
-      if (window.pdfjsLib) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://" + cdnHost + basePath + "pdf.worker.min.js";
-        window["pdfjs-dist/build/pdf"] = window.pdfjsLib;
-      }
-    };
-    document.head.appendChild(s);
-  })();
-</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 
 </head>
 <body>
@@ -916,7 +899,8 @@
           <div><label for="tPassword">Password awal (min. 8 karakter) *</label><input type="password" id="tPassword" required minlength="8" class="input" autocomplete="new-password"></div>
           <div class="wide"><label for="tWa">No. WhatsApp *</label><div class="cust-phone"><select id="tExt" class="input"><option value="+62">Indonesia (+62)</option><option value="+60">Malaysia (+60)</option><option value="+65">Singapura (+65)</option><option value="+81">Jepang (+81)</option><option value="+82">Korea Selatan (+82)</option><option value="+66">Thailand (+66)</option><option value="+84">Vietnam (+84)</option><option value="+63">Filipina (+63)</option><option value="+86">China (+86)</option><option value="+852">Hong Kong (+852)</option><option value="+886">Taiwan (+886)</option><option value="+91">India (+91)</option><option value="+61">Australia (+61)</option><option value="+64">Selandia Baru (+64)</option><option value="+1">Amerika Serikat / Kanada (+1)</option><option value="+44">Inggris (+44)</option><option value="+49">Jerman (+49)</option><option value="+33">Prancis (+33)</option><option value="+39">Italia (+39)</option><option value="+34">Spanyol (+34)</option><option value="+31">Belanda (+31)</option><option value="+90">Turki (+90)</option><option value="+966">Arab Saudi (+966)</option><option value="+971">Uni Emirat Arab (+971)</option><option value="+55">Brasil (+55)</option></select><input type="tel" id="tWa" required placeholder="Contoh: 0897477573" class="input"></div></div>
           <div><label for="tJastipType">Jenis jastip *</label><select id="tJastipType" class="input"><option value="Per Piece">Per Piece</option><option value="Per Kg">Per Kg (biaya per kg)</option></select></div>
-          <div id="tKgFeeBox" class="hidden"><label for="tKgFee">Fee per kg (EUR) *</label><input type="number" id="tKgFee" min="0.01" step="0.01" class="input" placeholder="Biaya per kg"></div>
+          <div><label for="tCurrency">Mata uang *</label><select id="tCurrency" class="input" required></select></div>
+          <div id="tKgFeeBox" class="hidden"><label for="tKgFee" id="tKgFeeLabel">Fee per kg (IDR) *</label><input type="number" id="tKgFee" min="0.01" step="0.01" class="input" placeholder="Biaya per kg"></div>
           <div><label for="tCountry">Negara jastip</label><select id="tCountry" class="input"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select></div>
           <div class="wide"><label for="tAddress">Alamat pengiriman *</label><textarea id="tAddress" required rows="3" class="input" placeholder="Alamat lengkap"></textarea></div>
           <p class="wide" style="color:#a1a1aa;font-size:.8rem;">Per Piece mengikuti fee produk katalog. Per Kg memakai biaya per kg yang diisi admin.</p>
@@ -943,7 +927,11 @@
         </form>
         <p style="font-size:.7rem;color:#a1a1aa;">QRIS langsung dari GoPay Merchant tidak otomatis diverifikasi oleh website. Admin memeriksa bukti dan mengubah status pembayaran secara manual.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem"><strong>Daftar Transaksi & Bukti Pembayaran</strong><button type="button" class="btn-dark" onclick="loadAdminTransactions()">↻ Muat Transaksi</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Transaksi</th><th>Customer</th><th>Order</th><th>Nominal</th><th>Metode</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminTransactionsBody"><tr><td colspan="8">Klik Muat Transaksi.</td></tr></tbody></table></div>
+        <div style="display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:.6rem 0">
+          <input type="search" id="txSearch" class="input" style="flex:1;min-width:220px" placeholder="Cari ID transaksi, customer, order, metode, status, tanggal..." oninput="txCurrentPage=1;renderAdminTransactions()">
+          <button type="button" class="btn-gold" id="txPrintBtn" style="width:auto" onclick="printSelectedReceipts()" disabled>🖨️ Print Receipt (0)</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="txCheckAll" title="Pilih semua hasil pencarian" aria-label="Pilih semua" onchange="toggleAllTx(this.checked)"></th><th>Transaksi</th><th>Customer</th><th>Order</th><th>Nominal</th><th>Metode</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminTransactionsBody"><tr><td colspan="9">Klik Muat Transaksi.</td></tr></tbody></table></div>
         <div id="customerDetailModal" class="modal-backdrop hidden" style="position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:1rem"><div class="card" style="width:min(850px,100%);max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Detail Customer</h3><button class="btn-dark" onclick="document.getElementById('customerDetailModal').classList.add('hidden')">Tutup ✕</button></div><div id="customerDetailContent"></div></div></div>
       </div>
 
@@ -974,7 +962,10 @@
               <th>Detail Customer</th>
               <th>Negara &amp; Skema Jastip</th>
               <th>Jml Request</th>
+              <th>Total Pesanan</th>
+              <th>Harus Dibayar</th>
               <th>Sudah Dibayar</th>
+              <th>Belum Dibayar</th>
               <th>Status Customer</th>
               <th>Aksi</th>
             </tr>
@@ -1162,6 +1153,12 @@
           </div>
         </div>
         <div class="grid-3">
+          <div><label for="catStart">Tanggal mulai (manual)</label><input type="date" id="catStart" class="input"></div>
+          <div><label for="catEnd">Tanggal berakhir (manual)</label><input type="date" id="catEnd" class="input"></div>
+          <p style="font-size:.74rem;color:#a1a1aa;align-self:end">Kosongkan keduanya agar mengikuti tanggal event.</p>
+        </div>
+        
+        <div class="grid-3">
           <div>
             <label>Mata Uang</label>
             <select id="catCurrency" class="input">
@@ -1228,6 +1225,8 @@
           <option value="Percent">Persen (%)</option>
           <option value="Kurs">Fixed Kurs</option>
         </select>
+        <label for="bulkStart" style="margin:0;color:var(--gold-light);">Mulai (manual):</label><input type="date" id="bulkStart" class="input" style="width:auto;">
+        <label for="bulkEnd" style="margin:0;color:var(--gold-light);">Berakhir:</label><input type="date" id="bulkEnd" class="input" style="width:auto;">
         <label for="bulkGeminiFee" style="margin:0;color:var(--gold-light);">Default Jastip Fee:</label>
         <input type="number" id="bulkGeminiFee" min="0" step="any" inputmode="decimal" placeholder="0" oninput="applyBulkGeminiFee()" class="input" style="width:120px;">
       </div>
@@ -1300,6 +1299,12 @@
             <input type="text" id="editCatEvent" placeholder="Nama Event / Trip" class="input">
           </div>
         </div>
+        <div class="grid-3">
+          <div><label for="editCatStart">Tanggal mulai (manual)</label><input type="date" id="editCatStart" class="input"></div>
+          <div><label for="editCatEnd">Tanggal berakhir (manual)</label><input type="date" id="editCatEnd" class="input"></div>
+          <p style="font-size:.74rem;color:#a1a1aa;align-self:end">Kosongkan keduanya agar mengikuti tanggal event.</p>
+        </div>
+        
 
         <div class="grid-3">
           <div>
@@ -1527,7 +1532,18 @@
       refreshFx().then(() => updateFxInfo(prefix));
     }
 
-    async function apiCall(action, payload = {}, timeoutMs = 25000) {
+    const pendingReads = new Map();
+    function apiCall(action, payload = {}, timeoutMs = 25000) {
+      if (!/^(adminGet|get)/.test(action)) { pendingReads.clear(); return sendApi(action, payload, timeoutMs); }
+      const key = action + sessionToken + JSON.stringify(payload);
+      if (!pendingReads.has(key)) {
+        const job = sendApi(action, payload, timeoutMs).finally(() => { if (pendingReads.get(key) === job) pendingReads.delete(key); });
+        pendingReads.set(key, job);
+      }
+      return pendingReads.get(key);
+    }
+
+    async function sendApi(action, payload, timeoutMs) {
       if (!API_URL || API_URL.includes("YOUR_DEPLOYED_WEB_APP_ID")) {
         throw new Error("API_URL Web App Apps Script belum diisi.");
       }
@@ -1666,24 +1682,37 @@
       });
 
       const defaultView = perms.includes("dashboard") ? "dashboard" : (firstAllowed || "orders");
+      Object.keys(viewLoadedAt).forEach((k) => delete viewLoadedAt[k]);
       switchView(defaultView);
       loadMyAttendance();
+      // Data order lengkap dipakai grafik dashboard; halaman lain dimuat saat dibuka
+      if (defaultView === "dashboard" && perms.includes("orders_view")) loadView("dashboard").then(() => loadView("orders"));
+    }
 
-      // Halaman pertama dimuat lebih dulu, data lain menyusul di belakang
-      const safe = (fn) => Promise.resolve().then(fn).catch((err) => console.error(err));
-      const first = safe(perms.includes("dashboard") ? loadDashboardData : (perms.includes("orders_view") ? loadOrders : () => {}));
-      first.then(() => {
-        if (perms.includes("orders_view")) safe(loadOrders);
-        if (perms.includes("catalog_manage")) { safe(loadCatalog); safe(loadEvents); }
-        if (perms.includes("tokens_manage")) safe(loadTokens);
-        if (perms.includes("staff_manage") || perms.includes("roles_manage")) safe(loadStaffAndRoles);
-      });
+    // Muat data sebuah halaman saat dibuka; dipakai ulang selama 2 menit
+    const viewLoadedAt = {};
+    function loadView(name) {
+      const config = {
+        dashboard: ["dashboard", [() => loadDashboardData()]],
+        orders: ["orders_view", [() => loadOrders()]],
+        catalog: ["catalog_manage", [() => loadCatalog(), () => loadEvents()]],
+        events: ["catalog_manage", [() => loadEvents()]],
+        tokens: ["tokens_manage", [() => loadTokens()]],
+        staff: ["staff_manage", [() => loadStaffAndRoles()]],
+        roles: ["roles_manage", [() => loadStaffAndRoles()]]
+      }[name];
+      if (!config || !currentUser || !(currentUser.permissions || []).includes(config[0])) return Promise.resolve();
+      if (Date.now() - (viewLoadedAt[name] || 0) < 120000) return viewLoadedAt[name + "Job"] || Promise.resolve();
+      viewLoadedAt[name] = Date.now();
+      const job = Promise.all(config[1].map((fn) => Promise.resolve().then(fn)))
+        .catch((err) => { delete viewLoadedAt[name]; console.error(err); });
+      viewLoadedAt[name + "Job"] = job;
+      return job;
     }
 
     // =========================================================================
     // 2. NAVIGATION & MOBILE DRAWER
     // =========================================================================
-    const lazyViewLoaded = new Set();
     function switchView(viewName) {
       const views = ["dashboard", "orders", "catalog", "events", "tokens", "payments", "staff", "roles"];
       views.forEach((v) => {
@@ -1694,6 +1723,8 @@
         if (tab) tab.classList.toggle("btn-active", v === viewName);
         if (mTab) mTab.classList.toggle("btn-active", v === viewName);
       });
+      loadView(viewName);
+      if (viewName === "dashboard") renderDashboardCharts();
     }
 
     function toggleMobileMenu(forceState) {
@@ -1772,7 +1803,7 @@
     }
 
     function renderDashboardCharts() {
-      if (typeof Chart === "undefined") return;
+      if (typeof Chart === "undefined" || document.getElementById("view-dashboard")?.classList.contains("hidden")) return;
 
       const modeOrders = document.getElementById("periodOrders")?.value || "month";
       const modeProfit = document.getElementById("periodProfit")?.value || "month";
@@ -2203,6 +2234,15 @@
         btnShip.textContent = "Edit";
         btnShip.onclick = () => openShipModal(o.rowIndex);
 
+        if (o.isManual && ["Requesting", "Approved"].includes(o.status) && (currentUser?.permissions || []).includes("orders_edit")) {
+          const btnFee = document.createElement("button");
+          btnFee.type = "button";
+          btnFee.className = "btn-dark";
+          btnFee.title = "Atur fee / tarif khusus request manual";
+          btnFee.textContent = "Tarif";
+          btnFee.onclick = () => openFeeModal(o.rowIndex);
+          tdAct.appendChild(btnFee);
+        }
         tdAct.appendChild(btnShip);
         tdAct.appendChild(btnDel);
         tr.appendChild(tdAct);
@@ -2212,6 +2252,64 @@
       let pager = document.getElementById("ordersPagination");
       if (!pager) { pager = document.createElement("div"); pager.id = "ordersPagination"; pager.style.cssText = "display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:.75rem"; tbody.closest(".table-wrap").after(pager); }
       pager.innerHTML = `<span style="font-size:.75rem;color:#a1a1aa">Halaman ${ordersCurrentPage}/${totalPages} • ${filtered.length} orders</span><button class="btn-dark" ${ordersCurrentPage===1?"disabled":""} onclick="ordersCurrentPage--;renderOrdersTable()">Prev</button><button class="btn-dark" ${ordersCurrentPage===totalPages?"disabled":""} onclick="ordersCurrentPage++;renderOrdersTable()">Next</button>`;
+    }
+
+    // ===== Tarif khusus untuk request manual =====
+    let feeOrder = null;
+    const feeField = (id) => document.getElementById(id);
+
+    function openFeeModal(rowIndex) {
+      const o = allOrders.find((x) => Number(x.rowIndex) === Number(rowIndex));
+      if (!o) return;
+      feeOrder = o;
+      const kg = /kg/i.test(o.jastipType);
+      const mode = /kurs/i.test(o.jastipType) ? "kurs" : /percent|persen/i.test(o.jastipType) ? "percent" : "fixed";
+      const select = feeField("feeCurrency");
+      select.innerHTML = "";
+      CURRENCIES.forEach((code) => select.add(new Option(code, code)));
+      setCountry_(select, fxCode(o.currency));
+      feeField("feeTitle").textContent = `Tarif ${o.orderId}: ${o.itemName}`;
+      feeField("feePrice").value = o.itemPrice || "";
+      feeField("feeMode").value = mode;
+      feeField("feeValue").value = mode === "kurs" ? o.fxRate || "" : o.flatFee || "";
+      feeField("feeKgHidden").classList.toggle("hidden", kg);
+      feeField("feeModal").classList.remove("hidden");
+      updateFeePreview();
+      refreshFx().then(updateFeePreview);
+    }
+
+    function updateFeePreview() {
+      if (!feeOrder) return;
+      const kg = /kg/i.test(feeOrder.jastipType);
+      const mode = kg ? "kg" : feeField("feeMode").value;
+      const cur = feeField("feeCurrency").value;
+      const price = kg ? 0 : Number(feeField("feePrice").value) || 0;
+      const value = Number(feeField("feeValue").value) || 0;
+      const qty = Number(feeOrder.qty) || 1;
+      feeField("feeValueLabel").textContent = { kg: `Biaya per kg (${cur})`, fixed: `Fee per item (${cur})`, percent: "Fee (%)", kurs: `Kurs khusus (Rp per 1 ${cur})` }[mode];
+      let text;
+      if (mode === "kurs") {
+        text = cur === "IDR" ? "Fixed Kurs hanya untuk mata uang asing." : `Total: ${fxRaw(price * qty, cur)} × Rp ${value.toLocaleString("id-ID")} = ${fxRaw(price * qty * value, "IDR")}`;
+      } else {
+        const total = mode === "kg" ? value * qty : mode === "percent" ? price * qty * (1 + value / 100) : (price + value) * qty;
+        text = `Total (qty ${qty}): ${fxFmt(total, cur)}`;
+      }
+      feeField("feePreview").textContent = text;
+    }
+
+    async function saveOrderFee(event) {
+      event.preventDefault();
+      const btn = feeField("feeSave");
+      btn.disabled = true;
+      try {
+        const res = await apiCall("adminSetOrderFee", { rowIndex: feeOrder.rowIndex, orderId: feeOrder.orderId, feeMode: feeField("feeMode").value,
+          currency: feeField("feeCurrency").value, itemPrice: Number(feeField("feePrice").value) || 0, feeValue: Number(feeField("feeValue").value) || 0 });
+        if (res.status === "success") {
+          feeField("feeModal").classList.add("hidden");
+          await loadOrders();
+        } else alert(res.message || "Gagal menyimpan tarif.");
+      } catch (err) { alert("Gagal menyimpan tarif: " + err.message); }
+      btn.disabled = false;
     }
 
     function openShipModal(rowIndex) {
@@ -2254,6 +2352,27 @@
       btn.disabled = false;
       btn.textContent = "Simpan pengiriman";
     }
+
+    function updateKgLabels() {
+      const add = document.getElementById("tCurrency")?.value || "IDR";
+      const edit = document.getElementById("ecCurrency")?.value || "IDR";
+      const a = document.getElementById("tKgFeeLabel"), b = document.getElementById("ecKgFeeLabel");
+      if (a) a.textContent = `Fee per kg (${add}) *`;
+      if (b) b.textContent = `Jastip fee khusus customer (${edit} per kg)`;
+    }
+    function fillCurrencySelect(select, value) {
+      select.innerHTML = "";
+      CURRENCIES.forEach(code => select.add(new Option(code, code)));
+      select.value = CURRENCIES.includes(value) ? value : "IDR";
+    }
+    (() => {
+      const currency = document.getElementById("tCurrency"), country = document.getElementById("tCountry");
+      fillCurrencySelect(currency, "IDR");
+      currency.addEventListener("change", updateKgLabels);
+      // Mata uang mengikuti negara, admin tetap bisa menggantinya
+      country?.addEventListener("change", () => { currency.value = COUNTRY_CURRENCY[country.value] || "IDR"; updateKgLabels(); });
+      updateKgLabels();
+    })();
 
     function toggleKgFee() {
       const kg = document.getElementById("tJastipType").value === "Per Kg";
@@ -2324,6 +2443,13 @@ async function loadCatalog() {
   }
 }
 
+function catalogPeriodHtml(item) {
+  if (item.availability === "unset") return '<div style="font-size:.72rem;color:#f87171;">⚠️ Tanggal belum diisi (tidak tampil)</div>';
+  const [text, color] = { open: ["Tersedia", "#6ee7b7"], upcoming: ["Belum mulai", "#fbbf24"], ended: ["Berakhir", "#f87171"], closed: ["Event ditutup", "#f87171"] }[item.availability] || ["", ""];
+  if (!text) return "";
+  return `<div style="font-size:.72rem;color:${color};">${text}: ${escapeHtml(item.periodStart)} s/d ${escapeHtml(item.periodEnd)} (${item.periodSource === "manual" ? "manual" : "event"})</div>`;
+}
+
 function populateCatalogCountryFilter(items) {
   const select = document.getElementById("catCountryFilter");
   if (!select) return;
@@ -2391,6 +2517,7 @@ function renderCatalogTable(resetPage = false) {
         <td>
           <div style="color:#f6e29f;font-weight:600;">${escapeHtml(item.country || "Indonesia")}</div>
           <div style="font-size:0.72rem;color:#94a3b8;">${escapeHtml(item.eventName || "-")}</div>
+          ${catalogPeriodHtml(item)}
         </td>
         <td>${String(item.jastipFeeType).toLowerCase() === "percent" ? "Persen" : item.jastipFeeType === "Kurs" ? "Fixed Kurs" : "Fixed"}</td>
         <td style="font-weight:700;color:#6ee7b7;">
@@ -2485,6 +2612,8 @@ function openEditCatalogModal(rowIndex) {
   document.getElementById("editCatName").value = item.itemName || "";
   setCountry_(document.getElementById("editCatCountry"), item.country || "Indonesia");
   document.getElementById("editCatEvent").value = item.eventName || "-";
+  document.getElementById("editCatStart").value = item.endDate ? item.startDate : "";
+  document.getElementById("editCatEnd").value = item.endDate || "";
   setCountry_(document.getElementById("editCatCurrency"), fxCode(item.currency));
   document.getElementById("editCatPrice").value = item.price || 0;
   document.getElementById("editCatFeeType").value = item.jastipFeeType || "Fixed";
@@ -2533,6 +2662,8 @@ async function submitEditCatalog(e) {
       itemName: document.getElementById("editCatName").value.trim(),
       country: document.getElementById("editCatCountry").value.trim() || "Indonesia",
       eventName: document.getElementById("editCatEvent").value.trim() || "-",
+      startDate: document.getElementById("editCatStart").value,
+      endDate: document.getElementById("editCatEnd").value,
       currency: document.getElementById("editCatCurrency").value,
       price: Number(document.getElementById("editCatPrice").value) || 0,
       jastipFeeType: document.getElementById("editCatFeeType").value,
@@ -2649,11 +2780,13 @@ function escapeHtml(str) {
           price: Number(document.getElementById("catPrice").value) || 0,
           jastipFeeType: document.getElementById("catFeeType").value,
           jastipFee: Number(document.getElementById("catFee").value) || 0,
-          startDate: new Date().toISOString().slice(0, 10),
+          startDate: document.getElementById("catStart").value,
+          endDate: document.getElementById("catEnd").value,
           imageBase64: document.getElementById("catImageBase64").value
         }, 30000);
 
         if (res.status === "success") {
+          document.getElementById("catStart").value = document.getElementById("catEnd").value = "";
           closeCatalogModal();
           loadCatalog();
         } else {
@@ -2780,14 +2913,26 @@ function escapeHtml(str) {
     }
 
     // 2. EXTRACT PDF + CROP GAMBAR PRODUK, HARGA, DAN NAMA PRODUK
+    let pdfJsPromise = null;
+    function loadPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve();
+      const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+      pdfJsPromise = pdfJsPromise || new Promise((resolve, reject) => {
+        const tag = document.createElement("script");
+        tag.src = base + "pdf.min.js";
+        tag.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.js"; resolve(); };
+        tag.onerror = () => { pdfJsPromise = null; tag.remove(); reject(new Error("pdf.js")); };
+        document.head.appendChild(tag);
+      });
+      return pdfJsPromise;
+    }
+
     async function handlePdfCatalogUpload(e) {
       const file = e.target.files.item(0);
       if (!file) return;
 
-      if (typeof pdfjsLib === "undefined") {
-        alert("Library PDF.js sedang dimuat. Silakan coba beberapa detik lagi.");
-        return;
-      }
+      try { await loadPdfJs(); }
+      catch (_) { alert("Library PDF gagal dimuat. Periksa koneksi lalu coba lagi."); e.target.value = ""; return; }
 
       const statusEl = document.getElementById("geminiScanStatus");
       if (statusEl) statusEl.textContent = "⏳ Membaca dokumen PDF...";
@@ -3167,6 +3312,11 @@ function escapeHtml(str) {
       }));
 
       if (!chosen.length) return alert("Pilih minimal 1 item.");
+      const bulkStart = document.getElementById("bulkStart").value, bulkEnd = document.getElementById("bulkEnd").value;
+      if (Boolean(bulkStart) !== Boolean(bulkEnd) || bulkEnd < bulkStart) return alert("Isi tanggal mulai dan berakhir dengan benar.");
+      const dated = name => allEvents.some(e => e.eventName === name && e.startDate && e.endDate);
+      if (!bulkStart && chosen.some(item => !dated(item.eventName))) return alert("Isi tanggal manual, atau pilih event yang punya tanggal mulai dan berakhir.");
+      chosen.forEach(item => Object.assign(item, { startDate: bulkStart, endDate: bulkEnd }));
 
       const btn = document.getElementById("btnConfirmGeminiSave");
       const progress = document.getElementById("geminiSaveProgress");
@@ -3299,28 +3449,140 @@ function escapeHtml(str) {
     let adminTransactions = [];
     let txCurrentPage = 1;
     const txPageSize = 10;
+    // ===== Search, checklist & print receipt =====
+    const selectedTx = new Set();
+    function filteredTransactions() {
+      const q = (document.getElementById("txSearch")?.value || "").trim().toLowerCase();
+      if (!q) return adminTransactions;
+      return adminTransactions.filter(t => [t.transactionId, t.timestamp, t.customerName, t.customerRef, t.orderIds, t.paymentMethod, t.paymentStatus, t.amount, ...(t.items || []).map(i => i.itemName)]
+        .join(" ").toLowerCase().includes(q));
+    }
+    function updateTxSelectionUI() {
+      const list = filteredTransactions(), count = list.filter(t => selectedTx.has(t.transactionId)).length;
+      const all = document.getElementById("txCheckAll"), btn = document.getElementById("txPrintBtn");
+      if (all) { all.checked = count > 0 && count === list.length; all.indeterminate = count > 0 && count < list.length; }
+      if (btn) { btn.disabled = !selectedTx.size; btn.textContent = `🖨️ Print Receipt (${selectedTx.size})`; }
+    }
+    function toggleTx(id, checked) { checked ? selectedTx.add(id) : selectedTx.delete(id); updateTxSelectionUI(); }
+    function toggleAllTx(checked) {
+      filteredTransactions().forEach(t => checked ? selectedTx.add(t.transactionId) : selectedTx.delete(t.transactionId));
+      renderAdminTransactions();
+    }
+
+    function receiptHtml(t, merchant) {
+      const e = v => escapeHtml(String(v ?? ""));
+      const status = String(t.paymentStatus || "").toLowerCase();
+      const label = status === "paid" ? "LUNAS" : status === "rejected" ? "DITOLAK" : "BELUM DIVERIFIKASI";
+      const rows = (t.items || []).map((i, n) => `<tr><td>${n + 1}</td><td>${e(i.itemName)}<small>${e(i.orderId)}</small></td><td>${e(i.qty)} ${e(i.unit)}</td><td class="r">${i.total === null ? "-" : e(fxRaw(i.total, i.currency))}${i.currency !== "IDR" && i.rate ? `<small>Kurs ${e(fxRaw(i.rate, "IDR"))}</small>` : ""}</td><td class="r">${i.total === null || !i.rate ? "-" : e(fxRaw(Math.round(i.total * i.rate), "IDR"))}</td></tr>`).join("");
+      const foreign = {};
+      (t.items || []).forEach(i => { if (i.currency !== "IDR" && i.total !== null) foreign[i.currency] = (foreign[i.currency] || 0) + i.total; });
+      const foreignText = Object.entries(foreign).map(([c, v]) => fxRaw(v, c)).join(" + ");
+      return `<section>
+        <header><div><h1>${e(merchant)}</h1><div>Bukti Pembayaran / Receipt</div></div><div class="stamp">${label}</div></header>
+        <div class="info">
+          <div><b>No. Receipt</b> ${e(t.transactionId)}<br><b>Tanggal bayar</b> ${e(t.timestamp)}<br><b>Metode</b> ${e(t.paymentMethod)}</div>
+          <div><b>Customer</b> ${e(t.customerName)} (${e(t.customerRef)})<br><b>No. HP</b> ${e(t.phone || "-")}<br><b>Alamat</b> ${e(t.address || "-")}</div>
+        </div>
+        <table><thead><tr><th>No</th><th>Barang</th><th>Qty</th><th class="r">Subtotal</th><th class="r">Rupiah</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Tidak ada rincian pesanan.</td></tr>'}</tbody></table>
+        <div class="total">${foreignText ? `<div>Total mata uang asing: ${e(foreignText)}</div>` : ""}<strong>Total Pembayaran: ${e(fxFmt(t.amount, t.currency))}</strong></div>
+        ${t.adminNote ? `<p>Catatan: ${e(t.adminNote)}</p>` : ""}
+        <footer>Terima kasih sudah berbelanja.<br>Dicetak ${e(new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }))} WIB</footer>
+      </section>`;
+    }
+
+    async function printSelectedReceipts() {
+      const picked = adminTransactions.filter(t => selectedTx.has(t.transactionId));
+      if (!picked.length) return alert("Pilih transaksi terlebih dahulu.");
+      const btn = document.getElementById("txPrintBtn"); btn.disabled = true;
+      let merchant = "Anna Arief Global Jastip";
+      try { const res = await apiCall("getPaymentConfig"); merchant = res.config?.merchantName || merchant; } catch (_) {}
+      const css = "@page{size:A4;margin:14mm}body{font:12px Arial,sans-serif;color:#111;margin:0}section{break-after:page}section:last-child{break-after:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:8px}h1{font-size:18px;margin:0 0 2px}.stamp{border:2px solid #111;padding:6px 12px;font-weight:bold}.info{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0;line-height:1.7}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}.r{text-align:right}small{display:block;color:#555}.total{text-align:right;margin-top:10px;line-height:1.8}.total strong{font-size:15px}footer{margin-top:24px;text-align:center;color:#555}";
+      document.getElementById("receiptFrame")?.remove();
+      const frame = document.createElement("iframe");
+      frame.id = "receiptFrame";
+      frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+      frame.onload = () => { frame.contentWindow.focus(); frame.contentWindow.print(); };
+      frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt</title><style>${css}</style></head><body>${picked.map(t => receiptHtml(t, merchant)).join("")}</body></html>`;
+      document.body.appendChild(frame);
+      updateTxSelectionUI();
+    }
+
     async function loadAdminTransactions() {
       const body = document.getElementById("adminTransactionsBody"); if (!body) return;
-      body.innerHTML = `<tr><td colspan="8">Memuat transaksi...</td></tr>`;
+      body.innerHTML = `<tr><td colspan="9">Memuat transaksi...</td></tr>`;
       const res = await apiCall("adminGetTransactions");
-      if (res.status !== "success") { body.innerHTML = `<tr><td colspan="8">${escapeHtml(res.message || "Gagal memuat transaksi")}</td></tr>`; return; }
+      if (res.status !== "success") { body.innerHTML = `<tr><td colspan="9">${escapeHtml(res.message || "Gagal memuat transaksi")}</td></tr>`; return; }
       adminTransactions = (res.transactions || []).slice().reverse(); // terbaru di atas
+      const ids = new Set(adminTransactions.map(t => t.transactionId));
+      selectedTx.forEach(id => { if (!ids.has(id)) selectedTx.delete(id); });
       renderAdminTransactions();
     }
     function renderAdminTransactions() {
       const body = document.getElementById("adminTransactionsBody"); if (!body) return;
-      const totalPages = Math.max(1, Math.ceil(adminTransactions.length / txPageSize));
+      const list = filteredTransactions();
+      const totalPages = Math.max(1, Math.ceil(list.length / txPageSize));
       txCurrentPage = Math.min(Math.max(1, txCurrentPage), totalPages);
-      const rows = adminTransactions.slice((txCurrentPage - 1) * txPageSize, txCurrentPage * txPageSize);
-      body.innerHTML = rows.length ? rows.map(t => `<tr><td>${escapeHtml(t.transactionId)}<div style="font-size:.7rem;color:#94a3b8">${escapeHtml(t.timestamp)}</div></td><td>${escapeHtml(t.customerName)}<div style="font-size:.7rem">${escapeHtml(t.customerRef)}</div></td><td>${escapeHtml(t.orderIds || "-")}</td><td>${escapeHtml(fxFmt(t.amount, t.currency))}</td><td>${escapeHtml(t.paymentMethod)}</td><td>${t.paymentProofUrl ? `<button class="btn-dark" onclick="openPhotoPreview('${String(t.paymentProofUrl).replace(/'/g,"\\'")}','Bukti ${escapeHtml(t.transactionId)}')">View Foto</button>` : "-"}</td><td>${escapeHtml(t.paymentStatus)}</td><td>${t.paymentStatus === "Paid" ? "-" : `<button class="btn-green" onclick="verifyTransaction(${t.rowIndex},'Paid')">✓ Paid</button> <button class="btn-red" onclick="verifyTransaction(${t.rowIndex},'Rejected')">Tolak</button>`}</td></tr>`).join("") : `<tr><td colspan="8">Belum ada transaksi.</td></tr>`;
+      const rows = list.slice((txCurrentPage - 1) * txPageSize, txCurrentPage * txPageSize);
+      body.innerHTML = rows.length ? rows.map(t => `<tr><td><input type="checkbox" aria-label="Pilih transaksi" data-tx="${escapeHtml(t.transactionId)}" ${selectedTx.has(t.transactionId) ? "checked" : ""} onchange="toggleTx(this.dataset.tx, this.checked)"></td><td>${escapeHtml(t.transactionId)}<div style="font-size:.7rem;color:#94a3b8">${escapeHtml(t.timestamp)}</div></td><td>${escapeHtml(t.customerName)}<div style="font-size:.7rem">${escapeHtml(t.customerRef)}</div></td><td>${escapeHtml(t.orderIds || "-")}</td><td>${escapeHtml(fxFmt(t.amount, t.currency))}</td><td>${escapeHtml(t.paymentMethod)}</td><td>${t.paymentProofUrl ? `<button class="btn-dark" onclick="openPhotoPreview('${String(t.paymentProofUrl).replace(/'/g,"\\'")}','Bukti ${escapeHtml(t.transactionId)}')">View Foto</button>` : "-"}</td><td>${escapeHtml(t.paymentStatus)}</td><td>${t.paymentStatus === "Paid" ? "-" : `<button class="btn-green" onclick="verifyTransaction(${t.rowIndex},'Paid')">✓ Paid</button> <button class="btn-red" onclick="verifyTransaction(${t.rowIndex},'Rejected')">Tolak</button>`}</td></tr>`).join("") : `<tr><td colspan="9">${adminTransactions.length ? "Tidak ada transaksi yang cocok." : "Belum ada transaksi."}</td></tr>`;
       let pager = document.getElementById("txPagination");
       if (!pager) { pager = document.createElement("div"); pager.id = "txPagination"; pager.style.cssText = "display:flex;justify-content:flex-end;align-items:center;gap:.5rem;padding:.75rem"; body.closest(".table-wrap").after(pager); }
-      pager.innerHTML = `<span style="font-size:.75rem;color:#a1a1aa">Halaman ${txCurrentPage}/${totalPages} • ${adminTransactions.length} transaksi</span><button type="button" class="btn-dark" ${txCurrentPage === 1 ? "disabled" : ""} onclick="txCurrentPage--;renderAdminTransactions()">Prev</button><button type="button" class="btn-dark" ${txCurrentPage === totalPages ? "disabled" : ""} onclick="txCurrentPage++;renderAdminTransactions()">Next</button>`;
+      pager.innerHTML = `<span style="font-size:.75rem;color:#a1a1aa">Halaman ${txCurrentPage}/${totalPages} • ${list.length} transaksi</span><button type="button" class="btn-dark" ${txCurrentPage === 1 ? "disabled" : ""} onclick="txCurrentPage--;renderAdminTransactions()">Prev</button><button type="button" class="btn-dark" ${txCurrentPage === totalPages ? "disabled" : ""} onclick="txCurrentPage++;renderAdminTransactions()">Next</button>`;
+      updateTxSelectionUI();
     }
     async function verifyTransaction(rowIndex, paymentStatus) {
       if (!confirm(`Ubah status transaksi menjadi ${paymentStatus}?`)) return;
       const res = await apiCall("adminUpdateTransaction", {rowIndex, paymentStatus});
       if (res.status === "success") { await loadAdminTransactions(); alert("Status transaksi diperbarui."); } else alert(res.message || "Gagal memperbarui transaksi.");
+    }
+
+    // ===== Edit customer (termasuk biaya per kg) =====
+    let editingCustomer = null;
+    const custField = (id) => document.getElementById(id);
+
+    function toggleCustomerKgFee() {
+      const kg = custField("ecType").value === "Per Kg";
+      custField("ecKgBox").classList.toggle("hidden", !kg);
+      custField("ecKgFee").required = kg;
+    }
+
+    function openCustomerEdit(t) {
+      editingCustomer = t;
+      custField("ecForm").reset();
+      custField("ecName").value = t.customerName || "";
+      custField("ecUsername").value = t.username || "";
+      custField("ecPhone").value = t.phone || "";
+      custField("ecAddress").value = t.address || "";
+      custField("ecCountry").value = t.country || "Indonesia";
+      const kg = /kg/i.test(t.jastipType);
+      custField("ecType").value = kg ? "Per Kg" : "Per Piece";
+      custField("ecKgFee").value = kg && t.flatFee > 0 ? t.flatFee : "";
+      fillCurrencySelect(custField("ecCurrency"), fxCode(t.currency));
+      updateKgLabels();
+      toggleCustomerKgFee();
+      custField("custEditModal").classList.remove("hidden");
+    }
+
+    async function saveCustomerEdit(event) {
+      event.preventDefault();
+      const t = editingCustomer, type = custField("ecType").value, kg = type === "Per Kg";
+      const fee = kg ? Number(custField("ecKgFee").value) : 0;
+      if (kg && !(fee > 0)) return alert("Biaya per kg wajib lebih dari 0.");
+      const password = custField("ecPassword").value;
+      const payload = { rowIndex: t.rowIndex, customerName: custField("ecName").value.trim(), username: custField("ecUsername").value.trim(),
+        phone: custField("ecPhone").value.trim(), address: custField("ecAddress").value.trim(), country: custField("ecCountry").value.trim(),
+        currency: custField("ecCurrency").value, ...(password ? { password } : {}) };
+      // Skema hanya dikirim bila Per Kg atau berubah, agar data akun lama tidak ikut ter-reset
+      if (kg || /kg/i.test(t.jastipType)) Object.assign(payload, { jastipType: type, flatFee: fee, feeValue: fee });
+      const btn = custField("ecSave");
+      btn.disabled = true;
+      try {
+        const res = await apiCall("adminUpdateTokenRow", payload);
+        if (res.status === "success") {
+          custField("custEditModal").classList.add("hidden");
+          await loadTokens();
+        } else alert(res.message || "Gagal memperbarui customer.");
+      } catch (err) { alert("Gagal memperbarui customer: " + err.message); }
+      btn.disabled = false;
     }
 
     async function loadTokens() {
@@ -3415,7 +3677,7 @@ function escapeHtml(str) {
 
       tbody.innerHTML = "";
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:1.5rem;">Tidak ada data token yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:1.5rem;">Tidak ada data token yang sesuai filter.</td></tr>`;
         return;
       }
 
@@ -3427,12 +3689,24 @@ function escapeHtml(str) {
         tr.appendChild(tdCode);
 
         tr.appendChild(makeCell(`${t.customerName} (${t.phone})`, false));
-        tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType || "Per Piece"} • ${String(t.jastipType).includes("Kg") ? (t.currency === "EUR" && t.flatFee > 0 ? `€${t.flatFee}/kg` : "⚠️ Biaya per kg belum diisi") : "Fee mengikuti produk katalog"}`, false));
+        tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType || "Per Piece"} • ${String(t.jastipType).includes("Kg") ? (t.flatFee > 0 ? `${fxRaw(t.flatFee, fxCode(t.currency))}/kg` : "⚠️ Biaya per kg belum diisi") : `Mata uang ${fxCode(t.currency)} • Fee mengikuti produk katalog`}`, false));
         tr.appendChild(makeCell(`${t.requestCount || 0} Item`, false));
 
-        const tdPaid = makeCell(fxFmt(t.totalPaid, "IDR"), true);
-        tdPaid.style.color = "#6ee7b7";
-        tr.appendChild(tdPaid);
+        [["total", "#f4f4f5"], ["unpaid", "#fbbf24"], ["paid", "#6ee7b7"], ["unpaid", "#f87171"]].forEach(([key, color]) => {
+          const value = t.summary?.[key] || { idr: 0, fx: {} };
+          const td = makeCell(fxRaw(value.idr, "IDR"), true);
+          td.style.color = color;
+          td.style.whiteSpace = "nowrap";
+          const notes = Object.entries(value.fx).map(([code, amount]) => fxRaw(amount, code));
+          if (key === "unpaid" && t.summary?.waiting > 0) notes.push(`Menunggu verifikasi ${fxRaw(t.summary.waiting, "IDR")}`);
+          notes.forEach(text => {
+            const line = document.createElement("div");
+            line.textContent = text;
+            line.style.cssText = "font-size:.72rem;font-weight:500;color:#a1a1aa";
+            td.appendChild(line);
+          });
+          tr.appendChild(td);
+        });
 
         const tdStat = document.createElement("td");
         const sp = document.createElement("span");
@@ -3449,45 +3723,12 @@ function escapeHtml(str) {
         editCustomerBtn.className = "btn-dark";
         editCustomerBtn.textContent = "Edit Customer";
         editCustomerBtn.style.marginRight = "5px";
-        editCustomerBtn.addEventListener("click", async () => {
-          const customerName = prompt("Nama customer:", t.customerName || "");
-          if (customerName === null) return;
-          const username = prompt("Username login:", t.username || "");
-          if (username === null) return;
-          const address = prompt("Alamat customer:", t.address || "");
-          if (address === null) return;
-          const phone = prompt("Nomor WhatsApp:", t.phone || "");
-          if (phone === null) return;
-          const country = prompt("Negara jastip:", t.country || "Indonesia");
-          if (country === null) return;
-          const jastipType = prompt("Tipe jastip:", t.jastipType || "Per Piece");
-          if (jastipType === null) return;
-          const isKg = jastipType.toLowerCase().includes("kg");
-          let kgFee = 0;
-          if (isKg) {
-            const input = prompt("Biaya per kg (EUR), wajib diisi:", t.currency === "EUR" && t.flatFee ? t.flatFee : "");
-            if (input === null) return;
-            kgFee = Number(input.replace(",", "."));
-            if (!(kgFee > 0)) return alert("Biaya per kg wajib diisi dengan angka lebih dari 0.");
-          }
-          const currency = isKg ? "EUR" : prompt("Mata uang:", t.currency || "IDR");
-          if (currency === null) return;
-          const password = prompt("Password baru (kosongkan jika tidak diubah):", "");
-          if (password === null) return;
-          const update = await apiCall("adminUpdateTokenRow", {
-            rowIndex: t.rowIndex, customerName: customerName.trim(), username: username.trim(),
-            address: address.trim(), phone: phone.trim(), country: country.trim(),
-            jastipType: jastipType.trim(), currency: currency.trim(),
-            flatFee: kgFee, feeValue: kgFee, ...(password ? { password } : {})
-          });
-          if (update.status === "success") { alert("Data customer berhasil diperbarui."); loadTokens(); }
-          else alert(update.message || "Gagal memperbarui customer. Pastikan backend mendukung field edit customer.");
-        });
+        editCustomerBtn.addEventListener("click", () => openCustomerEdit(t));
         tdAct.appendChild(editCustomerBtn);
         const isInactive = stLower.includes("inactive");
         const statusBtn = document.createElement("button");
         statusBtn.type = "button";
-        statusBtn.className = isInactive ? "btn-gold" : "btn-dark";
+        statusBtn.className = isInactive ? "btn-green" : "btn-red";
         statusBtn.textContent = isInactive ? "Aktifkan" : "Nonaktifkan";
         statusBtn.style.margin = "0 .25rem .25rem 0";
         statusBtn.addEventListener("click", async () => {
@@ -3517,23 +3758,6 @@ function escapeHtml(str) {
           proofLink.href = t.paymentProofUrl; proofLink.target = "_blank"; proofLink.rel = "noopener";
           proofLink.textContent = "Lihat Bukti"; proofLink.className = "btn-dark"; proofLink.style.display = "inline-block"; proofLink.style.marginRight = "5px";
           tdAct.appendChild(proofLink);
-          const verifyBtn = document.createElement("button");
-          verifyBtn.type = "button"; verifyBtn.className = "btn-gold";
-          verifyBtn.textContent = t.paymentStatus === "Paid" ? "Paid" : "Konfirmasi Paid";
-          verifyBtn.disabled = t.paymentStatus === "Paid";
-          verifyBtn.addEventListener("click", async () => {
-            if (!confirm(`Konfirmasi pembayaran customer ${t.customerName} sebagai Paid? Pastikan transaksi sudah terlihat di GoPay Merchant / rekening bank.`)) return;
-            verifyBtn.disabled = true; verifyBtn.textContent = "Menyimpan...";
-            const result = await apiCall("adminUpdateTokenRow", { rowIndex: t.rowIndex, paymentStatus: "Paid", paymentMethod: t.paymentMethod || "Manual verification", totalPaid: t.totalPaid || 0 });
-            if (result.status === "success") { alert("Pembayaran ditandai Paid."); loadTokens(); }
-            else { alert(result.message || "Gagal memperbarui status pembayaran."); verifyBtn.disabled = false; verifyBtn.textContent = "Konfirmasi Paid"; }
-          });
-          tdAct.appendChild(verifyBtn);
-        } else {
-          const accountInfo = document.createElement("span");
-          accountInfo.textContent = t.paymentStatus || "Akun customer";
-          accountInfo.style.cssText = "display:block;color:#a1a1aa;font-size:.72rem;margin-top:.25rem";
-          tdAct.appendChild(accountInfo);
         }
         tr.appendChild(tdAct);
         tbody.appendChild(tr);
@@ -3557,12 +3781,14 @@ function escapeHtml(str) {
         whatsapp: document.getElementById("tWa").value.trim(),
         country: document.getElementById("tCountry")?.value.trim() || "Indonesia",
         jastipType: document.getElementById("tJastipType").value,
-        flatFee: Number(document.getElementById("tKgFee").value) || 0
+        flatFee: Number(document.getElementById("tKgFee").value) || 0,
+        currency: document.getElementById("tCurrency").value
       });
       if (res.status === "success") {
         alert(`Customer berhasil dibuat. Nomor HP: ${document.getElementById("tWa").value}`);
         document.getElementById("genTokenForm").reset();
         toggleKgFee();
+        updateKgLabels();
         closeAdminFormModal("customerFormModal");
         loadTokens();
       }
@@ -4109,6 +4335,41 @@ async function deleteStaff(rowIndex, staffName) {
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enhanceAdminForms); else enhanceAdminForms();
   </script>
 
+  <div id="custEditModal" class="modal-backdrop hidden" style="z-index:125;">
+    <div class="modal-box" style="max-width:30rem;max-height:90vh;overflow:auto;" role="dialog" aria-modal="true" aria-labelledby="ecTitle">
+      <h3 id="ecTitle" style="margin-bottom:.8rem;">Edit Customer</h3>
+      <form id="ecForm" onsubmit="saveCustomerEdit(event)" style="display:grid;gap:.7rem;">
+        <div><label for="ecName">Nama customer</label><input id="ecName" class="input" required></div>
+        <div><label for="ecUsername">Username</label><input id="ecUsername" class="input"></div>
+        <div><label for="ecPhone">Nomor WhatsApp</label><input id="ecPhone" type="tel" class="input" required></div>
+        <div><label for="ecAddress">Alamat</label><textarea id="ecAddress" rows="2" class="input"></textarea></div>
+        <div><label for="ecCountry">Negara jastip</label><input id="ecCountry" class="input"></div>
+        <div><label for="ecType">Skema jastip</label><select id="ecType" class="input" onchange="toggleCustomerKgFee()"><option value="Per Piece">Per Piece</option><option value="Per Kg">Per Kg</option></select></div>
+        <div><label for="ecCurrency">Mata uang</label><select id="ecCurrency" class="input" required onchange="updateKgLabels()"></select></div>
+        <div id="ecKgBox"><label for="ecKgFee" id="ecKgFeeLabel">Jastip fee khusus customer (per kg)</label><input id="ecKgFee" type="number" min="0.01" step="any" class="input"></div>
+        <div><label for="ecPassword">Password baru (kosongkan jika tetap)</label><input id="ecPassword" type="password" minlength="8" autocomplete="new-password" class="input"></div>
+        <div style="display:flex;justify-content:flex-end;gap:.5rem;"><button type="button" class="btn-dark" onclick="document.getElementById('custEditModal').classList.add('hidden')">Batal</button><button type="submit" id="ecSave" class="btn-gold" style="width:auto;">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="feeModal" class="modal-backdrop hidden" style="z-index:125;">
+    <div class="modal-box" style="max-width:30rem;" role="dialog" aria-modal="true" aria-labelledby="feeTitle">
+      <h3 id="feeTitle" style="margin-bottom:.8rem;overflow-wrap:anywhere;"></h3>
+      <form onsubmit="saveOrderFee(event)" oninput="updateFeePreview()" style="display:grid;gap:.8rem;">
+        <div><label for="feeCurrency">Mata uang</label><select id="feeCurrency" class="input"></select></div>
+        <div id="feeKgHidden" style="display:grid;gap:.8rem;">
+          
+          <div><label for="feePrice">Harga barang per item</label><input id="feePrice" type="number" min="0" step="any" class="input"></div>
+          <div><label for="feeMode">Tipe fee</label><select id="feeMode" class="input"><option value="fixed">Fixed</option><option value="percent">Persen (%)</option><option value="kurs">Fixed Kurs</option></select></div>
+        </div>
+        <div><label for="feeValue" id="feeValueLabel">Nilai fee</label><input id="feeValue" type="number" min="0" step="any" required class="input"></div>
+        <p id="feePreview" aria-live="polite" style="font-size:.85rem;font-weight:700;"></p>
+        <div style="display:flex;justify-content:flex-end;gap:.5rem;"><button type="button" class="btn-dark" onclick="document.getElementById('feeModal').classList.add('hidden')">Batal</button><button type="submit" id="feeSave" class="btn-gold" style="width:auto;">Simpan tarif</button></div>
+      </form>
+    </div>
+  </div>
+
   <div id="shipModal" class="modal-backdrop hidden" style="z-index:125;">
     <div class="modal-box" style="max-width:30rem;" role="dialog" aria-modal="true" aria-labelledby="shipTitle">
       <h3 id="shipTitle"></h3>
@@ -4121,6 +4382,33 @@ async function deleteStaff(rowIndex, staffName) {
       </form>
     </div>
   </div>
+  <script>
+    // ===== Toggle lihat password =====
+    function addPasswordToggles() {
+      const eye = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const slash = eye.replace("</svg>", '<path d="M4 4l16 16"/></svg>');
+      document.querySelectorAll('input[type="password"]').forEach((input) => {
+        const wrap = document.createElement("span");
+        wrap.style.cssText = "display:block;position:relative;";
+        input.before(wrap);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#94a3b8;cursor:pointer;padding:6px;display:flex;";
+        input.style.paddingRight = "2.6rem";
+        wrap.append(input, btn);
+        const show = (on) => {
+          input.type = on ? "text" : "password";
+          btn.innerHTML = on ? slash : eye;
+          btn.setAttribute("aria-label", on ? "Sembunyikan password" : "Lihat password");
+          btn.setAttribute("aria-pressed", String(on));
+        };
+        show(false);
+        btn.onclick = () => show(input.type === "password");
+        input.form?.addEventListener("reset", () => show(false));
+      });
+    }
+    addPasswordToggles();
+  </script>
 </body>
 </html>
 
