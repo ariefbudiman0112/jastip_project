@@ -513,6 +513,12 @@
     #view-dashboard .section-header { flex-wrap:wrap; gap:.6rem; }
     #view-dashboard .table-wrap { overflow-x:auto; }
     .chart-box { position:relative; height:clamp(14rem, 36vh, 22rem); }
+    /* HP: logo di kiri, tombol menu di kanan */
+    @media (max-width: 899px) {
+      .nav-inner { flex-direction:row; flex-wrap:nowrap; }
+      .nav-inner .nav-brand-wrap { flex:1 1 auto; min-width:0; }
+      .nav-inner .nav-toggle-btn { flex:0 0 auto; margin-left:auto; }
+    }
     /* Desktop: setelah login, menu tetap di sebelah kiri */
     @media (min-width: 900px) {
       body:has(#mobileMenuBtn:not(.hidden)) { padding-left:var(--side); transition:padding-left .25s; }
@@ -4541,8 +4547,11 @@ async function deleteStaff(rowIndex, staffName) {
   (function () {
     const brand = document.querySelector(".nav-brand-wrap");
     const button = document.getElementById("mobileMenuBtn");
+    const desktop = window.matchMedia("(min-width: 900px)");
     const place = () => {
-      const target = document.getElementById(button.classList.contains("hidden") ? "" : "mobileNavDrawer") || document.querySelector(".nav-inner");
+      // Di HP logo tetap di bar atas; di desktop pindah ke menu samping
+      const inDrawer = desktop.matches && !button.classList.contains("hidden");
+      const target = inDrawer ? document.getElementById("mobileNavDrawer") : document.querySelector(".nav-inner");
       if (brand.parentElement === target) return;
       if (target.id === "mobileNavDrawer") toggle.after(brand); else target.prepend(brand);
     };
@@ -4564,6 +4573,7 @@ async function deleteStaff(rowIndex, staffName) {
     try { saved = localStorage.getItem("sideMini") === "1"; } catch (e) {}
     setMini(saved);
     document.getElementById("mobileNavDrawer").prepend(toggle);
+    desktop.addEventListener("change", place);
     new MutationObserver(place).observe(button, { attributes: true, attributeFilter: ["class"] });
     place();
   })();
