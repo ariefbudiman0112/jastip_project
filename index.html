@@ -223,7 +223,7 @@
         <div class="grid-3">
           <div>
             <label>Cari Nama / Event</label>
-            <input type="text" id="pubSearch" oninput="renderPublicShowcase()" placeholder="Cari produk, brand, event..." class="input">
+            <input type="text" id="pubSearch" oninput="renderShowcaseSoon()" placeholder="Cari produk, brand, event..." class="input">
           </div>
           <div>
             <label>Kategori</label>
@@ -233,7 +233,7 @@
           </div>
           <div>
             <label>Maksimal Harga</label>
-            <input type="number" id="pubFilterMaxPrice" oninput="renderPublicShowcase()" placeholder="Contoh: 500000" min="0" class="input">
+            <input type="number" id="pubFilterMaxPrice" oninput="renderShowcaseSoon()" placeholder="Contoh: 500000" min="0" class="input">
           </div>
         </div>
 
@@ -286,6 +286,7 @@
         <div id="loginPhoneBox"><label>Nomor HP (WhatsApp) *</label><input type="tel" id="inputUsername" required autocomplete="tel-national" inputmode="numeric" class="input" placeholder="0897477573"></div>
         <div id="signupNameBox" class="hidden"><label>Nama Lengkap *</label><input type="text" id="signupName" class="input"></div>
         <div><label>Password *</label><input type="password" id="inputPassword" required autocomplete="current-password" class="input"></div>
+        <button type="button" id="forgotLink" onclick="switchAuthForm('reset')" style="background:none;border:0;color:#fbbf24;cursor:pointer;font-size:.75rem;text-decoration:underline;padding:0;">Lupa password?</button>
         <div id="signupFields" class="hidden space-y">
           <div><label for="signupJastipType">Jenis Jastip *</label><select id="signupJastipType" class="input"><option value="Per Piece">Per Piece (bisa belanja dari katalog)</option><option value="Per Kg">Per Kg (biaya per kg, upload foto sendiri)</option></select>
             <p style="font-size:.72rem;color:#adb7d3;margin-top:.3rem;">Satu nomor HP hanya untuk satu jenis jastip.</p></div>
@@ -301,6 +302,19 @@
           <p style="font-size:.7rem;color:#adb7d3;">Password minimal 8 karakter.</p>
         </div>
         <button type="submit" id="btnVerifyToken" class="btn-gold" style="width:100%;">LOGIN</button>
+      </form>
+      <form id="resetForm" class="space-y hidden" style="text-align:left;" onsubmit="submitNewPassword(event)">
+        <div><label for="resetPhone">Nomor HP (WhatsApp) terdaftar</label><input type="tel" id="resetPhone" required inputmode="numeric" autocomplete="tel-national" class="input" placeholder="0897477573">
+          <button type="button" id="btnResetSend" class="btn-dark" style="margin-top:.4rem;" onclick="resetRequest('sendResetOtp', this)">Kirim OTP WhatsApp</button></div>
+        <div><label for="resetOtp">Kode OTP</label>
+          <div style="display:flex;gap:.4rem;"><input type="text" id="resetOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="input"><button type="button" class="btn-gold" onclick="resetRequest('verifyResetOtp', this)">Verifikasi</button></div></div>
+        <p id="resetStatus" role="status" style="font-size:.75rem;color:#adb7d3;"></p>
+        <div id="resetPasswordFields" class="hidden space-y">
+          <div><label for="resetPass">Password baru (min. 8 karakter)</label><input type="password" id="resetPass" minlength="8" autocomplete="new-password" class="input"></div>
+          <div><label for="resetPass2">Ketik ulang password baru</label><input type="password" id="resetPass2" minlength="8" autocomplete="new-password" class="input"></div>
+          <button type="submit" id="btnResetSave" class="btn-gold" style="width:100%;">SIMPAN PASSWORD BARU</button>
+        </div>
+        <button type="button" class="btn-dark" onclick="switchAuthForm('login')">← Kembali ke Login</button>
       </form>
     </section>
 
@@ -406,8 +420,13 @@
 
             <div class="grid-2">
               <div>
-                <label>Harga Barang (per unit)</label>
-                <input type="number" id="requestItemPrice" min="0" step="any" placeholder="Isi harga barang" class="input">
+                <label for="requestItemPrice">Harga Barang (per unit)</label>
+                <div style="display:flex;gap:0.35rem;align-items:center;">
+                  <select id="requestCurrency" aria-label="Mata uang" class="input" style="width:auto;flex:0 0 auto;" onchange="updateFeeEstimate()"></select>
+                  <span id="requestSymbol" aria-hidden="true" style="font-weight:800;color:#fbbf24;white-space:nowrap;">Rp</span>
+                  <input type="number" id="requestItemPrice" min="0" step="any" inputmode="decimal" placeholder="Isi harga barang" class="input" style="min-width:0;flex:1;">
+                </div>
+                <div id="requestPriceIdr" style="font-size:0.68rem;color:#8894b8;margin-top:0.2rem;"></div>
               </div>
               <div>
                 <label id="qtyInputLabel">Jumlah (Qty) *</label>
@@ -482,21 +501,25 @@
           <div class="pay-box">
                         <div class="pay-label">Total Semua Pesanan</div>
             <div class="pay-val" id="totalAllDisplay">Rp 0</div>
+            <div class="pay-sub" id="fxAll"></div>
             <div class="pay-sub" id="totalOrderItemsSub">0 item aktif</div>
           </div>
           <div class="pay-box gold">
             <div class="pay-label">Harus Dibayar (Approved)</div>
             <div class="pay-val" id="totalApprovedDisplay">Rp 0</div>
+            <div class="pay-sub" id="fxDue"></div>
             <div class="pay-sub">Tagihan yang belum dibayar</div>
           </div>
           <div class="pay-box paid">
             <div class="pay-label">Sudah Dibayar</div>
             <div class="pay-val" id="totalPaidDisplay">Rp 0</div>
+            <div class="pay-sub" id="fxPaid"></div>
             <div class="pay-sub" id="paymentMethodDisplay">Metode: -</div>
           </div>
           <div class="pay-box due">
             <div class="pay-label">Belum Dibayar</div>
             <div class="pay-val" id="totalUnpaidDisplay">Rp 0</div>
+            <div class="pay-sub" id="fxUnpaid"></div>
             <div class="pay-sub">Sisa tagihan berjalan</div>
           </div>
         </div>
@@ -610,6 +633,7 @@
     let activePaymentConfig = {};
     let currentOrders = [];
     let catalogItems = [];
+    let eventItems = [];
     let publicItems = []; // halaman depan, tidak ditimpa data login
     let selectedOrderRows = new Set();
     let customerOrdersPage = 1;
@@ -682,30 +706,44 @@
       return catalogFeeMode(c) === "percent" ? (Number(c.price) || 0) * fee / 100 : fee;
     }
 
-    // Harga total yang tampil besar di kartu
+    // Harga besar di kartu: fee nominal/persen ditambahkan; semuanya dengan kurs normal
     function catalogPriceText(c) {
-      const cur = fxCode(c.currency), price = Number(c.price) || 0;
-      if (catalogFeeMode(c) !== "kurs") return formatMoney(price + catalogFeeAmount(c), cur);
-      const rate = Number(c.jastipFee) || 0;
-      if (cur === "IDR" || !rate) return formatMoney(price, cur);
-      return `${fxRaw(price, cur)} (${fxRaw(price * rate, "IDR")})`;
+      const add = catalogFeeMode(c) === "kurs" ? 0 : catalogFeeAmount(c);
+      return formatMoney((Number(c.price) || 0) + add, fxCode(c.currency));
     }
 
-    // Rincian: harga barang, tipe fee, dan fee jastip
+    // Periode event milik produk (atau milik kartu event itu sendiri)
+    // Status periode produk dihitung ulang di browser agar data cache tidak kedaluwarsa
+    function availability(c) {
+      if (!c.periodStart || !c.periodEnd || c.eventClosed) return "off";
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+      return today < c.periodStart ? "upcoming" : today > c.periodEnd ? "off" : "open";
+    }
+
+    function periodText(c) {
+      if (!c.isEvent && c.periodStart) return `📅 Tersedia: <strong>${c.periodStart}</strong> s/d <strong>${c.periodEnd}</strong>`;
+      const key = String(c.eventName || "").trim().toLowerCase();
+      const ev = c.isEvent ? c : publicItems.concat(eventItems).find((e) => e.isEvent && String(e.eventName || "").trim().toLowerCase() === key);
+      if (ev && ev.startDate && ev.endDate) return `📅 Periode event: <strong>${ev.startDate}</strong> s/d <strong>${ev.endDate}</strong>`;
+      const start = (ev && ev.startDate) || c.startDate;
+      return start ? `📅 Mulai: <strong>${start}</strong>` : "";
+    }
+
     function catalogFeeDetail(c) {
       const mode = catalogFeeMode(c), cur = fxCode(c.currency);
       const price = Number(c.price) || 0, fee = Number(c.jastipFee) || 0;
       const later = "dihitung setelah harga dikonfirmasi";
+      if (mode === "kurs") {
+        const text = cur === "IDR" || !fee ? "Menunggu konfirmasi admin"
+          : `Kurs ${fxRaw(fee, "IDR")}${price > 0 ? " = " + fxRaw(price * fee, "IDR") : ""}`;
+        return `<div>Harga jastip: ${text}</div>`;
+      }
       let typeText = "Fixed", feeText = formatMoney(fee, cur);
       if (mode === "percent") {
         typeText = "Persen (%)";
         feeText = `${fee.toLocaleString("id-ID")}% (${price > 0 ? formatMoney(catalogFeeAmount(c), cur) : later})`;
-      } else if (mode === "kurs") {
-        typeText = "Fixed Kurs";
-        feeText = cur === "IDR" || !fee ? "Menunggu konfirmasi admin"
-          : `Kurs ${fxRaw(fee, "IDR")} ${price > 0 ? "= " + fxRaw(price * fee, "IDR") : "(" + later + ")"}`;
       }
-      return `${price > 0 ? `<div>Harga barang: ${mode === "kurs" && cur !== "IDR" && fee ? fxRaw(price, cur) : formatMoney(price, cur)}</div>` : ""}<div>Tipe jastip fee: ${typeText}</div><div>Fee jastip: ${feeText}</div>`;
+      return `${price > 0 ? `<div>Harga barang: ${formatMoney(price, cur)}</div>` : ""}<div>Tipe jastip fee: ${typeText}</div><div>Fee jastip: ${feeText}</div>`;
     }
 
     function isPercentJastip(typeStr) {
@@ -788,8 +826,33 @@
     }
 
     // ==================== PUBLIC SHOWCASE LOGIC ====================
+    const SHOWCASE_CACHE_KEY = "showcaseCacheV2";
+    function readShowcaseCache() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SHOWCASE_CACHE_KEY));
+        return saved && Date.now() - saved.at < 86400000 ? saved.data : null;
+      } catch (_) { return null; }
+    }
+
+    // Isi data showcase tanpa menghapus filter yang sedang dipakai pengunjung
+    function applyShowcaseData(data) {
+      if (data.fx) FX = data.fx;
+      const events = (data.events || []).map((ev) => ({ ...ev, itemName: ev.eventName || "Event Jastip", category: "Event", jastipType: "Event", photoUrl: ev.posterUrl || ev.photoUrl || "", price: 0, currency: ev.currency || "IDR", isEvent: true }));
+      publicItems = (data.catalog || []).concat(events);
+      const ids = ["pubFilterCategory", "pubFilterYear"];
+      const chosen = ids.map((id) => document.getElementById(id).value);
+      populatePublicFilterDropdowns();
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if ([...el.options].some((o) => o.value === chosen[i])) el.value = chosen[i];
+      });
+      renderPublicShowcase();
+    }
+
     async function fetchPublicShowcaseData() {
-      const overlay = document.getElementById("globalProcessing"); overlay?.classList.remove("hidden");
+      const overlay = document.getElementById("globalProcessing");
+      const cached = readShowcaseCache();
+      if (cached) applyShowcaseData(cached); else overlay?.classList.remove("hidden");
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
@@ -798,30 +861,17 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (data.fx) FX = data.fx;
         if (data.status === "success" && Array.isArray(data.catalog)) {
-          const productRows = data.catalog || [];
-          const eventRows = (Array.isArray(data.events) ? data.events : []).map(ev => ({
-            ...ev,
-            itemName: ev.eventName || "Event Jastip",
-            category: "Event",
-            jastipType: "Event",
-            photoUrl: ev.posterUrl || ev.photoUrl || "",
-            price: 0,
-            currency: ev.currency || "IDR",
-            isEvent: true
-          }));
-          publicItems = productRows.concat(eventRows);
+          applyShowcaseData(data);
+          try { localStorage.setItem(SHOWCASE_CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch (_) {}
         } else if (data.status === "error") {
           console.warn("Showcase API:", data.message || "Gagal memuat katalog.");
         }
       } catch (e) {
         console.error("Public showcase fetch:", e);
         const grid = document.getElementById("showcaseTypedSections");
-        if (grid) grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center">Katalog belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.</div>`;
+        if (grid && !cached) grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center">Katalog belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.</div>`;
       } finally {
-        populatePublicFilterDropdowns();
-        renderPublicShowcase();
         overlay?.classList.add("hidden");
       }
     }
@@ -879,6 +929,9 @@
       renderPublicShowcase();
     }
 
+    let showcaseTimer = 0;
+    function renderShowcaseSoon() { clearTimeout(showcaseTimer); showcaseTimer = setTimeout(renderPublicShowcase, 200); }
+
     let publicPieceVisible = 10;
     function filterShowcaseItems(items) {
       const q = document.getElementById("pubSearch").value.trim().toLowerCase();
@@ -889,6 +942,7 @@
       const year = document.getElementById("pubFilterYear").value;
 
       const result = items.filter(item => {
+        if (!item.isEvent && availability(item) === "off") return false;
         const textMatch = !q ||
           String(item.itemName || "").toLowerCase().includes(q) ||
           String(item.eventName || "").toLowerCase().includes(q) ||
@@ -922,7 +976,7 @@
 
       const imageBlock = imgUrl
         ? `<div class="cat-img-wrap" style="position:relative;margin-bottom:0.45rem;">
-             <img src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" style="margin-bottom:0;"
+             <img loading="lazy" decoding="async" src="${imgUrl}" alt="${c.itemName || "Produk"}" class="cat-img" style="margin-bottom:0;"
                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
              <div class="cat-img" style="display:none;align-items:center;justify-content:center;flex-direction:column;gap:0.25rem;color:#8894b8;font-size:0.75rem;margin-bottom:0;">
                <span style="font-size:1.3rem;">🖼️</span>
@@ -945,11 +999,11 @@
             <h4 style="font-size:0.9rem;color:#fff;margin-bottom:0.25rem;">${c.itemName || c.eventName}</h4>
             <p style="font-size:0.74rem;color:#adb7d3;line-height:1.4;margin-bottom:0.35rem;">${detailText}</p>
             ${c.eventName ? `<div style="font-size:0.7rem;color:#dbe0f0;">🎪 Event: <strong>${c.eventName}</strong></div>` : ""}
-            ${c.startDate ? `<div style="font-size:0.7rem;color:#34d399;margin-top:0.1rem;">📅 Tanggal: <strong>${c.startDate}</strong></div>` : ""}
+            <div style="font-size:0.7rem;color:#34d399;margin-top:0.1rem;">${periodText(c)}</div>
           </div>
           <div style="border-top:1px solid #29365e;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
             <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;">${priceText}</div>
-            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">${catalogFeeDetail(c)}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;">🛒 Request Produk</button>`}
+            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">${catalogFeeDetail(c)}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;" ${availability(c) === "upcoming" ? "disabled" : ""}>${availability(c) === "upcoming" ? "Segera tersedia" : "🛒 Request Produk"}</button>`}
           </div>
         </div>
       `;
@@ -1008,6 +1062,7 @@
       ["selectedCatalogId","selectedCatalogPrice","selectedCatalogFee"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==="selectedCatalogId"?"":"0";});
       const feeTypeEl=document.getElementById("selectedCatalogFeeType"); if(feeTypeEl)feeTypeEl.value="Fixed";
       const priceInput=document.getElementById("requestItemPrice"); if(priceInput)priceInput.value="";
+      setRequestCurrency(accountCurrency(), isPerKgScheme());
       document.getElementById("selectedCatalogPreview")?.classList.add("hidden");
       document.getElementById("selectedCatalogThumb").src = "";
       updateCustomerPhotoVisibility();
@@ -1040,8 +1095,13 @@
         document.getElementById("selectedCatalogPreview")?.classList.remove("hidden");
         updateCustomerPhotoVisibility();
       } else {
-        clearSelectedCatalogPhoto();
+        // Tanpa foto: kosongkan preview saja, data produk katalog tetap dipakai
+        document.getElementById("selectedCatalogPhotoUrl").value = "";
+        document.getElementById("selectedCatalogPreview")?.classList.add("hidden");
+        updateCustomerPhotoVisibility();
       }
+      const picked = publicItems.concat(catalogItems).find((i) => String(i.catalogId) === decodeURIComponent(encodedCatalogId || ""));
+      setRequestCurrency(picked ? picked.currency : accountCurrency(), true);
 
       if (price > 0 && isPercentJastip()) {
         document.getElementById("estItemPrice").value = price;
@@ -1067,7 +1127,31 @@
           : "Foto katalog digunakan otomatis";
       }
     }
+    // ===== Mata uang pada form request =====
+    const CURRENCY_SYMBOLS = { IDR:"Rp", JPY:"¥", KRW:"₩", SGD:"S$", THB:"฿", MYR:"RM", USD:"$", EUR:"€", CNY:"CN¥", HKD:"HK$", TWD:"NT$", AUD:"A$", GBP:"£", SAR:"SR", VND:"₫", PHP:"₱", INR:"₹", AED:"AED", NZD:"NZ$", CAD:"C$", TRY:"₺" };
+    (() => {
+      const select = document.getElementById("requestCurrency");
+      Object.keys(CURRENCY_SYMBOLS).forEach((code) => select.add(new Option(code, code)));
+    })();
+
+    function setRequestCurrency(cur, locked) {
+      const select = document.getElementById("requestCurrency"), code = fxCode(cur);
+      if (![...select.options].some((o) => o.value === code)) select.add(new Option(code, code));
+      select.value = code;
+      select.disabled = Boolean(locked);
+    }
+    function accountCurrency() { return (sessionToken && sessionToken.currency) || "IDR"; }
+
+    function updateRequestPriceInfo() {
+      const code = document.getElementById("requestCurrency").value;
+      const price = Number(document.getElementById("requestItemPrice").value) || 0;
+      const idr = fxToIdr(price, code);
+      document.getElementById("requestSymbol").textContent = CURRENCY_SYMBOLS[code] || code;
+      document.getElementById("requestPriceIdr").textContent = code !== "IDR" && price && idr !== null ? `≈ ${fxRaw(idr, "IDR")}` : "";
+    }
+
     function updateFeeEstimate() {
+      updateRequestPriceInfo();
       if (!sessionToken) return;
       const q = Math.max(0.1, Number(document.getElementById("qty").value || 1));
       const curr = sessionToken.currency || "IDR";
@@ -1078,17 +1162,24 @@
         const fee = Number(document.getElementById("selectedCatalogFee")?.value || 0);
         const mode = String(document.getElementById("selectedCatalogFeeType")?.value || "Fixed").toLowerCase();
         const feeTotal = mode.includes("percent") ? selectedPrice * q * fee / 100 : fee * q;
-        document.getElementById("estFlatFee").value = mode === "kurs" ? "Sudah termasuk dalam harga" : formatMoney(feeTotal, itemCurr);
+        document.getElementById("estFlatFee").value = mode === "kurs"
+          ? `Kurs ${fxRaw(fee, "IDR")} = ${fxRaw(selectedPrice * q * fee, "IDR")}`
+          : formatMoney(feeTotal, itemCurr);
         return;
       }
 
       if (isPerKgScheme()) {
-        document.getElementById("estFlatFee").value = Number(sessionToken.flatFee) > 0 ? formatMoney(sessionToken.flatFee * q, "EUR") : "Menunggu biaya per kg dari admin";
+        document.getElementById("estFlatFee").value = Number(sessionToken.flatFee) > 0 ? formatMoney(sessionToken.flatFee * q, curr) : "Menunggu biaya per kg dari admin";
         return;
       }
 
-      // Manual request tidak memakai fee customer. Fee hanya berasal dari produk katalog.
-      document.getElementById("estFlatFee").value = "Ditentukan dari fee produk katalog";
+      // Request manual: tarif diisi admin; saat edit tampilkan tarif yang sudah tersimpan
+      const editRow = Number(document.getElementById("editRowIndex").value);
+      const saved = editRow ? currentOrders.find((o) => Number(o.rowIndex) === editRow) : null;
+      let text = "Ditentukan dari fee produk atau admin";
+      if (saved && /kurs/i.test(saved.jastipType)) text = `Kurs ${fxRaw(saved.fxRate, "IDR")}`;
+      else if (saved && Number(saved.flatFee) > 0) text = isPercentJastip(saved.jastipType) ? `${saved.flatFee}%` : formatMoney(saved.flatFee * q, saved.currency);
+      document.getElementById("estFlatFee").value = text;
     }
 
     document.getElementById("qty").addEventListener("input", updateFeeEstimate);
@@ -1105,7 +1196,9 @@
       statusBadge.className = `badge ${completed ? "badge-comp" : "badge-fin"}`;
 
       document.getElementById("activeJastipSchemeDisplay").innerText = `${jType} • Mata Uang: ${curr} • Fee mengikuti produk katalog`;
-      document.getElementById("estFeeLabel").innerText = "Estimasi Fee Jastip Produk Katalog";
+      document.getElementById("estFeeLabel").innerText = "Estimasi Fee Jastip";
+      if (!document.getElementById("editRowIndex").value && !document.getElementById("selectedCatalogId").value &&
+          !document.getElementById("requestItemPrice").value) setRequestCurrency(curr, isPerKgScheme());
       if (isPerKgScheme()) {
         document.getElementById("qtyInputLabel").innerText = "Estimasi Berat (Kg) *";
         document.getElementById("estPriceWrapper")?.classList.add("hidden");
@@ -1149,12 +1242,12 @@
     function applyKgUI() {
       const kg = isPerKgScheme();
       document.getElementById("senderFields").classList.toggle("hidden", !kg);
-      document.getElementById("requestItemPrice").parentElement.classList.toggle("hidden", kg);
+      document.getElementById("requestItemPrice").parentElement.parentElement.classList.toggle("hidden", kg);
       document.getElementById("tabBtn-catalog").classList.toggle("hidden", kg);
       document.getElementById("itemPhotoLabel").innerText = kg ? "Upload Foto Produk *" : "Upload Foto Produk";
       if (kg) {
         document.getElementById("estFeeLabel").innerText = "Estimasi Biaya Jastip (biaya per kg)";
-        document.getElementById("activeJastipSchemeDisplay").innerText = `Per Kg • ${Number(sessionToken.flatFee) > 0 ? formatMoney(sessionToken.flatFee, "EUR") + " per kg" : "biaya per kg belum ditentukan admin"} • Mata Uang: EUR`;
+        document.getElementById("activeJastipSchemeDisplay").innerText = `Per Kg • ${Number(sessionToken.flatFee) > 0 ? formatMoney(sessionToken.flatFee, accountCurrency()) + " per kg" : "biaya per kg belum ditentukan admin"} • Mata Uang: ${fxCode(accountCurrency())}`;
       }
     }
 
@@ -1215,8 +1308,71 @@
     }
 
     let authMode = "login";
+    let resetToken = "";
+    function clearResetState() {
+      resetToken = "";
+      document.getElementById("resetStatus").textContent = "";
+      document.getElementById("resetOtp").value = "";
+      document.getElementById("resetPasswordFields").classList.add("hidden");
+      ["resetPass", "resetPass2"].forEach((id) => { const el = document.getElementById(id); el.value = ""; el.required = false; });
+    }
+    document.getElementById("resetPhone").addEventListener("input", clearResetState);
+
+    async function callReset(action, extra) {
+      const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ action, phone: document.getElementById("resetPhone").value.trim() }, extra)) });
+      return res.json();
+    }
+
+    async function resetRequest(action, btn) {
+      const phone = document.getElementById("resetPhone").value.trim(), otp = document.getElementById("resetOtp").value.trim();
+      if (!phone) return alert("Masukkan nomor HP terlebih dahulu.");
+      if (action === "verifyResetOtp" && !otp) return alert("Masukkan kode OTP.");
+      if (action === "sendResetOtp") clearResetState();
+      btn.disabled = true;
+      try {
+        const data = await callReset(action, { otp });
+        if (data.status !== "success") return alert(data.message || "Gagal.");
+        if (phone !== document.getElementById("resetPhone").value.trim()) return;
+        if (action === "sendResetOtp") document.getElementById("resetStatus").textContent = data.message;
+        else {
+          resetToken = data.verifyToken;
+          document.getElementById("resetStatus").textContent = "✓ Nomor terverifikasi. Buat password baru.";
+          document.getElementById("resetPasswordFields").classList.remove("hidden");
+          ["resetPass", "resetPass2"].forEach((id) => document.getElementById(id).required = true);
+        }
+      } catch (err) { alert("Error: " + err.message); }
+      finally { btn.disabled = false; }
+    }
+
+    async function submitNewPassword(event) {
+      event.preventDefault();
+      if (!resetToken) return alert("Verifikasi OTP terlebih dahulu.");
+      const password = document.getElementById("resetPass").value;
+      if (password !== document.getElementById("resetPass2").value) return alert("Ketik ulang password tidak sama.");
+      const btn = document.getElementById("btnResetSave");
+      btn.disabled = true;
+      try {
+        const data = await callReset("resetPassword", { verifyToken: resetToken, password });
+        alert(data.message || "Gagal mengganti password.");
+        if (data.status === "success") {
+          const phone = document.getElementById("resetPhone").value.trim();
+          document.getElementById("resetForm").reset();
+          switchAuthForm("login");
+          document.getElementById("inputUsername").value = phone;
+        }
+      } catch (err) { alert("Error: " + err.message); }
+      finally { btn.disabled = false; }
+    }
+
     function switchAuthForm(mode) {
       authMode = mode;
+      const reset = mode === "reset";
+      document.getElementById("TokenLoginForm").classList.toggle("hidden", reset);
+      document.getElementById("resetForm").classList.toggle("hidden", !reset);
+      document.getElementById("forgotLink").classList.toggle("hidden", mode !== "login");
+      if (reset) document.getElementById("resetPhone").value = document.getElementById("inputUsername").value;
+      clearResetState();
       document.getElementById("loginPhoneBox").classList.toggle("hidden", mode === "signup");
       document.getElementById("inputUsername").required = mode === "login";
       document.getElementById("signupPhone").required = mode === "signup";
@@ -1272,7 +1428,7 @@
           sessionToken = data.Token;
           sessionToken.customerSessionToken = data.customerSessionToken || "";
           activePaymentConfig = data.paymentConfig || {};
-          if (Array.isArray(data.catalog)) catalogItems = data.catalog;
+          if (Array.isArray(data.catalog)) catalogItems = data.catalog; if (Array.isArray(data.events)) eventItems = data.events;
           localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({phone, customerSessionToken: sessionToken.customerSessionToken}));
           document.getElementById("activeTokenDisplay").textContent = "Customer Account";
 applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders); renderCustomerTransactions(data.transactions || []); initCustomerCatalogFilters(); showCustomerWorkspace();
@@ -1295,7 +1451,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
             if (data.fx) FX = data.fx;
             if (data.status === "success") {
               sessionToken = Object.assign({},data.Token,{customerSessionToken:data.customerSessionToken || savedSession.customerSessionToken});
-              activePaymentConfig=data.paymentConfig||{}; if(Array.isArray(data.catalog)) catalogItems=data.catalog;
+              activePaymentConfig=data.paymentConfig||{}; if(Array.isArray(data.catalog)) catalogItems=data.catalog; if (Array.isArray(data.events)) eventItems = data.events;
 applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); renderCustomerOrders(data.orders||[]); renderCustomerTransactions(data.transactions||[]); initCustomerCatalogFilters(); renderCustomerCatalog(); showCustomerWorkspace();
             } else { localStorage.removeItem(SESSION_STORAGE_KEY); document.getElementById("sessionLoader")?.classList.add("hidden"); showPublicShowcase(); }
           } catch(err) { document.getElementById("sessionLoader")?.classList.add("hidden"); showPublicShowcase(); }
@@ -1373,6 +1529,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
           activePaymentConfig = data.paymentConfig || activePaymentConfig;
           if (Array.isArray(data.catalog)) {
             catalogItems = data.catalog;
+            eventItems = data.events || eventItems;
           }
 
           applyTokenStateUI();
@@ -1387,18 +1544,29 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
     let currentTransactions = [];
 
     // Tagihan berkurang begitu bukti bayar dikirim; transaksi yang ditolak dihitung lagi.
+    // Rincian mata uang asing di bawah nilai rupiah
+    function foreignTotals(orders) {
+      const sums = {};
+      orders.forEach(o => { const c = fxCode(o.currency); if (c !== "IDR") sums[c] = (sums[c] || 0) + (Number(o.totalPrice) || 0); });
+      return Object.entries(sums).map(([c, v]) => fxRaw(v, c)).join(" + ");
+    }
     function updatePaymentSummary() {
-      const covered = new Set();
+      const covered = new Set(), paidIds = new Set();
       let waiting = 0;
       currentTransactions.forEach(t => {
         const st = String(t.paymentStatus || "").toLowerCase();
         if (st === "rejected") return;
-        String(t.orderIds || "").split(",").forEach(id => covered.add(id.trim()));
+        String(t.orderIds || "").split(",").forEach(id => { covered.add(id.trim()); if (st === "paid") paidIds.add(id.trim()); });
         if (st !== "paid") waiting += fxToIdr(t.amount, t.currency) || 0;
       });
       const due = currentOrders.reduce((sum, o) =>
         ["approved", "purchased", "finished"].includes(String(o.status || "").toLowerCase()) && !covered.has(String(o.orderId))
           ? sum + orderIdr(o, o.totalPrice) : sum, 0);
+      const dueOrders = currentOrders.filter(o => ["approved", "purchased", "finished"].includes(String(o.status || "").toLowerCase()) && !covered.has(String(o.orderId)));
+      document.getElementById("fxAll").innerText = foreignTotals(currentOrders.filter(o => !["cancelled", "rejected"].includes(String(o.status || "").toLowerCase())));
+      document.getElementById("fxDue").innerText = foreignTotals(dueOrders);
+      document.getElementById("fxUnpaid").innerText = foreignTotals(dueOrders);
+      document.getElementById("fxPaid").innerText = foreignTotals(currentOrders.filter(o => paidIds.has(String(o.orderId))));
       document.getElementById("totalApprovedDisplay").innerText = formatMoney(due, "IDR");
       document.getElementById("totalUnpaidDisplay").innerText = formatMoney(due, "IDR");
       document.getElementById("miniUnpaidVal").innerText = formatMoney(due, "IDR");
@@ -1650,7 +1818,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
       more.innerHTML = "";
 
       let filtered = catalogItems.filter(c => {
-        const isAllowedType = isPerPieceScheme(c.jastipType); if (!isAllowedType) return false;
+        const isAllowedType = isPerPieceScheme(c.jastipType); if (!isAllowedType || availability(c) === "off") return false;
         const itemCat = c.category || ""; const matchCountry = fCountry === "ALL" || itemCat === fCountry;
         return matchCountry;
       });
@@ -1679,12 +1847,12 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
               </div>
               <h4 style="font-size:0.88rem;color:#fff;margin-bottom:0.2rem;">${c.itemName}</h4>
               <div style="font-size:0.72rem;color:#adb7d3;">🎪 Event: <strong style="color:#e4e4e7;">${c.eventName || "-"}</strong></div>
-              <div style="font-size:0.72rem;color:#34d399;margin-top:0.1rem;">📅 Mulai Pesan: <strong>${c.startDate || "-"}</strong></div>
+              <div style="font-size:0.72rem;color:#34d399;margin-top:0.1rem;">${periodText(c)}</div>
             </div>
             <div style="border-top:1px solid #29365e;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
               <div style="font-size:.72rem;color:#dbe0f0">${catalogFeeDetail(c)}</div>
-              <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;">+ Masukkan ke Request</button>
+              <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;" ${availability(c) === "upcoming" ? "disabled" : ""}>${availability(c) === "upcoming" ? "Segera tersedia" : "+ Masukkan ke Request"}</button>
             </div>
           </div>
         `;
@@ -1862,7 +2030,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
         senderResi: document.getElementById("senderResi").value.trim(),
         photoUrl: document.getElementById("selectedCatalogPhotoUrl").value || "",
         jastipType: sessionToken.jastipType || "Flat",
-        currency: sessionToken.currency || "IDR",
+        currency: document.getElementById("requestCurrency").value,
         flatFee: document.getElementById("selectedCatalogId").value
           ? Number(document.getElementById("selectedCatalogFee").value || 0)
           : 0,
@@ -1904,6 +2072,9 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
       document.getElementById("notes").value = o.notes === "-" ? "" : o.notes;
       document.getElementById("senderCourier").value = o.senderCourier || "";
       document.getElementById("senderResi").value = o.senderResi || "";
+      clearSelectedCatalogPhoto();
+      document.getElementById("requestItemPrice").value = Number(o.itemPrice) || "";
+      setRequestCurrency(o.currency, isPerKgScheme(o.jastipType) || /kurs/i.test(o.jastipType) || (Number(o.flatFee) > 0 && !isPercentJastip(o.jastipType)));
       updateFeeEstimate();
       document.getElementById("orderFormCard").scrollIntoView({ behavior: "smooth" });
     }
@@ -2022,7 +2193,33 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
       document.getElementById("TokenLoginForm").reset();
       showPublicShowcase();
     }
-  </script>
+  
+    // ===== Toggle lihat password =====
+    function addPasswordToggles() {
+      const eye = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const slash = eye.replace("</svg>", '<path d="M4 4l16 16"/></svg>');
+      document.querySelectorAll('input[type="password"]').forEach((input) => {
+        const wrap = document.createElement("span");
+        wrap.style.cssText = "display:block;position:relative;";
+        input.before(wrap);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#94a3b8;cursor:pointer;padding:6px;display:flex;";
+        input.style.paddingRight = "2.6rem";
+        wrap.append(input, btn);
+        const show = (on) => {
+          input.type = on ? "text" : "password";
+          btn.innerHTML = on ? slash : eye;
+          btn.setAttribute("aria-label", on ? "Sembunyikan password" : "Lihat password");
+          btn.setAttribute("aria-pressed", String(on));
+        };
+        show(false);
+        btn.onclick = () => show(input.type === "password");
+        input.form?.addEventListener("reset", () => show(false));
+      });
+    }
+    addPasswordToggles();
+</script>
   <div id="viewOrderModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.82);overflow:auto;padding:1rem;">
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="viewOrderTitle" style="max-width:720px;margin:2rem auto;">
       <div style="display:flex;justify-content:space-between;gap:1rem;margin-bottom:1rem;"><h3 id="viewOrderTitle" style="font-size:.95rem;"></h3><button type="button" class="btn-dark" onclick="document.getElementById('viewOrderModal').classList.add('hidden')">Tutup ✕</button></div>
