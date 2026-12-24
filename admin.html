@@ -894,7 +894,7 @@
           <div>
             <label>Nama Event / Trip *</label>
             <input type="text" id="evName" required placeholder="Contoh: Open PO Jakarta / Trip Seoul" class="input">
-            <label>Poster / Foto Event</label><input type="file" id="evImage" accept="image/*" class="input">
+            <label>Poster / Foto Event</label><input type="file" id="evImage" accept="image/*" class="input"><label id="rmEvPhotoWrap" class="" style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;color:#fca5a5;margin-top:.35rem;cursor:pointer;"><input type="checkbox" id="rmEvPhoto"> Hapus foto lama saat disimpan</label>
           </div>
           <div>
             <label>Negara Jastip *</label>
@@ -1049,7 +1049,7 @@
         </div>
         <form id="staffForm" class="grid-3" style="align-items:end;">
           <input type="hidden" id="sId">
-          <div><label for="sPhoto">Foto Karyawan</label><div style="display:flex;gap:.5rem;align-items:center"><img id="sPhotoPreview" class="hidden" alt="Foto karyawan" style="width:48px;height:48px;border-radius:50%;object-fit:cover"><input type="file" id="sPhoto" accept="image/*" class="input" onchange="pickStaffPhoto(this)"></div></div>
+          <div><label for="sPhoto">Foto Karyawan</label><div style="display:flex;gap:.5rem;align-items:center"><img id="sPhotoPreview" class="hidden" alt="Foto karyawan" style="width:48px;height:48px;border-radius:50%;object-fit:cover"><input type="file" id="sPhoto" accept="image/*" class="input" onchange="pickStaffPhoto(this)"><label id="rmStaffPhotoWrap" class="" style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;color:#fca5a5;margin-top:.35rem;cursor:pointer;"><input type="checkbox" id="rmStaffPhoto"> Hapus foto lama saat disimpan</label></div></div>
           <div><label>Nama Lengkap *</label><input type="text" id="sName" required placeholder="Nama lengkap karyawan" class="input"></div>
           <div><label>Username Login *</label><input type="text" id="sUser" required placeholder="Username login" class="input"></div>
           <div><label>Password (Kosongkan jika tetap)</label><input type="password" id="sPass" placeholder="••••••••" class="input"></div>
@@ -1406,7 +1406,7 @@
                  onclick="openPhotoPreview(this.src, document.getElementById('editCatName').value)"
                  title="Klik untuk perbesar foto"
                  style="width:64px;height:64px;object-fit:cover;border-radius:0.55rem;border:1px solid rgba(212,175,55,0.35);cursor:zoom-in;background:#0f172a;flex-shrink:0;">
-            <input type="file" id="editCatFileInput" accept="image/*" onchange="handleEditCatImageChange(event)" class="input" style="border:none;background:transparent;padding:0.25rem;font-size:0.76rem;">
+            <input type="file" id="editCatFileInput" accept="image/*" onchange="handleEditCatImageChange(event)" class="input" style="border:none;background:transparent;padding:0.25rem;font-size:0.76rem;"><label id="rmCatPhotoWrap" class="" style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;color:#fca5a5;margin-top:.35rem;cursor:pointer;"><input type="checkbox" id="rmCatPhoto"> Hapus foto lama saat disimpan</label>
           </div>
         </div>
 
@@ -2439,7 +2439,7 @@
           image = await compressImageDataUrl(raw, 1400, 0.82);
         }
         const res = await apiCall("adminShipOrder", { rowIndex: Number(f.dataset.row), orderId: f.dataset.order,
-          courier: document.getElementById("shipCourier").value.trim(), trackingNumber: document.getElementById("shipResi").value.trim(), shippedImageBase64: image }, 60000);
+          courier: document.getElementById("shipCourier").value.trim(), trackingNumber: document.getElementById("shipResi").value.trim(), shippedImageBase64: image, removePhoto: document.getElementById("rmShipPhoto").checked }, 60000);
         if (res.status === "success") {
           document.getElementById("shipModal").classList.add("hidden");
           alert("Data pengiriman berhasil disimpan.");
@@ -2736,6 +2736,7 @@ function closePhotoPreview() {
 // FUNGSI MODAL EDIT & HAPUS KATALOG
 // =========================================================================
 function openEditCatalogModal(rowIndex) {
+      document.getElementById("rmCatPhoto").checked = false;
   const item = allCatalogData.find(x => Number(x.rowIndex) === Number(rowIndex));
   if (!item) return;
 
@@ -2805,6 +2806,7 @@ async function submitEditCatalog(e) {
       jastipType: "Per Piece",
       status: document.getElementById("editCatStatus").value,
       existingPhotoUrl: document.getElementById("editCatExistingPhoto").value,
+      removePhoto: document.getElementById("rmCatPhoto").checked,
       imageBase64: editCatalogNewBase64 || ""
     };
 
@@ -3564,6 +3566,7 @@ function escapeHtml(str) {
       let imageBase64 = ""; if (evFile) imageBase64 = await fileToBase64(evFile);
       const res = await apiCall("saveEvent", {
         imageBase64,
+        removePhoto: document.getElementById("rmEvPhoto").checked,
         rowIndex: idEl?.dataset.rowIndex ? Number(idEl.dataset.rowIndex) : null,
         eventId: idEl?.value || "",
         eventName: document.getElementById("evName").value.trim(),
@@ -3580,6 +3583,7 @@ function escapeHtml(str) {
     });
 
     function resetEventForm() {
+      document.getElementById("rmEvPhoto").checked = false;
       const form = document.getElementById("eventForm");
       if (form) form.reset();
       const idEl = document.getElementById("evId");
@@ -4118,6 +4122,7 @@ function renderStaffTable() {
 
 // 4. Isi Form untuk Mode Edit Karyawan
 function editStaff(rowIndex) {
+      document.getElementById("rmStaffPhoto").checked = false;
   const staff = staffList.find(u => Number(u.rowIndex) === Number(rowIndex));
   if (!staff) return;
 
@@ -4143,6 +4148,7 @@ function editStaff(rowIndex) {
 
 // 5. Reset Form Karyawan (Pastikan hidden #sId ikut ter-reset)
 function resetStaffForm() {
+      document.getElementById("rmStaffPhoto").checked = false;
   const form = document.getElementById("staffForm");
   form.reset();
   document.getElementById("sId").value = "";
@@ -4180,6 +4186,7 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
       method: "POST",
       body: JSON.stringify({
         action: "saveStaff",
+        removePhoto: document.getElementById("rmStaffPhoto").checked,
         sessionToken: sessionToken,
         rowIndex: rowIndex || null,
         fullName: fullName,
@@ -4564,7 +4571,7 @@ async function deleteStaff(rowIndex, staffName) {
       const oldResetEvent=window.resetEventForm; window.resetEventForm=function(){oldResetEvent();};
       // Event edit action is added to each event row.
       const oldRenderEvents=window.renderEventsTable;
-      if(oldRenderEvents && !window.__eventEditWrapped){ window.renderEventsTable=function(){oldRenderEvents(); document.querySelectorAll('#eventsTableBody tr').forEach((tr,i)=>{const ev=allEvents[i]; if(!ev)return; const cell=tr.lastElementChild; if(cell && !cell.querySelector('[data-edit-event]')){const b=document.createElement('button');b.type='button';b.className='btn-gold';b.textContent='Edit';b.dataset.editEvent='1';b.style.marginRight='.35rem';b.onclick=()=>{document.getElementById('evId').value=ev.eventId||'';document.getElementById('evId').dataset.rowIndex=ev.rowIndex;document.getElementById('evName').value=ev.eventName||'';document.getElementById('evCountry').value=ev.country||'';document.getElementById('evStart').value=ev.startDate||'';document.getElementById('evEnd').value=ev.endDate||'';document.getElementById('evStatus').value=ev.status||'Open PO';openAdminFormModal('eventFormModal','Edit Event');};cell.insertBefore(b,cell.firstChild);}});}; window.__eventEditWrapped=true; }
+      if(oldRenderEvents && !window.__eventEditWrapped){ window.renderEventsTable=function(){oldRenderEvents(); document.querySelectorAll('#eventsTableBody tr').forEach((tr,i)=>{const ev=allEvents[i]; if(!ev)return; const cell=tr.lastElementChild; if(cell && !cell.querySelector('[data-edit-event]')){const b=document.createElement('button');b.type='button';b.className='btn-gold';b.textContent='Edit';b.dataset.editEvent='1';b.style.marginRight='.35rem';b.onclick=()=>{document.getElementById('rmEvPhoto').checked=false;document.getElementById('evId').value=ev.eventId||'';document.getElementById('evId').dataset.rowIndex=ev.rowIndex;document.getElementById('evName').value=ev.eventName||'';document.getElementById('evCountry').value=ev.country||'';document.getElementById('evStart').value=ev.startDate||'';document.getElementById('evEnd').value=ev.endDate||'';document.getElementById('evStatus').value=ev.status||'Open PO';openAdminFormModal('eventFormModal','Edit Event');};cell.insertBefore(b,cell.firstChild);}});}; window.__eventEditWrapped=true; }
       // Load transactions whenever the dedicated payment page is opened.
       const originalSwitch=window.switchView; if(typeof originalSwitch==='function') window.switchView=function(v){originalSwitch(v);if(v==='payments'){if(typeof loadPaymentConfig==='function') loadPaymentConfig();if(typeof loadAdminTransactions==='function') loadAdminTransactions();}};
     }
@@ -4613,7 +4620,7 @@ async function deleteStaff(rowIndex, staffName) {
       <form id="shipForm" onsubmit="saveShipping(event)" style="display:grid;gap:.8rem;">
         <div><label for="shipCourier">Kurir yang digunakan *</label><input id="shipCourier" class="input" required placeholder="DHL, JNE, FedEx..."></div>
         <div><label for="shipResi">Nomor resi *</label><input id="shipResi" class="input" required></div>
-        <div><label for="shipPhoto">Foto produk sudah dikirim</label><input id="shipPhoto" type="file" accept="image/*" class="input"><a id="shipPhotoLink" class="hidden" target="_blank" rel="noopener" style="font-size:.8rem;color:#f6e29f;">Lihat foto tersimpan</a></div>
+        <div><label for="shipPhoto">Foto produk sudah dikirim</label><input id="shipPhoto" type="file" accept="image/*" class="input"><label id="rmShipPhotoWrap" class="" style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;color:#fca5a5;margin-top:.35rem;cursor:pointer;"><input type="checkbox" id="rmShipPhoto"> Hapus foto lama saat disimpan</label><a id="shipPhotoLink" class="hidden" target="_blank" rel="noopener" style="font-size:.8rem;color:#f6e29f;">Lihat foto tersimpan</a></div>
         <div style="display:flex;justify-content:flex-end;gap:.5rem;"><button type="button" class="btn-dark" onclick="document.getElementById('shipModal').classList.add('hidden')">Batal</button><button type="submit" id="shipSave" class="btn-gold">Simpan pengiriman</button></div>
       </form>
     </div>
