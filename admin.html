@@ -486,6 +486,48 @@
       font-size: 1.5rem;
       box-shadow: 0 4px 20px rgba(212, 175, 55, 0.18);
     }
+    .nav-menu-desktop { display:none !important; }
+    .nav-toggle-btn { display:inline-flex; align-items:center; gap:.4rem; }
+    .nav-mobile-drawer { display:flex; position:fixed; top:0; bottom:0; left:0; width:min(18rem,85vw); z-index:1000; overflow-y:auto; border-right:1px solid var(--border-gold); transform:translateX(-105%); visibility:hidden; transition:transform .25s, visibility .25s; }
+    .nav-mobile-drawer.open { transform:none; visibility:visible; }
+    .nav-mobile-drawer .nav-mobile-grid { grid-template-columns:1fr; }
+    .nav-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:999; }
+    .nav-mobile-drawer.open ~ .nav-backdrop, body:has(.nav-mobile-drawer.open) .nav-backdrop { display:block; }
+    .bulk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:.75rem; margin-bottom:.9rem; padding:.9rem; border:1px solid var(--border-gold); border-radius:.8rem; }
+    .bulk-grid label { display:block; margin:0 0 .3rem; color:var(--gold-light); }
+    .bulk-grid .input { width:100%; }
+    .nav-mobile-drawer .nav-brand-wrap { flex:0 0 auto; padding:1rem .9rem .75rem; border-bottom:1px solid var(--border-subtle); margin-bottom:.75rem; }
+    .nav-mobile-drawer .nav-title { white-space:normal; font-size:1rem; }
+    .nav-mobile-drawer .nav-subtitle { white-space:normal; }
+    :root { --side:19rem; }
+    .nav-mobile-drawer { box-sizing:border-box; overflow-x:hidden; padding:.75rem; }
+    .nav-mobile-drawer > * { flex-shrink:0; min-width:0; box-sizing:border-box; }
+    .nav-mobile-drawer .nav-mobile-grid { gap:.4rem; padding:0; }
+    .nav-mobile-drawer .nav-mobile-grid button { display:flex; align-items:center; gap:.75rem; width:100%; min-height:2.75rem; }
+    .nav-mobile-drawer #clockBar { padding:.9rem; }
+    .nav-mobile-drawer #clockStatus { overflow-wrap:anywhere; }
+    .side-toggle { display:none; align-self:flex-end; }
+    /* Dashboard: kartu menyesuaikan lebar layar */
+    #view-dashboard .grid-2 { grid-template-columns:repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); }
+    #view-dashboard .card { min-width:0; }
+    #view-dashboard .section-header { flex-wrap:wrap; gap:.6rem; }
+    #view-dashboard .table-wrap { overflow-x:auto; }
+    .chart-box { position:relative; height:clamp(14rem, 36vh, 22rem); }
+    /* Desktop: setelah login, menu tetap di sebelah kiri */
+    @media (min-width: 900px) {
+      body:has(#mobileMenuBtn:not(.hidden)) { padding-left:var(--side); transition:padding-left .25s; }
+      body:has(#mobileMenuBtn:not(.hidden)) nav,
+      body:has(#mobileMenuBtn:not(.hidden)) .nav-backdrop { display:none; }
+      body:has(#mobileMenuBtn:not(.hidden)) .nav-mobile-drawer { transform:none; visibility:visible; width:var(--side); z-index:60; transition:width .25s; }
+      .side-toggle { display:block !important; }
+      body.side-mini { --side:5rem; }
+      body.side-mini .nav-mobile-drawer .menu-text,
+      body.side-mini .nav-mobile-drawer .nav-title .gold-gradient,
+      body.side-mini .nav-mobile-drawer .nav-subtitle,
+      body.side-mini #clockBar { display:none !important; }
+      body.side-mini .nav-mobile-drawer .nav-mobile-grid button { justify-content:center; padding-left:0; padding-right:0; }
+      body.side-mini .nav-mobile-drawer .nav-title { justify-content:center; }
+    }
   </style>
   <!-- Chart.js & PDF.js untuk Grafik dan Ekstraksi PDF -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -559,21 +601,32 @@
       </button>
     </div>
 
+</nav>
+  <div class="nav-backdrop" onclick="toggleMobileMenu(false)"></div>
     <div id="mobileNavDrawer" class="nav-mobile-drawer">
-      <div class="nav-mobile-grid">
-        <button id="m-tab-dashboard" onclick="switchView('dashboard'); toggleMobileMenu(false)" class="btn-dark">📊 Dashboard</button>
-        <button id="m-tab-orders" onclick="switchView('orders'); toggleMobileMenu(false)" class="btn-dark">📦 Orders</button>
-        <button id="m-tab-catalog" onclick="switchView('catalog'); toggleMobileMenu(false)" class="btn-dark">🛍️ Katalog</button>
-        <button id="m-tab-events" onclick="switchView('events'); toggleMobileMenu(false)" class="btn-dark">🗓️ Event Jastip</button>
-        <button id="m-tab-tokens" onclick="switchView('tokens'); toggleMobileMenu(false)" class="btn-dark">👥 List Customer</button>
-        <button id="m-tab-payments" onclick="switchView('payments'); toggleMobileMenu(false)" class="btn-dark">💳 Pembayaran</button>
-        <button id="m-tab-staff" onclick="switchView('staff'); toggleMobileMenu(false)" class="btn-dark">👥 Karyawan</button>
-        <button id="m-tab-roles" onclick="switchView('roles'); toggleMobileMenu(false)" class="btn-dark">🛡️ Role &amp; Akses</button>
-        <button onclick="adminLogout(); toggleMobileMenu(false)" class="btn-red">🚪 Logout</button>
+          <div id="clockBar" class="card hidden" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.4rem;">
+      <div>
+        <h3 class="section-title">Absensi saya</h3>
+        <p id="clockStatus" class="section-sub">Memuat...</p>
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <button type="button" id="btnClockIn" class="btn-green" onclick="doClock('clockIn')" disabled>Clock In</button>
+        <button type="button" id="btnClockOut" class="btn-red" onclick="doClock('clockOut')" disabled>Clock Out</button>
       </div>
     </div>
-  </nav>
-
+      <div class="nav-mobile-grid">
+        <button id="m-tab-dashboard" onclick="switchView('dashboard'); toggleMobileMenu(false)" class="btn-dark" title="Dashboard"><span>📊</span><span class="menu-text">Dashboard</span></button>
+        <button id="m-tab-orders" onclick="switchView('orders'); toggleMobileMenu(false)" class="btn-dark" title="Orders"><span>📦</span><span class="menu-text">Orders</span></button>
+        <button id="m-tab-catalog" onclick="switchView('catalog'); toggleMobileMenu(false)" class="btn-dark" title="Katalog"><span>🛍️</span><span class="menu-text">Katalog</span></button>
+        <button id="m-tab-events" onclick="switchView('events'); toggleMobileMenu(false)" class="btn-dark" title="Event Jastip"><span>🗓️</span><span class="menu-text">Event Jastip</span></button>
+        <button id="m-tab-tokens" onclick="switchView('tokens'); toggleMobileMenu(false)" class="btn-dark" title="List Customer"><span>👥</span><span class="menu-text">List Customer</span></button>
+        <button id="m-tab-payments" onclick="switchView('payments'); toggleMobileMenu(false)" class="btn-dark" title="Pembayaran"><span>💳</span><span class="menu-text">Pembayaran</span></button>
+        <button id="m-tab-staff" onclick="switchView('staff'); toggleMobileMenu(false)" class="btn-dark" title="Karyawan"><span>👥</span><span class="menu-text">Karyawan</span></button>
+        <button id="m-tab-roles" onclick="switchView('roles'); toggleMobileMenu(false)" class="btn-dark" title="Role &amp; Akses"><span>🛡️</span><span class="menu-text">Role &amp; Akses</span></button>
+        <button onclick="adminLogout(); toggleMobileMenu(false)" class="btn-red" title="Logout"><span>🚪</span><span class="menu-text">Logout</span></button>
+      </div>
+    </div>
+  
   <!-- Datalist Negara Global -->
   <datalist id="countryOptions">
     <option value="Indonesia">
@@ -613,16 +666,6 @@
       </form>
     </section>
 
-    <div id="clockBar" class="card hidden" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.25rem;">
-      <div>
-        <h3 class="section-title">Absensi saya</h3>
-        <p id="clockStatus" class="section-sub">Memuat...</p>
-      </div>
-      <div style="display:flex;gap:.5rem;">
-        <button type="button" id="btnClockIn" class="btn-green" onclick="doClock('clockIn')" disabled>Clock In</button>
-        <button type="button" id="btnClockOut" class="btn-red" onclick="doClock('clockOut')" disabled>Clock Out</button>
-      </div>
-    </div>
 
     <!-- 2. DASHBOARD ANALITIK -->
     <section id="view-dashboard" class="hidden" style="display:flex;flex-direction:column;gap:1.25rem;">
@@ -643,7 +686,7 @@
             </div>
           </div>
           <div style="background:rgba(10,10,14,0.5);border-radius:0.75rem;padding:0.75rem;border:1px solid rgba(255,255,255,0.04);">
-            <canvas id="chartOrders" height="160"></canvas>
+            <div class="chart-box"><canvas id="chartOrders"></canvas></div>
           </div>
         </div>
 
@@ -663,7 +706,7 @@
             </div>
           </div>
           <div style="background:rgba(10,10,14,0.5);border-radius:0.75rem;padding:0.75rem;border:1px solid rgba(255,255,255,0.04);">
-            <canvas id="chartProfit" height="160"></canvas>
+            <div class="chart-box"><canvas id="chartProfit"></canvas></div>
           </div>
         </div>
       </div>
@@ -792,6 +835,7 @@
           </div>
 
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="btnDeleteSelectedCat" class="btn-red hidden" onclick="deleteSelectedCatalog()"></button>
             <select id="catCountryFilter" onchange="renderCatalogTable()" class="input" style="width:auto;">
               <option value="ALL">Semua Negara</option>
             </select>
@@ -809,6 +853,7 @@
         <table>
           <thead>
             <tr>
+              <th><input type="checkbox" id="catCheckAll" aria-label="Pilih semua di halaman ini" onchange="toggleCatalogPage(this.checked)"></th>
               <th>Foto Produk</th>
               <th>Nama Barang</th>
               <th>Kategori</th>
@@ -958,7 +1003,6 @@
         <table>
           <thead>
             <tr>
-              <th>Customer &amp; Tanggal</th>
               <th>Detail Customer</th>
               <th>Negara &amp; Skema Jastip</th>
               <th>Jml Request</th>
@@ -973,6 +1017,7 @@
           <tbody id="tokensTableBody"></tbody>
         </table>
       </div>
+      <div id="tokensPagination" style="display:flex;gap:.6rem;justify-content:flex-end;align-items:center;margin-top:.75rem;"></div>
     </section>
 
     <section id="view-payments" class="hidden" style="display:flex;flex-direction:column;gap:1.15rem;"><div id="paymentConfigMount"></div></section>
@@ -988,6 +1033,7 @@
         </div>
         <form id="staffForm" class="grid-3" style="align-items:end;">
           <input type="hidden" id="sId">
+          <div><label for="sPhoto">Foto Karyawan</label><div style="display:flex;gap:.5rem;align-items:center"><img id="sPhotoPreview" class="hidden" alt="Foto karyawan" style="width:48px;height:48px;border-radius:50%;object-fit:cover"><input type="file" id="sPhoto" accept="image/*" class="input" onchange="pickStaffPhoto(this)"></div></div>
           <div><label>Nama Lengkap *</label><input type="text" id="sName" required placeholder="Nama lengkap karyawan" class="input"></div>
           <div><label>Username Login *</label><input type="text" id="sUser" required placeholder="Username login" class="input"></div>
           <div><label>Password (Kosongkan jika tetap)</label><input type="password" id="sPass" placeholder="••••••••" class="input"></div>
@@ -1181,7 +1227,7 @@
             <select id="catFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option><option value="Kurs">Fixed Kurs</option></select>
           </div>
           <div>
-            <label>Jastip Fee / Kurs *</label><small style="display:block;color:#94a3b8;">Fixed Kurs: isi Rp per 1 mata uang asing, contoh 146</small>
+            <label>Jastip Fee / Kurs *</label>
             <input type="number" id="catFee" min="0" step="any" value="0" required class="input">
           </div>
         </div>
@@ -1212,23 +1258,20 @@
         <button onclick="closeGeminiPreviewModal()" class="btn-dark">✕ Tutup</button>
       </div>
 
-      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;margin-bottom:0.95rem;background:rgba(212,175,55,0.06);border:1px solid var(--border-gold);padding:0.75rem 0.9rem;border-radius:0.75rem;">
-        <label style="margin:0;color:var(--gold-light);">Terapkan Event:</label>
-        <select id="bulkGeminiEvent" onchange="applyBulkGeminiEvent()" class="input" style="width:auto;min-width:170px;">
+      <div class="bulk-grid">
+        <div><label for="bulkGeminiEvent">Terapkan Event</label><select id="bulkGeminiEvent" onchange="applyBulkGeminiEvent()" class="input" style="width:auto;min-width:170px;">
           <option value="">-- Tanpa Event --</option>
-        </select>
-        <label style="margin:0;color:var(--gold-light);">Default Negara:</label>
-        <select id="bulkGeminiCountry" class="input" onchange="applyBulkGeminiCountry()" style="width:145px;"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select>
-        <label style="margin:0;color:var(--gold-light);">Tipe Jastip Fee:</label>
-        <select id="bulkGeminiType" onchange="applyBulkGeminiType()" class="input" style="width:auto;">
+        </select></div>
+        <div><label for="bulkGeminiCategory">Default Kategori</label><select id="bulkGeminiCategory" class="input" onchange="applyBulkGeminiCategory()"><option value="">Sesuai hasil AI</option><option>Shoes</option><option>Bag</option><option>Clothing</option><option>Furniture</option><option>Electronics</option><option>Cosmetics</option><option>Food</option><option>Accessories</option><option>Toys</option><option>Homeware</option><option>Other</option></select></div>
+        <div><label for="bulkGeminiCountry">Default Negara</label><select id="bulkGeminiCountry" class="input" onchange="applyBulkGeminiCountry()" style="width:145px;"><option>Indonesia</option><option>Jepang</option><option>Korea Selatan</option><option>Singapura</option><option>Thailand</option><option>Malaysia</option><option>China</option><option>Taiwan</option><option>Hong Kong</option><option>Australia</option><option>Amerika Serikat</option><option>Inggris</option><option>Prancis</option><option>Belanda</option><option>Japan</option><option>Arab Saudi</option><option>Jerman</option><option>Italia</option><option>Spanyol</option><option>Vietnam</option><option>Filipina</option><option>India</option><option>Uni Emirat Arab</option><option>Selandia Baru</option><option>Kanada</option><option>Turki</option></select></div>
+        <div><label for="bulkGeminiType">Tipe Jastip Fee</label><select id="bulkGeminiType" onchange="applyBulkGeminiType()" class="input" style="width:auto;">
           <option value="Fixed">Fixed</option>
           <option value="Percent">Persen (%)</option>
           <option value="Kurs">Fixed Kurs</option>
-        </select>
-        <label for="bulkStart" style="margin:0;color:var(--gold-light);">Mulai (manual):</label><input type="date" id="bulkStart" class="input" style="width:auto;">
-        <label for="bulkEnd" style="margin:0;color:var(--gold-light);">Berakhir:</label><input type="date" id="bulkEnd" class="input" style="width:auto;">
-        <label for="bulkGeminiFee" style="margin:0;color:var(--gold-light);">Default Jastip Fee:</label>
-        <input type="number" id="bulkGeminiFee" min="0" step="any" inputmode="decimal" placeholder="0" oninput="applyBulkGeminiFee()" class="input" style="width:120px;">
+        </select></div>
+        <div><label for="bulkGeminiFee">Default Jastip Fee</label><input type="number" id="bulkGeminiFee" min="0" step="any" inputmode="decimal" placeholder="0" oninput="applyBulkGeminiFee()" class="input" style="width:120px;"></div>
+        <div><label for="bulkStart">Mulai (manual)</label><input type="date" id="bulkStart" class="input" style="width:auto;"></div>
+        <div><label for="bulkEnd">Berakhir</label><input type="date" id="bulkEnd" class="input" style="width:auto;"></div>
       </div>
 
       <div class="table-wrap" style="max-height:55vh;">
@@ -1329,7 +1372,7 @@
             <select id="editCatFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option><option value="Kurs">Fixed Kurs</option></select>
           </div>
           <div>
-            <label>Jastip Fee / Kurs *</label><small style="display:block;color:#94a3b8;">Fixed Kurs: isi Rp per 1 mata uang asing, contoh 146</small>
+            <label>Jastip Fee / Kurs *</label>
             <input type="number" id="editCatFee" min="0" step="any" value="0" required class="input">
           </div>
         </div>
@@ -1582,6 +1625,7 @@
       document.getElementById("loginGate").classList.remove("hidden");
       document.getElementById("adminNavBtns").classList.add("hidden");
       document.getElementById("mobileMenuBtn").classList.add("hidden");
+      toggleMobileMenu(false);
     }
 
     // =========================================================================
@@ -1827,6 +1871,7 @@
 
       const commonOptions = {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -1898,7 +1943,7 @@
 
     function locationLinks_(a) {
       const link = (label, l) => l
-        ? `<a href="${mapsUrl_(l)}" target="_blank" rel="noopener" style="display:block;color:#7dd3fc;text-decoration:underline;white-space:nowrap">📍 ${label}: ${Number(l.lat).toFixed(6)}, ${Number(l.lng).toFixed(6)}${l.accuracy ? ` (±${Number(l.accuracy)} m)` : ""}</a>`
+        ? `<a href="${mapsUrl_(l)}" target="_blank" rel="noopener" style="display:block;color:#7dd3fc;text-decoration:underline;white-space:nowrap">📍 Lokasi ${label}</a>`
         : "";
       return (a && link("Masuk", a.inLocation) + link("Keluar", a.outLocation)) || "-";
     }
@@ -1926,6 +1971,8 @@
       if (record && (record.inLocation || record.outLocation)) {
         document.getElementById("clockStatus").insertAdjacentHTML("beforeend", locationLinks_(record));
       }
+      document.getElementById("btnClockIn").classList.toggle("hidden", Boolean(record));
+      document.getElementById("btnClockOut").classList.toggle("hidden", !record || off || Boolean(record.clockOut));
       document.getElementById("btnClockIn").disabled = Boolean(record);
       document.getElementById("btnClockOut").disabled = !record || off || Boolean(record.clockOut);
     }
@@ -2460,6 +2507,40 @@ function populateCatalogCountryFilter(items) {
   if (countries.includes(currentVal)) select.value = currentVal;
 }
 
+const selectedCatalogRows = new Set();
+function syncCatalogSelection() {
+  const btn = document.getElementById("btnDeleteSelectedCat");
+  btn.classList.toggle("hidden", !selectedCatalogRows.size);
+  btn.textContent = `🗑️ Hapus Terpilih (${selectedCatalogRows.size})`;
+  const boxes = [...document.querySelectorAll(".cat-check")];
+  document.getElementById("catCheckAll").checked = boxes.length > 0 && boxes.every(b => b.checked);
+}
+function toggleCatalogRow(row, on) {
+  on ? selectedCatalogRows.add(Number(row)) : selectedCatalogRows.delete(Number(row));
+  syncCatalogSelection();
+}
+function toggleCatalogPage(on) {
+  document.querySelectorAll(".cat-check").forEach(b => { b.checked = on; toggleCatalogRow(b.value, on); });
+}
+async function deleteSelectedCatalog() {
+  if (!confirm(`Hapus ${selectedCatalogRows.size} produk terpilih dari katalog?`)) return;
+  const btn = document.getElementById("btnDeleteSelectedCat");
+  btn.disabled = true;
+  // Hapus dari baris paling bawah agar nomor baris lain tidak bergeser
+  const rows = [...selectedCatalogRows].sort((a, b) => b - a);
+  try {
+    for (let i = 0; i < rows.length; i++) {
+      btn.textContent = `Menghapus ${i + 1}/${rows.length}...`;
+      const res = await apiCall("adminDeleteCatalog", { rowIndex: rows[i] });
+      if (res.status !== "success") throw new Error(res.message || "Gagal menghapus produk.");
+    }
+  } catch (err) { alert("Error: " + err.message); }
+  selectedCatalogRows.clear();
+  btn.disabled = false;
+  await loadCatalog();
+  syncCatalogSelection();
+}
+
 function renderCatalogTable(resetPage = false) {
   if (resetPage) catalogCurrentPage = 1;
 
@@ -2483,7 +2564,7 @@ function renderCatalogTable(resetPage = false) {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:#94a3b8;">Belum ada produk di katalog.</td></tr>`;
     if (pagContainer) pagContainer.innerHTML = "";
     return;
   }
@@ -2502,6 +2583,7 @@ function renderCatalogTable(resetPage = false) {
 
     return `
       <tr>
+        <td><input type="checkbox" class="cat-check" value="${item.rowIndex}" ${selectedCatalogRows.has(Number(item.rowIndex)) ? "checked" : ""} onchange="toggleCatalogRow(${item.rowIndex}, this.checked)"></td>
         <td>
           <img loading="lazy" decoding="async" src="${imgUrl}" alt="${safeName}"
                onerror="this.onerror=null;this.src=NO_IMAGE_SVG;"
@@ -2546,6 +2628,8 @@ function renderCatalogTable(resetPage = false) {
       </tr>
     `;
   }).join("");
+
+  syncCatalogSelection();
 
   // Render Pagination Bar
   if (pagContainer) {
@@ -2709,6 +2793,7 @@ async function deleteCatalogItem(rowIndex, itemName) {
   if (!confirm(`Hapus produk "${itemName}" dari katalog?`)) return;
   try {
     const res = await apiCall("adminDeleteCatalog", { rowIndex: Number(rowIndex) });
+    selectedCatalogRows.clear();
     if (res.status === "success") {
       await loadCatalog();
     } else {
@@ -3087,7 +3172,15 @@ function escapeHtml(str) {
     }
 
     // Isi "Default Negara" hanya bila semua hasil extract sama
+    function applyBulkGeminiCategory() {
+      const val = document.getElementById("bulkGeminiCategory").value;
+      if (!val) return;
+      geminiDraftItems.forEach(item => item.category = val);
+      renderGeminiPreviewTable();
+    }
+
     function syncBulkCountry() {
+      document.getElementById("bulkGeminiCategory").value = "";
       const names = [...new Set(geminiDraftItems.map((i) => i.country))];
       document.getElementById("bulkGeminiCountry").value = names.length === 1 ? names[0] : "";
     }
@@ -3168,13 +3261,13 @@ function escapeHtml(str) {
         const tdName = document.createElement("td");
         const inpName = document.createElement("input");
         inpName.className = "input";
-        inpName.style.minWidth = "160px";
+        inpName.style.minWidth = "260px";
         inpName.value = it.itemName;
         inpName.onchange = () => { geminiDraftItems.at(idx).itemName = inpName.value; };
         const inpCategory = document.createElement("select"); inpCategory.className = "input"; inpCategory.innerHTML = ["Shoes","Bag","Clothing","Furniture","Electronics","Cosmetics","Food","Accessories","Toys","Homeware","Other"].map(v=>`<option>${v}</option>`).join(""); inpCategory.value = it.category || "Other"; inpCategory.onchange = () => { geminiDraftItems.at(idx).category = inpCategory.value; };
         tdName.appendChild(inpName);
-        inpCategory.style.marginTop = "0.35rem"; inpCategory.style.minWidth = "150px"; tdName.appendChild(inpCategory);
         tr.appendChild(tdName);
+        const tdCategory = document.createElement("td"); inpCategory.style.minWidth = "140px"; tdCategory.appendChild(inpCategory); tr.appendChild(tdCategory);
 
         function showRowFx() {
           const c = fxCode(it.currency), idr = fxToIdr(it.price, c);
@@ -3657,6 +3750,7 @@ function escapeHtml(str) {
       else alert(res.message || "Gagal menyimpan konfigurasi pembayaran.");
     });
 
+    let tokensPage = 1, tokensFilterKey = "";
     function renderTokensTable() {
       const tbody = document.getElementById("tokensTableBody");
       if (!tbody) return;
@@ -3675,18 +3769,21 @@ function escapeHtml(str) {
         return true;
       });
 
+      const key = [statusFilter, searchText, searchDate, searchMonth].join("|");
+      if (key !== tokensFilterKey) { tokensFilterKey = key; tokensPage = 1; }
+      const pages = Math.max(1, Math.ceil(filtered.length / 10));
+      tokensPage = Math.min(tokensPage, pages);
+      const pager = document.getElementById("tokensPagination");
+      pager.innerHTML = filtered.length ? `<span style="font-size:.78rem;color:#94a3b8">${filtered.length} customer, halaman ${tokensPage} dari ${pages}</span><button type="button" class="btn-dark" ${tokensPage === 1 ? "disabled" : ""} onclick="tokensPage--; renderTokensTable()">Sebelumnya</button><button type="button" class="btn-dark" ${tokensPage === pages ? "disabled" : ""} onclick="tokensPage++; renderTokensTable()">Berikutnya</button>` : "";
+
       tbody.innerHTML = "";
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:1.5rem;">Tidak ada data token yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:1.5rem;">Tidak ada data customer yang sesuai filter.</td></tr>`;
         return;
       }
 
-      filtered.forEach((t) => {
+      filtered.slice((tokensPage - 1) * 10, tokensPage * 10).forEach((t) => {
         const tr = document.createElement("tr");
-
-        const tdCode = makeCell(`${t.username || "-"} • ${t.createdDate || ""}`, true);
-        tdCode.style.color = "#f6e29f";
-        tr.appendChild(tdCode);
 
         tr.appendChild(makeCell(`${t.customerName} (${t.phone})`, false));
         tr.appendChild(makeCell(`${t.country ? t.country + " • " : ""}${t.jastipType || "Per Piece"} • ${String(t.jastipType).includes("Kg") ? (t.flatFee > 0 ? `${fxRaw(t.flatFee, fxCode(t.currency))}/kg` : "⚠️ Biaya per kg belum diisi") : `Mata uang ${fxCode(t.currency)} • Fee mengikuti produk katalog`}`, false));
@@ -3860,6 +3957,30 @@ function populateStaffRoleDropdown() {
     .join("");
 }
 
+let staffPhotoBase64 = "";
+function showStaffPhoto(src) {
+  const img = document.getElementById("sPhotoPreview");
+  img.src = src || "";
+  img.classList.toggle("hidden", !src);
+}
+function pickStaffPhoto(input) {
+  staffPhotoBase64 = "";
+  const file = input.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = img.width * scale; c.height = img.height * scale;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    staffPhotoBase64 = c.toDataURL("image/jpeg", 0.85);
+    URL.revokeObjectURL(img.src);
+    showStaffPhoto(staffPhotoBase64);
+  };
+  img.onerror = () => { alert("Foto tidak bisa dibaca. Pilih file JPG atau PNG."); input.value = ""; };
+  img.src = URL.createObjectURL(file);
+}
+
 // 3. Render Tabel Daftar Karyawan
 function renderStaffTable() {
   const tbody = document.getElementById("staffTableBody");
@@ -3880,7 +4001,7 @@ function renderStaffTable() {
     return `
       <tr>
         <td style="font-family:monospace;color:#fbbf24;">${u.userId}</td>
-        <td><strong>${escapeHtml(u.fullName)}</strong></td>
+        <td><div style="display:flex;gap:.5rem;align-items:center">${u.photoUrl ? `<img src="${escapeHtml(u.photoUrl)}" alt="" loading="lazy" style="width:38px;height:38px;border-radius:50%;object-fit:cover">` : `<span style="font-size:1.5rem">👤</span>`}<strong>${escapeHtml(u.fullName)}</strong></div></td>
         <td style="font-family:monospace;color:#d4d4d8;">${u.username}</td>
         <td><span class="badge badge-app">${u.roleName}</span></td>
         <td>${String(u.phone || "-").replace(/^'/, "")}</td>
@@ -3904,6 +4025,9 @@ function editStaff(rowIndex) {
 
   const form = document.getElementById("staffForm");
   document.getElementById("sId").value = staff.rowIndex;
+  staffPhotoBase64 = "";
+  document.getElementById("sPhoto").value = "";
+  showStaffPhoto(staff.photoUrl);
   document.getElementById("sName").value = staff.fullName;
   document.getElementById("sUser").value = staff.username;
   document.getElementById("sPass").value = "";
@@ -3924,6 +4048,8 @@ function resetStaffForm() {
   const form = document.getElementById("staffForm");
   form.reset();
   document.getElementById("sId").value = "";
+  staffPhotoBase64 = "";
+  showStaffPhoto("");
 }
 
 // 6. Submit Tambah / Update Karyawan
@@ -3963,7 +4089,8 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
         password: password,
         roleName: roleName,
         phone: fullPhone,
-        status: status
+        status: status,
+        photoBase64: staffPhotoBase64
       })
     });
     const data = await res.json();
@@ -4409,6 +4536,38 @@ async function deleteStaff(rowIndex, staffName) {
     }
     addPasswordToggles();
   </script>
+<script>
+  // Logo dan nama ikut pindah ke menu setelah login, kembali ke atas saat logout
+  (function () {
+    const brand = document.querySelector(".nav-brand-wrap");
+    const button = document.getElementById("mobileMenuBtn");
+    const place = () => {
+      const target = document.getElementById(button.classList.contains("hidden") ? "" : "mobileNavDrawer") || document.querySelector(".nav-inner");
+      if (brand.parentElement === target) return;
+      if (target.id === "mobileNavDrawer") toggle.after(brand); else target.prepend(brand);
+    };
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "btn-dark side-toggle";
+    const setMini = (mini) => {
+      document.body.classList.toggle("side-mini", mini);
+      toggle.textContent = mini ? "»" : "«";
+      toggle.title = mini ? "Lebarkan menu" : "Kecilkan menu";
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.onclick = () => {
+      const mini = !document.body.classList.contains("side-mini");
+      setMini(mini);
+      try { localStorage.setItem("sideMini", mini ? "1" : ""); } catch (e) {}
+    };
+    let saved = false;
+    try { saved = localStorage.getItem("sideMini") === "1"; } catch (e) {}
+    setMini(saved);
+    document.getElementById("mobileNavDrawer").prepend(toggle);
+    new MutationObserver(place).observe(button, { attributes: true, attributeFilter: ["class"] });
+    place();
+  })();
+</script>
 </body>
 </html>
 
