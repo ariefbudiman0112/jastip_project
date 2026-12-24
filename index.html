@@ -446,7 +446,7 @@
 
             <div>
               <label id="itemPhotoLabel">Upload Foto Produk</label>
-              <input type="file" id="itemPhoto" accept="image/*" class="input" style="padding:0.45rem;">
+              <input type="file" id="itemPhoto" accept="image/*" class="input" style="padding:0.45rem;"><label id="rmItemPhotoWrap" class="hidden" style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;color:#fca5a5;margin-top:.35rem;cursor:pointer;"><input type="checkbox" id="rmItemPhoto"> Hapus foto lama saat disimpan</label>
               <p style="font-size:0.68rem;color:#8894b8;margin-top:0.2rem;">Upload tersedia untuk semua request manual yang belum memilih produk katalog. Jika memilih produk katalog, foto katalog digunakan otomatis.</p>
             </div>
 
@@ -2141,6 +2141,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
         senderCourier: document.getElementById("senderCourier").value.trim(),
         senderResi: document.getElementById("senderResi").value.trim(),
         photoUrl: document.getElementById("selectedCatalogPhotoUrl").value || "",
+        removePhoto: !!editRow && document.getElementById("rmItemPhoto").checked,
         jastipType: sessionToken.jastipType || "Flat",
         currency: document.getElementById("requestCurrency").value,
         flatFee: document.getElementById("selectedCatalogId").value
@@ -2168,6 +2169,8 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
     });
 
     function startEditOrder(rowIndex) {
+      document.getElementById("rmItemPhoto").checked = false;
+      document.getElementById("rmItemPhotoWrap").classList.remove("hidden");
       if (isTokenCompleted()) return;
       const o = currentOrders.find(item => Number(item.rowIndex) === Number(rowIndex));
       if (!o || String(o.status).toLowerCase() !== "requesting") {
@@ -2213,6 +2216,8 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
     }
 
     function resetOrderForm() {
+      document.getElementById("rmItemPhoto").checked = false;
+      document.getElementById("rmItemPhotoWrap").classList.add("hidden");
       document.getElementById("editRowIndex").value = "";
       document.getElementById("formTitle").innerText = "Input Request Barang Jepang";
       document.getElementById("btnCancelEdit")?.classList.add("hidden");
