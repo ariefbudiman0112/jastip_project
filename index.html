@@ -741,7 +741,13 @@
     }
 
     function catalogFeeDetail(c) {
-      if (hideItemPrice) return "";
+      if (hideItemPrice) {
+        // Harga disembunyikan: tetap tampilkan kurs yang dipakai untuk harga
+        const code = fxCode(c.currency);
+        if (code === "IDR") return "";
+        const rate = catalogFeeMode(c) === "kurs" && Number(c.jastipFee) > 0 ? Number(c.jastipFee) : fxToIdr(1, code);
+        return rate ? `<div>Kurs: ${fxRaw(1, code)} = ${fxRaw(rate, "IDR")}</div>` : "<div>Kurs belum tersedia</div>";
+      }
       const mode = catalogFeeMode(c), cur = fxCode(c.currency);
       const price = Number(c.price) || 0, fee = Number(c.jastipFee) || 0;
       const later = "dihitung setelah harga dikonfirmasi";
