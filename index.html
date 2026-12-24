@@ -640,6 +640,7 @@
     let currentOrders = [];
     let catalogItems = [];
     let eventItems = [];
+    let hideItemPrice = false; // diatur admin di menu Setting
     let publicItems = []; // halaman depan, tidak ditimpa data login
     let selectedOrderRows = new Set();
     let customerOrdersPage = 1;
@@ -714,6 +715,10 @@
 
     // Harga besar di kartu: fee nominal/persen ditambahkan; semuanya dengan kurs normal
     function catalogPriceText(c) {
+      // Harga disembunyikan: tampilkan harga akhir saja (Fixed Kurs memakai kurs khusus)
+      if (hideItemPrice && catalogFeeMode(c) === "kurs" && fxCode(c.currency) !== "IDR" && Number(c.jastipFee) > 0) {
+        return fxRaw((Number(c.price) || 0) * Number(c.jastipFee), "IDR");
+      }
       const add = catalogFeeMode(c) === "kurs" ? 0 : catalogFeeAmount(c);
       return formatMoney((Number(c.price) || 0) + add, fxCode(c.currency));
     }
@@ -736,6 +741,7 @@
     }
 
     function catalogFeeDetail(c) {
+      if (hideItemPrice) return "";
       const mode = catalogFeeMode(c), cur = fxCode(c.currency);
       const price = Number(c.price) || 0, fee = Number(c.jastipFee) || 0;
       const later = "dihitung setelah harga dikonfirmasi";
@@ -843,6 +849,7 @@
     // Isi data showcase tanpa menghapus filter yang sedang dipakai pengunjung
     function applyShowcaseData(data) {
       if (data.fx) FX = data.fx;
+      hideItemPrice = data.hideItemPrice === true;
       const events = (data.events || []).map((ev) => ({ ...ev, itemName: ev.eventName || "Event Jastip", category: "Event", jastipType: "Event", photoUrl: ev.posterUrl || ev.photoUrl || "", price: 0, currency: ev.currency || "IDR", isEvent: true }));
       publicItems = (data.catalog || []).concat(events);
       const ids = ["pubFilterCategory", "pubFilterYear"];
@@ -1101,7 +1108,7 @@
 
       // 2. Section Katalog Produk (semua kecuali Per Kg)
       const schemeGroups = [
-        { key: "Katalog Produk", title: "📦 Katalog Produk", desc: "Harga barang dan fee jastip ditampilkan terpisah", match: t => !t.includes("kg") && !t.includes("event") }
+        { key: "Katalog Produk", title: "📦 Katalog Produk", desc: hideItemPrice ? "Harga sudah termasuk jastip fee" : "Harga barang dan fee jastip ditampilkan terpisah", match: t => !t.includes("kg") && !t.includes("event") }
       ];
 
       const typedContainer = document.getElementById("showcaseTypedSections");
@@ -1232,11 +1239,27 @@
       const curr = sessionToken.currency || "IDR";
       const catalogId = document.getElementById("selectedCatalogId")?.value || "";
       const selectedPrice = Number(document.getElementById("requestItemPrice")?.value || 0);
+      // Sembunyikan harga satuan untuk produk katalog; yang tampil hanya total akhir
+      const rowNow = Number(document.getElementById("editRowIndex").value);
+      const orderNow = rowNow ? currentOrders.find((o) => Number(o.rowIndex) === rowNow) : null;
+      const hidePrice = hideItemPrice && !isPerKgScheme() && (!!catalogId || Number(orderNow && orderNow.catalogPrice) > 0);
+      document.getElementById("requestItemPrice").parentElement.parentElement.classList.toggle("hidden", hidePrice || isPerKgScheme());
+      if (hidePrice) document.getElementById("estFeeLabel").innerText = "Total Harga";
+      else if (!isPerKgScheme()) document.getElementById("estFeeLabel").innerText = "Estimasi Fee Jastip";
+      if (hidePrice && !catalogId) {
+        document.getElementById("estFlatFee").value = orderMoney(orderNow, orderNow.totalPrice);
+        return;
+      }
+
       if (catalogId) {
         const itemCurr = (catalogItems.find(i => String(i.catalogId) === catalogId) || {}).currency || curr;
         const fee = Number(document.getElementById("selectedCatalogFee")?.value || 0);
         const mode = String(document.getElementById("selectedCatalogFeeType")?.value || "Fixed").toLowerCase();
         const feeTotal = mode.includes("percent") ? selectedPrice * q * fee / 100 : fee * q;
+        if (hidePrice) {
+          document.getElementById("estFlatFee").value = mode === "kurs" ? fxRaw(selectedPrice * q * fee, "IDR") : formatMoney(selectedPrice * q + feeTotal, itemCurr);
+          return;
+        }
         document.getElementById("estFlatFee").value = mode === "kurs"
           ? `Kurs ${fxRaw(fee, "IDR")} = ${fxRaw(selectedPrice * q * fee, "IDR")}`
           : formatMoney(feeTotal, itemCurr);
@@ -1855,9 +1878,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
               </div>
 
               <div style="text-align:right;margin-left:auto;">
-                ${Number(o.catalogPrice ?? o.itemPrice) > 0 ? `<div style="color:#adb7d3;">Harga Barang Katalog: <strong style="color:#fff;">${orderMoney(o, o.catalogPrice ?? o.itemPrice)}</strong></div>` : ""}
-                <div style="color:#adb7d3;${/kurs/i.test(o.jastipType) ? "display:none;" : ""}">Fee Jastip: <strong style="color:#fff;">${orderMoney(o, Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.itemPrice) || 0) * (Number(o.qty) || 1)))}</strong></div>
-                <div style="font-size:0.9rem;font-weight:800;color:#fbbf24;margin-top:0.15rem;">Subtotal: ${orderMoney(o, o.totalPrice)}</div>
+                <div style="font-size:0.9rem;font-weight:800;color:#fbbf24;">${isPerKgScheme(o.jastipType) ? "Biaya Jastip" : "Harga"}: ${Number(o.totalPrice) > 0 ? orderMoney(o, o.totalPrice) : "Menunggu konfirmasi admin"}</div>
               </div>
             </div>
           </div>
@@ -1979,7 +2000,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
       const enabled = v => !(v === false || String(v).toLowerCase() === "false" || String(v) === "0");
       if (enabled(c.qrisEnabled) && c.qrisImageUrl) methods.push(["QRIS", "QR Pembayaran"]);
       if (enabled(c.bankEnabled) && (c.bankName || c.accountNumber)) methods.push(["Bank Transfer", "Transfer Bank"]);
-      if (enabled(c.bankEnabled) && c.iban) methods.push(["IBAN", "IBAN"]);
+      if (enabled(c.ibanEnabled ?? c.bankEnabled) && c.iban) methods.push(["IBAN", "IBAN"]);
       const select = document.getElementById("paymentMethodSelect");
       select.innerHTML = methods.map(([v,l]) => `<option value="${v}">${l}</option>`).join("");
       const total = selected.reduce((sum,o) => sum + paymentAmountForOrder(o), 0);
@@ -2016,7 +2037,7 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
       const method=document.getElementById("paymentMethodSelect")?.value||"",c=activePaymentConfig||{},box=document.getElementById("paymentMethodDetails");if(!box)return;
       if(method==="QRIS"){const url=getDrivePreviewUrl(c.qrisImageUrl||"");box.innerHTML=`<div style="text-align:center"><strong>${escapeHtml(c.merchantName||"QR Pembayaran")}</strong><br><img src="${url}" alt="QR Pembayaran" style="max-width:240px;max-height:240px;object-fit:contain;background:#fff;padding:.4rem;border-radius:.5rem;margin:.5rem auto"></div>`;}
       else if(method==="Bank Transfer")box.innerHTML=`<strong>${escapeHtml(c.bankName||"Bank")}</strong><div>Nama rekening: ${escapeHtml(c.accountName||"-")}</div><div>Nomor rekening: ${escapeHtml(c.accountNumber||"-")}</div>`;
-      else if(method==="IBAN")box.innerHTML=`<strong>IBAN</strong><div>${escapeHtml(c.iban||"-")}</div><div>Bank: ${escapeHtml(c.bankName||"-")}</div><div>Nama pemilik: ${escapeHtml(c.accountName||"-")}</div>`;
+      else if(method==="IBAN")box.innerHTML=`<strong>Bank IBAN</strong>`+[["Bank",c.ibanBankName??c.bankName],["Nama pemilik",c.ibanAccountName??c.accountName],["IBAN",String(c.iban||"").replace(/(.{4})(?=.)/g,"$1 ")],["SWIFT/BIC",c.swift],["Negara bank",c.ibanCountry]].filter(r=>r[1]).map(r=>`<div style="overflow-wrap:anywhere">${r[0]}: ${escapeHtml(r[1])}</div>`).join("");
       else box.textContent="Pilih metode pembayaran.";
     }
 
