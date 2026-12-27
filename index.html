@@ -1051,9 +1051,17 @@
       return result;
     }
 
+    function isSoldOut(c) { return c.stock !== undefined && Number(c.stock) <= 0; }
+    function stockText(c) {
+      if (c.stock === undefined) return "";
+      return `<div style="font-size:.72rem;color:${isSoldOut(c) ? "#fca5a5" : "#adb7d3"};">📦 ${isSoldOut(c) ? "Stok habis" : "Stok: " + Number(c.stock)}</div>`;
+    }
+
         function buildShowcaseCardHTML(c, isEvent = false) {
       const imgUrl = getDrivePreviewUrl(c.photoUrl);
-      const priceText = (c.price !== null && Number(c.price) > 0)
+      const priceText = isEvent && Number(c.kgPrice) > 0
+        ? `Jastip ${fxRaw(Number(c.kgPrice), c.kgCurrency || "IDR")} / kg`
+        : (c.price !== null && Number(c.price) > 0)
         ? catalogPriceText(c)
         : "Tanya / Sesuai Request";
       const detailText = c.description || c.notes || (isEvent ? `Open PO ${c.eventName || "Japan Jastip"}` : "");
@@ -1090,7 +1098,7 @@
           </div>
           <div style="border-top:1px solid #29365e;padding-top:0.55rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.45rem;">
             <div style="font-size:0.88rem;font-weight:800;color:#fbbf24;">${priceText}</div>
-            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">${catalogFeeDetail(c)}</div><button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;" ${availability(c) === "upcoming" ? "disabled" : ""}>${availability(c) === "upcoming" ? "Segera tersedia" : "🛒 Request Produk"}</button>`}
+            ${isEvent ? `<span style="font-size:.72rem;color:#adb7d3;">Informasi event — request melalui customer service.</span>` : `<div style="font-size:.72rem;color:#dbe0f0;">${catalogFeeDetail(c)}</div>${stockText(c)}<button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodedPhoto}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.48rem;font-size:0.78rem;" ${availability(c) === "upcoming" || isSoldOut(c) ? "disabled" : ""}>${isSoldOut(c) ? "Stok habis" : availability(c) === "upcoming" ? "Segera tersedia" : "🛒 Request Produk"}</button>`}
           </div>
         </div>
       `;
@@ -1963,7 +1971,8 @@ applyTokenStateUI(); syncUserDetailUI(); updateCustomerPhotoVisibility(); render
             <div style="border-top:1px solid #29365e;padding-top:0.45rem;margin-top:0.25rem;display:flex;flex-direction:column;gap:0.4rem;">
               ${priceHtml}
               <div style="font-size:.72rem;color:#dbe0f0">${catalogFeeDetail(c)}</div>
-              <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;" ${availability(c) === "upcoming" ? "disabled" : ""}>${availability(c) === "upcoming" ? "Segera tersedia" : "+ Masukkan ke Request"}</button>
+              ${stockText(c)}
+              <button type="button" onclick="handleOrderFromShowcase('${encodedName}', ${Number(c.price || 0)}, '${encodeURIComponent(c.photoUrl || "")}', '${encodeURIComponent(c.catalogId || "")}', ${Number(c.jastipFee || 0)}, '${String(c.jastipFeeType || "Fixed")}')" class="btn-gold" style="padding:0.45rem;font-size:0.76rem;" ${availability(c) === "upcoming" || isSoldOut(c) ? "disabled" : ""}>${isSoldOut(c) ? "Stok habis" : availability(c) === "upcoming" ? "Segera tersedia" : "+ Masukkan ke Request"}</button>
             </div>
           </div>
         `;
