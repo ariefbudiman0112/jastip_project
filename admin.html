@@ -908,6 +908,8 @@
             <label>Tanggal Berakhir *</label>
             <input type="date" id="evEnd" required class="input">
           </div>
+          <div><label for="evKgPrice">Harga jastip per kg</label><input type="number" id="evKgPrice" min="0" step="any" placeholder="Kosongkan jika belum ada" class="input"></div>
+          <div><label for="evKgCurrency">Mata uang per kg</label><select id="evKgCurrency" class="input"><option value="IDR">IDR (Rp)</option><option value="EUR">EUR (€)</option></select></div>
           <div style="display:flex;gap:0.4rem;align-items:center;">
             <select id="evStatus" class="input" style="min-width:110px;">
               <option value="Open PO">Open PO</option>
@@ -1244,6 +1246,7 @@
             <label>Harga Barang *</label>
             <input type="number" id="catPrice" required step="any" placeholder="150000" class="input">
           </div>
+          <div><label for="catStock">Stok barang</label><input type="number" id="catStock" min="0" step="1" value="1" required class="input"></div>
           <div>
             <label>Tipe Jastip Fee</label>
             <select id="catFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option><option value="Kurs">Fixed Kurs</option></select>
@@ -1389,6 +1392,7 @@
             <label>Harga Barang *</label>
             <input type="number" id="editCatPrice" min="0" step="any" required class="input">
           </div>
+          <div><label for="editCatStock">Stok barang</label><input type="number" id="editCatStock" min="0" step="1" value="1" required class="input"></div>
           <div>
             <label>Tipe Jastip Fee</label>
             <select id="editCatFeeType" class="input"><option value="Fixed">Fixed</option><option value="Percent">Persen (%)</option><option value="Kurs">Fixed Kurs</option></select>
@@ -2739,6 +2743,7 @@ function openEditCatalogModal(rowIndex) {
       document.getElementById("rmCatPhoto").checked = false;
   const item = allCatalogData.find(x => Number(x.rowIndex) === Number(rowIndex));
   if (!item) return;
+  document.getElementById("editCatStock").value = item.stock ?? 1;
 
   editCatalogNewBase64 = "";
   document.getElementById("editCatRowIndex").value = item.rowIndex;
@@ -2803,6 +2808,7 @@ async function submitEditCatalog(e) {
       price: Number(document.getElementById("editCatPrice").value) || 0,
       jastipFeeType: document.getElementById("editCatFeeType").value,
       jastipFee: Number(document.getElementById("editCatFee").value) || 0,
+      stock: document.getElementById("editCatStock").value,
       jastipType: "Per Piece",
       status: document.getElementById("editCatStatus").value,
       existingPhotoUrl: document.getElementById("editCatExistingPhoto").value,
@@ -2917,6 +2923,7 @@ function escapeHtml(str) {
           price: Number(document.getElementById("catPrice").value) || 0,
           jastipFeeType: document.getElementById("catFeeType").value,
           jastipFee: Number(document.getElementById("catFee").value) || 0,
+          stock: document.getElementById("catStock").value,
           startDate: document.getElementById("catStart").value,
           endDate: document.getElementById("catEnd").value,
           imageBase64: document.getElementById("catImageBase64").value
@@ -3573,7 +3580,9 @@ function escapeHtml(str) {
         country: document.getElementById("evCountry").value.trim() || "Indonesia",
         startDate: document.getElementById("evStart").value,
         endDate: document.getElementById("evEnd").value,
-        status: document.getElementById("evStatus").value
+        status: document.getElementById("evStatus").value,
+        kgPrice: document.getElementById("evKgPrice").value,
+        kgCurrency: document.getElementById("evKgCurrency").value
       });
       if (res.status === "success") {
         resetEventForm();
@@ -4571,7 +4580,7 @@ async function deleteStaff(rowIndex, staffName) {
       const oldResetEvent=window.resetEventForm; window.resetEventForm=function(){oldResetEvent();};
       // Event edit action is added to each event row.
       const oldRenderEvents=window.renderEventsTable;
-      if(oldRenderEvents && !window.__eventEditWrapped){ window.renderEventsTable=function(){oldRenderEvents(); document.querySelectorAll('#eventsTableBody tr').forEach((tr,i)=>{const ev=allEvents[i]; if(!ev)return; const cell=tr.lastElementChild; if(cell && !cell.querySelector('[data-edit-event]')){const b=document.createElement('button');b.type='button';b.className='btn-gold';b.textContent='Edit';b.dataset.editEvent='1';b.style.marginRight='.35rem';b.onclick=()=>{document.getElementById('rmEvPhoto').checked=false;document.getElementById('evId').value=ev.eventId||'';document.getElementById('evId').dataset.rowIndex=ev.rowIndex;document.getElementById('evName').value=ev.eventName||'';document.getElementById('evCountry').value=ev.country||'';document.getElementById('evStart').value=ev.startDate||'';document.getElementById('evEnd').value=ev.endDate||'';document.getElementById('evStatus').value=ev.status||'Open PO';openAdminFormModal('eventFormModal','Edit Event');};cell.insertBefore(b,cell.firstChild);}});}; window.__eventEditWrapped=true; }
+      if(oldRenderEvents && !window.__eventEditWrapped){ window.renderEventsTable=function(){oldRenderEvents(); document.querySelectorAll('#eventsTableBody tr').forEach((tr,i)=>{const ev=allEvents[i]; if(!ev)return; const cell=tr.lastElementChild; if(cell && !cell.querySelector('[data-edit-event]')){const b=document.createElement('button');b.type='button';b.className='btn-gold';b.textContent='Edit';b.dataset.editEvent='1';b.style.marginRight='.35rem';b.onclick=()=>{document.getElementById('evKgPrice').value=ev.kgPrice||'';document.getElementById('evKgCurrency').value=ev.kgCurrency||'IDR';document.getElementById('rmEvPhoto').checked=false;document.getElementById('evId').value=ev.eventId||'';document.getElementById('evId').dataset.rowIndex=ev.rowIndex;document.getElementById('evName').value=ev.eventName||'';document.getElementById('evCountry').value=ev.country||'';document.getElementById('evStart').value=ev.startDate||'';document.getElementById('evEnd').value=ev.endDate||'';document.getElementById('evStatus').value=ev.status||'Open PO';openAdminFormModal('eventFormModal','Edit Event');};cell.insertBefore(b,cell.firstChild);}});}; window.__eventEditWrapped=true; }
       // Load transactions whenever the dedicated payment page is opened.
       const originalSwitch=window.switchView; if(typeof originalSwitch==='function') window.switchView=function(v){originalSwitch(v);if(v==='payments'){if(typeof loadPaymentConfig==='function') loadPaymentConfig();if(typeof loadAdminTransactions==='function') loadAdminTransactions();}};
     }
